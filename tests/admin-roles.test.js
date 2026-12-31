@@ -298,23 +298,49 @@ test("a player's own email and address and the host's folders stay with the host
   }
 });
 
-test("a PlayStation's browser gets its own page, in JavaScript it knows", async () => {
+test("a PlayStation's browser gets the same panel, which says so when it can't run there", async () => {
   const core = await start();
   try {
     await core.host("POST", "/remote-admin", { on: true, password });
-    const ps4 = { "User-Agent": "Mozilla/5.0 (PlayStation 4 13.00) AppleWebKit/605.1.15 (KHTML, like Gecko)" };
+    const ps4 = { "User-Agent": "Mozilla/5.0 (PlayStation 4 14.00) AppleWebKit/605.1.15 (KHTML, like Gecko)" };
     const sent = await core.as(visitor)("GET", "/admin", undefined, ps4);
-    assert.equal(sent.status, 302);
-    assert.equal(sent.headers.location, "/admin/console");
-    assert.equal((await core.as(visitor)("GET", "/admin?full", undefined, ps4)).status, 200);
-    const page = (await core.as(visitor)("GET", "/admin/console", undefined, ps4)).body;
-    const script = /<script>([\s\S]*)<\/script>/.exec(page)[1];
-    new Function(script);
-    const code = script.replace(/\/\/.*$/gm, "").replace(/"(?:[^"\\\n]|\\.)*"/g, "\"\"");
-    for (const [name, pattern] of [["=>", /=>/], ["let or const", /\b(let|const)\s/], ["a template", /`/], ["?.", /\?\.[a-z(]/i], ["??", /\?\?/], ["async", /\basync\b/], ["fetch", /\bfetch\(/],
-      ["innerHTML", /innerHTML/]]) assert.ok(!pattern.test(code), name);
+    assert.equal(sent.status, 200);
+    assert.equal(sent.body, (await core.as(visitor)("GET", "/admin")).body);
+    assert.equal((await core.as(visitor)("GET", "/admin/console", undefined, ps4)).headers.location, "/admin", "older apps ask for this");
+    const [check, panel] = [...sent.body.matchAll(/<script(?: id="old-browser")?>([\s\S]*?)<\/script>/g)].map(([, code]) => code);
+    assert.ok(check.includes("corePanelStarted") && panel.includes("window.corePanelStarted = true"));
+    const code = check.replace(/\/\/.*$/gm, "").replace(/"(?:[^"\\\n]|\\.)*"/g, "\"\"");
+    for (const [name, pattern] of [["=>", /=>/], ["let or const", /\b(let|const)\s/], ["a template", /`/], ["?.", /\?\.[a-z(]/i], ["??", /\?\?/], ["async", /\basync\b/]]) assert.ok(!pattern.test(code), name);
   } finally {
     core.close();
+  }
+});
+
+test("a restart signs nobody out, and the file on disk signs nobody in", async () => {
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), "core-backend-sessions-"));
+  try {
+    const store = createAdminAuthStore(folder);
+    await store.addUser({ username: "sam", password });
+    const signIn = async () => store.issueSession((await store.verifyCredentials("sam", password, visitor)).user, visitor).token;
+    const token = await signIn();
+    const other = await signIn();
+    const file = path.join(folder, "admin-sessions.json");
+    assert.ok(!fs.readFileSync(file, "utf8").includes(token));
+
+    const again = createAdminAuthStore(folder);
+    assert.equal(again.validateSession(token, visitor)?.user.username, "sam");
+    const [saved] = JSON.parse(fs.readFileSync(file, "utf8")).sessions[0];
+    assert.equal(again.validateSession(saved, visitor), null, "what is saved is not the sign-in itself");
+    again.revokeSession(other);
+    assert.equal(createAdminAuthStore(folder).validateSession(other, visitor), null, "signed out stays signed out");
+
+    const old = JSON.parse(fs.readFileSync(file, "utf8"));
+    fs.writeFileSync(file, JSON.stringify({ sessions: old.sessions.map(([key, session]) => [key, { ...session, expiresAt: Date.now() - 1 }]) }));
+    assert.equal(createAdminAuthStore(folder).validateSession(token, visitor), null, "too old");
+    fs.writeFileSync(file, "{");
+    assert.equal(createAdminAuthStore(folder).validateSession(token, visitor), null);
+  } finally {
+    fs.rmSync(folder, { recursive: true, force: true });
   }
 });
 

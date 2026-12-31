@@ -88,8 +88,34 @@ export function createAdminAuthStore(dataDir) {
   // In-memory rate limiting map: key -> { count, resetAt, lockedUntil }
   const rateLimits = new Map();
 
-  // In-memory sessions: token -> { token, userId, username, allowedIp, loginIp, createdAt, expiresAt }
+  // Sessions: the token's SHA-256 -> { userId, username, allowedIp, loginIp, createdAt, expiresAt }. Kept in a file, so a backend
+  // restart (Core Launcher restarts it for every update) signs nobody out. The token itself is only ever in the browser.
+  const sessionFile = dataDir ? path.join(dataDir, "admin-sessions.json") : null;
   const sessions = new Map();
+  const sessionKey = (token) => crypto.createHash("sha256").update(token).digest("hex");
+
+  function loadSessions() {
+    if (!sessionFile || !fs.existsSync(sessionFile)) return;
+    // A damaged file only signs everyone out, so it never stops the start.
+    let kept = [];
+    try {
+      kept = JSON.parse(fs.readFileSync(sessionFile, "utf8")).sessions;
+    } catch (error) {
+      log("AdminAuth", `The saved admin sign-ins could not be read, everyone signs in again: ${error.message}`);
+    }
+    for (const [key, session] of Array.isArray(kept) ? kept : []) {
+      if (/^[0-9a-f]{64}$/.test(key) && session?.expiresAt > Date.now() && loadUsers().some((user) => user.id === session.userId)) sessions.set(key, session);
+    }
+  }
+
+  function saveSessions() {
+    if (!sessionFile) return;
+    try {
+      writeJson(sessionFile, { sessions: [...sessions] });
+    } catch (error) {
+      log("AdminAuth", `The admin sign-ins could not be saved, a restart will ask for them again: ${error.message}`);
+    }
+  }
 
   function loadUsers() {
     if (cachedUsers !== null) return cachedUsers;
@@ -210,6 +236,7 @@ export function createAdminAuthStore(dataDir) {
   }
 
   loadUsers();
+  loadSessions();
 
   return {
     hasUsers() {
@@ -369,6 +396,7 @@ export function createAdminAuthStore(dataDir) {
           sessions.delete(token);
         }
       }
+      saveSessions();
       log("AdminAuth", `Updated IP restriction for '${user.username}' to ${cleanIp || "none"}`);
       return safeUser(user);
     },
@@ -455,7 +483,6 @@ export function createAdminAuthStore(dataDir) {
       const token = crypto.randomBytes(32).toString("hex");
       const now = Date.now();
       const session = {
-        token,
         userId: user.id,
         username: user.username,
         allowedIp: user.allowedIp ?? null,
@@ -463,24 +490,21 @@ export function createAdminAuthStore(dataDir) {
         createdAt: now,
         expiresAt: now + SESSION_DURATION_MS
       };
-      sessions.set(token, session);
+      sessions.set(sessionKey(token), session);
+      saveSessions();
       return { token, session, cookie: createSessionCookie(token) };
     },
 
     validateSession(token, clientIp) {
       if (!token || typeof token !== "string") return null;
       cleanupSessions();
-      const session = sessions.get(token);
+      const key = sessionKey(token);
+      const session = sessions.get(key);
       if (!session) return null;
 
-      if (session.expiresAt <= Date.now()) {
-        sessions.delete(token);
-        return null;
-      }
-
       const user = this.getUserById(session.userId);
-      if (!user) {
-        sessions.delete(token);
+      if (session.expiresAt <= Date.now() || !user) {
+        sessions.delete(key);
         return null;
       }
 
@@ -498,11 +522,9 @@ export function createAdminAuthStore(dataDir) {
     },
 
     revokeSession(token) {
-      if (token && sessions.has(token)) {
-        sessions.delete(token);
-        return true;
-      }
-      return false;
+      const gone = Boolean(token) && sessions.delete(sessionKey(token));
+      if (gone) saveSessions();
+      return gone;
     },
 
     revokeUserSessions(userId) {
@@ -513,6 +535,7 @@ export function createAdminAuthStore(dataDir) {
           count++;
         }
       }
+      if (count) saveSessions();
       return count;
     },
 

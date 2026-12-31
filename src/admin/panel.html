@@ -2682,7 +2682,18 @@
   </div>
   <div id="toast" role="status"></div>
 
+  <script id="old-browser">
+    // A console with old software can't run the panel. This part is in JavaScript any browser knows, and says so.
+    setTimeout(function () {
+      if (window.corePanelStarted) return;
+      var note = document.createElement("div");
+      note.style.cssText = "position:fixed;top:0;left:0;right:0;bottom:0;z-index:99999;padding:15% 10%;background:#111;color:#fff;font:28px Arial,sans-serif;text-align:center";
+      note.textContent = "This device's browser is too old for the admin panel. Open " + location.host + "/admin on a phone or PC instead.";
+      document.body.appendChild(note);
+    }, 8000);
+  </script>
   <script>
+    window.corePanelStarted = true;
     "use strict";
     try {
       const w = localStorage.getItem("core_admin_sidebar_width");
@@ -10920,7 +10931,7 @@ Each starts active; quests the account already has are left as they are.`, {
           placeLine,
           el("select", { class: "field", style: "margin-top:4px;", "aria-label": `${event.name} schedule`, onchange: (e) => datedAction({ event: event.id, mode: e.target.value }, `${event.name}: schedule saved`) },
             ...(event.modes || dated.modes).map((value) => el("option", { value, text: (!event.challenges && value === "dates" ? `Epic's dates on Season ${event.season || 5}'s replay` : (event.challenges ? challengeLabels : datedLabels)[value]) || value, selected: event.mode === value }))),
-          el("div", { class: "muted", style: "font-size:12px; margin:6px 0 4px;", text: "Start the sequence from one step, the others following at Epic's spacing (scale 1; 0.5 is twice as fast, 0.01 runs the Cube's month in about 6 hours). Or set each step below: an empty end stays on. Saving switches to My own times; running gameservers pick it up within 5 seconds, clients at their next calendar fetch." }),
+          el("div", { class: "muted", style: "font-size:12px; margin:6px 0 4px;", text: `${event.about} You can also set each step below: an empty end stays on. Saving switches to My own times. Running gameservers pick it up within 5 seconds, clients at their next calendar fetch.` }),
           el("div", { style: "display:flex; flex-wrap:wrap; gap:8px; align-items:center;" },
             el("span", { style: "font-size:12px;", text: "Start" }), anchor,
             el("span", { style: "font-size:12px;", text: "at" }), startAt,
@@ -11150,7 +11161,7 @@ Each starts active; quests the account already has are left as they are.`, {
             { title: "Start now", confirmText: "Start now" });
           if (ok) scheduleAction({ event: card.id, mode: "now" }, `${card.name}: started now`);
         }, "ghost small") : null;
-        // The Ice King's Start in 5 minutes (CoreV2 #490): time to start a match, which then is the Ice Storm's.
+        // The Ice King's Start in 5 minutes (CoreV2 #490): time to start a match, which then is the Ice Storm's. The live shows have it too.
         const startSoon = card.soon ? btn(card.soon.label, async () => {
           const ok = await confirmModal(card.soon.confirm || `${card.soon.label}?`, { title: card.soon.label, confirmText: card.soon.label });
           if (ok) scheduleAction({ event: card.id, mode: "soon" }, `${card.name}: ${card.soon.label.toLowerCase()}`);
@@ -14023,11 +14034,32 @@ Each starts active; quests the account already has are left as they are.`, {
       });
     }
 
+    // Core's PlayStation app opens the panel with the sign-in its player saved, as /admin#signin=<base64url JSON>. What follows a
+    // # is never sent over the network, and it is taken out of the address at once.
+    async function useSavedSignIn() {
+      const found = /^#signin=([A-Za-z0-9_-]+)$/.exec(location.hash);
+      if (!found) return "";
+      history.replaceState(null, "", location.pathname + location.search);
+      try {
+        const bytes = Uint8Array.from(atob(found[1].replace(/-/g, "+").replace(/_/g, "/")), (letter) => letter.charCodeAt(0));
+        const { username, password } = JSON.parse(new TextDecoder().decode(bytes));
+        const res = await fetch("/admin/api/auth/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ username, password }) });
+        return res.ok ? "" : `The saved login didn't work: ${(await res.json().catch(() => ({}))).errorMessage || "wrong username or password"}`;
+      } catch {
+        return "The saved login could not be used. Sign in here.";
+      }
+    }
+
     async function initAuthAndStart() {
+      const savedProblem = await useSavedSignIn();
       try {
         const res = await fetch("/admin/api/auth/me");
         const data = await res.json().catch(() => ({}));
         adminIsLocal = data.isLoopback === true;
+        if (savedProblem && !data.authenticated) {
+          showLoginScreen(savedProblem);
+          return;
+        }
         if (data.sessionExpired) {
           currentAdmin = null;
           updateAdminUserBar(null);

@@ -115,7 +115,6 @@ import { createPinStore, localOwner, maxPins, pinValue } from "./pins.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const panel = path.join(here, "panel.html");
-const consolePanel = path.join(here, "console.html");
 const root = path.join(here, "..", "..");
 const startedAt = new Date().toISOString();
 const profileIds = ["profile0", "metadata", "theater0", "outpost0", "collection_book_people0", "collection_book_schematics0"];
@@ -522,12 +521,7 @@ export function adminRoutes(context) {
     return { content: cachedPanel, etag: cachedEtag };
   };
 
-  // A console's browser is too old for the panel's script, and is used with a controller: it gets a small page of its own.
-  router.get("/admin/console", (req, res) => {
-    res.set({ "Cache-Control": "no-cache", "X-Frame-Options": "DENY" }).type("html").send(fs.readFileSync(consolePanel));
-  });
   router.get("/admin", (req, res) => {
-    if (/PlayStation/i.test(req.get("user-agent") ?? "") && req.query.full === undefined) return res.redirect(302, "/admin/console");
     const { content, etag } = getPanelHtml();
     res.setHeader("Cache-Control", "no-cache");
     res.setHeader("ETag", etag);
@@ -537,6 +531,8 @@ export function adminRoutes(context) {
     }
     res.type("html").send(content);
   });
+  // Core PS up to v1.05's first tests opened a page of its own here; it gets the panel too.
+  router.get("/admin/console", (req, res) => res.redirect(302, "/admin"));
   // Browsers ask for this on any page; the panel has its own icon.
   router.get("/favicon.ico", (req, res) => res.status(204).end());
 
@@ -565,7 +561,7 @@ export function adminRoutes(context) {
       role: !local && signedIn ? adminAuth.roleOf(adminAuth.getUserById(req.adminSession.userId)) : null,
       // A visitor may sign in with a password alone.
       passwordOnly: Boolean(adminAuth?.sharedUser()),
-      // A cookie came but its session is gone (signed out elsewhere, password changed, or a backend restart).
+      // A cookie came but its session is gone (signed out elsewhere, password changed, or older than a day).
       sessionExpired: !local && !signedIn && Boolean(extractAdminToken(req))
     });
   });

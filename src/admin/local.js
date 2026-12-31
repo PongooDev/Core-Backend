@@ -136,7 +136,7 @@ export function createAdminGate({ adminAuth, settings, adminHosts }) {
       req.adminUser = validated.user;
       req.adminSession = validated.session;
     } else if (token) {
-      // Sessions live in memory: after a restart the browser's cookie is stale. Drop it.
+      // Signed out elsewhere, password changed, or too old: the browser's cookie is stale. Drop it.
       res.append("Set-Cookie", clearSessionCookie());
     }
 

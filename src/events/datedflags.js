@@ -1866,6 +1866,33 @@ export function datedSpawnStatus(event, steps, nowMs) {
   return { at, original: own.original.startAt, phase };
 }
 
+const inWords = (ms) => {
+  const minutes = ms / 60000;
+  const [value, unit] = minutes < 1 ? [ms / 1000, "second"] : minutes < 90 ? [minutes, "minute"] : minutes < 48 * 60 ? [minutes / 60, "hour"] : [minutes / 1440, "day"];
+  const shown = value < 10 && unit !== "second" ? Math.round(value * 10) / 10 : Math.round(value);
+  return `${shown} ${unit}${shown === 1 ? "" : "s"}`;
+};
+
+// What an event's own times and spacing mean, for its editor in the admin panel: its steps, how long Epic ran them, and an
+// example of a spacing that suits its length.
+export function datedSpacingHint(event) {
+  const { steps } = event;
+  const name = event.name[0].toUpperCase() + event.name.slice(1);
+  if (steps.length === 1) {
+    const [{ label, start, end }] = steps;
+    return `${name} is one step, "${label}"${end === null ? ", which stays on until you end it" : `: Epic ran it for ${inWords(end - start)}, and a spacing of 0.5 runs it for ${inWords((end - start) / 2)}`}.`;
+  }
+  const inOrder = [...steps].sort((a, b) => a.start - b.start);
+  const span = Math.max(...steps.map(({ start, end }) => end ?? start)) - inOrder[0].start;
+  if (span === 0) return `${name} has ${steps.length} steps that start together, so the spacing changes nothing.`;
+  // The shortest run that still leaves every step some time
+  const scale = [0.001, 0.01, 0.1, 0.5].find((value) => (span * value) / steps.length >= 5 * 60000) ?? 0.5;
+  // What plays in minutes gets too short to play when it is squeezed
+  const show = steps.find(({ start, end }) => end !== null && end - start < 30 * 60000);
+  return `${name} has ${steps.length} steps, from "${inOrder[0].label}" to "${inOrder.at(-1).label}". Epic ran them over ${inWords(span)}. The step you pick starts at the time you set and the others keep Epic's order around it: ` +
+    `spacing 1 takes ${inWords(span)}, ${scale} about ${inWords(span * scale)}.${show ? ` Keep it at 1 to watch "${show.label}": its ${inWords(show.end - show.start)} shrink with the spacing.` : ""}`;
+}
+
 // The admin panel's view of each event: its mode and each step's Epic date, its times on the replay's lap now, the
 // admin's own times and the times it runs at now (by the mode); the Cube's place and its appearing too. momentNowMs is
 // Season 5's replay moment now, or a function of the season (and the event) that gives its replay's (the floating island's is Season 6's).
@@ -1886,7 +1913,7 @@ export function datedFlagsStatus(nowMs, momentNowMs, config) {
       }));
       return {
         id: event.id, name: event.name, season: datedSeasonOf(event), mode: setting.mode, modes: datedModesOf(event), challenges: event.challenges ?? null,
-        anchor: event.anchor, schedule: setting.schedule, steps,
+        anchor: event.anchor, about: datedSpacingHint(event), schedule: setting.schedule, steps,
         place: event.locations ? datedPlace(event, steps, nowMs) : null,
         stops: event.locations ? event.locations.map((id) => ({ id, label: event.stops[id] })) : null,
         stage: event.locations ? datedStage(event, steps, nowMs) : null,
