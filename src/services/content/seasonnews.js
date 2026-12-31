@@ -17,6 +17,7 @@ import { playlistImagePath } from "./playlistimages.js";
 // - Season 5's goes to 5.0 to 5.21 alone: their news entry (AthenaNewsWidget) draws a picture at its own size. No 2:1 art of
 //   the season was found for 5.30 to 5.41's tile.
 // - Season 7's is its Ice King tile, as no launch picture of it was found.
+// - Season 16's is the Zero Crisis Finale's tile, the event 16.00 opened with: no launch picture of the season was found either.
 // - Seasons 1 to 4 have none: no picture of theirs was found that fits.
 export const seasonNewsPath = "/content/api/season-news";
 const seasonNewsDir = path.join(path.dirname(fileURLToPath(import.meta.url)), "season-news");
@@ -40,7 +41,9 @@ export const seasonNewsImages = {
     screen: cut("13BR_BPLaunch_In-Game_ModeTile_Solo-910x512-47c25e28742048e1d918d4e53d2f19994d94b441") },
   14: { tile: launchTile("14BR_Launch_ModeTiles_Solo-1024x512-b0b74cd6fcedbdc5953710b5d539739eb889fd00"),
     screen: cut("14BR_Launch_ModeTiles_Solo-910x512-dbd0c16e0aa910d3a07d7b4b1f3ff7c585465837") },
-  15: { tile: launchTile("15BR_Launch_ModeTiles_Solo-1024x512-c6425e9ea8aa2339a48e7d45267c4ccaa3ab3427") }
+  15: { tile: launchTile("15BR_Launch_ModeTiles_Solo-1024x512-c6425e9ea8aa2339a48e7d45267c4ccaa3ab3427") },
+  16: { tile: `${playlistImagePath}/16BR_YogurtEvent_PlaylistTile-1024x512-7b21cd35971c2772107157be75517b8b83aa9706.png`,
+    screen: cut("16BR_YogurtEvent_PlaylistTile-910x512-032d7a4a701f768aaaa3a31b5c1a56052925d3d7") }
 };
 
 // { tile, screen } as URLs on origin, "" for none.

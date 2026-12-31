@@ -220,7 +220,7 @@ const bundleKey = (name) => String(name).trim().toLowerCase().replace(/ bundle$/
 const epicBundleNamed = ([name, type]) => (type === "Item Shop Bundle" ? Object.entries(epicBundles).find(([, { title }]) => bundleKey(title) === bundleKey(name)) : undefined);
 
 export function makeSeason(raw, build) {
-  const { updates = {}, entries = {}, epicBundles: sellsBundles, specialOffers, outfitsWith = {}, pricesLast, sets: ownSets = {} } = seasons[raw.season];
+  const { updates = {}, entries = {}, epicBundles: sellsBundles, specialOffers, outfitsWith = {}, pricesLast, sets: ownSets = {}, corrected = [] } = seasons[raw.season];
   // Newest first: the build's own names, then the earlier ones' back through the season before. Only the season's builds'
   // cosmetics can be sold.
   const own = {};
@@ -342,8 +342,8 @@ export function makeSeason(raw, build) {
   };
   const sides = (shop) => ({ featured: offers(shop, featuredSections, true), daily: offers(shop, dailySections, false) });
   const days = raw.days.map(({ date, shops }) => {
-    // A day with several shops shows its first, the one at UTC midnight.
-    const day = { date, ...(shops.length ? sides(shops[0]) : { featured: [], daily: [] }) };
+    // A day with several shops shows its first, the one at UTC midnight (rules.mjs corrected: its second).
+    const day = { date, ...(shops.length ? sides(shops[corrected.includes(date) ? 1 : 0]) : { featured: [], daily: [] }) };
     day.featured.unshift(...(entries[date] ?? []).filter(([id]) => own[id]));
     if (updates[date] && updates[date] <= Number(build)) day.update = { firstBuild: updates[date], ...sides(shops[1]) };
     return day;

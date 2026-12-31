@@ -2,6 +2,7 @@
 
 // Each season's first and last shop day (UTC).
 // updates: a day the shop changed on, and the first build that gets its later shop (the wiki's Part 2) as {update}.
+// corrected: a day whose first shop was a mistake Epic took back: its later shop (Part 2) is the day's.
 // entries: offers put in front of a day's featured items that no single cosmetic's tile stands for.
 export const seasons = {
   2: { start: "2017-12-14", end: "2018-02-21" },
@@ -57,7 +58,9 @@ export const seasons = {
       "AthenaBackpack:bid_610_elastichologram": ["AthenaDance:emoji_s14_elastic_cupcake"]
     } },
   15: { start: "2020-12-02", end: "2021-03-15", epicBundles: true, specialOffers: true, pricesLast: true },
-  16: { start: "2021-03-16", end: "2021-06-07", epicBundles: true, specialOffers: true, pricesLast: true }
+  // 23 March sold "Wild", the Battle Pass's level 70 lobby track, for some hours; Epic took it down for Orbital Overload and gave the
+  // V-Bucks back (PC Gamer, GamesRadar).
+  16: { start: "2021-03-16", end: "2021-06-07", epicBundles: true, specialOffers: true, pricesLast: true, corrected: ["2021-03-23"] }
 };
 
 // Cosmetics whose names in the build's data are placeholders (Set_0n_*) or another's, by the asset the item's wiki page
