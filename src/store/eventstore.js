@@ -6,6 +6,7 @@ import { blockbuster2018, cramSession2018, fortnitemares2018, frostnite2018, hit
 import { cramSession2018End, cramSessionEventItems } from "../events/cramsession2018.js";
 import { frostnite2018StoreEnd, frostniteEventItems } from "../events/frostnite2018.js";
 import { hitTheRoad2019Active } from "../events/hittheroad.js";
+import { isReleased } from "../gamedata/heroreleases.js";
 import { getItem } from "../gamedata/items.js";
 import { nextReplayOf, seasonMoment, weeklyStoreEnd } from "./itemshop.js";
 
@@ -84,15 +85,17 @@ const weeklyStaples = [
 // so from 4.2 every week also sells RE-PERK! (AccountResource:reagent_alteration_generic, which changes a perk and pays
 // part of every upgrade) and the four PERK-UP! (reagent_alteration_upgrade_uc to _sr, a perk's next rarity). The
 // elemental ones (FIRE-UP!, AMP-UP!, FROST-UP!) are the Elemental Storm alerts' rewards and the elemental husk quests'.
-// 🟡 Epic's amounts, prices and limits aren't recorded: these are Core's, in step with the evolution materials above.
+// The amounts and prices are the Weekly Store's as players recorded them (200 RE-PERK! for 100 Gold, ten a week; 60 Uncommon for
+// 125 and 90 Rare for 200, five a week; 150 Epic for 450; 230 Legendary for 920). 🟡 Those records have no date, so 4.2's own
+// may have differed, and the Epic and Legendary limits are Core's.
 // 4.1's paks have the same resources unnamed (PP.Generic, PP.Upgrade.*), so they are gated on 4.2's build, not the data.
 export const perkResourcesBuild = 4072250;
 const perkResources = [
-  { templateId: "AccountResource:reagent_alteration_generic", quantity: 100, price: 100, limit: 5 },
-  { templateId: "AccountResource:reagent_alteration_upgrade_uc", quantity: 100, price: 50, limit: 5 },
-  { templateId: "AccountResource:reagent_alteration_upgrade_r", quantity: 100, price: 100, limit: 3 },
-  { templateId: "AccountResource:reagent_alteration_upgrade_vr", quantity: 100, price: 150, limit: 2 },
-  { templateId: "AccountResource:reagent_alteration_upgrade_sr", quantity: 50, price: 200, limit: 2 }
+  { templateId: "AccountResource:reagent_alteration_generic", quantity: 200, price: 100, limit: 10 },
+  { templateId: "AccountResource:reagent_alteration_upgrade_uc", quantity: 60, price: 125, limit: 5 },
+  { templateId: "AccountResource:reagent_alteration_upgrade_r", quantity: 90, price: 200, limit: 5 },
+  { templateId: "AccountResource:reagent_alteration_upgrade_vr", quantity: 150, price: 450, limit: 2 },
+  { templateId: "AccountResource:reagent_alteration_upgrade_sr", quantity: 230, price: 920, limit: 2 }
 ];
 // 5.0 (CL-4204761, CL-4214610; Update v5.00's notes, Core-Backend #300): "The Persistent Weekly Store now offers RE-PERKs,
 // Uncommon PERK-UPs and Rare PERK-UPs." So from 5.0 those three are the weekly section's perk staples, and the Epic and
@@ -171,10 +174,13 @@ const dailyCoinPicks = [
 // 2.4.2 (CL-3870737) has it: SID_Floor_Campfire_R/VR/SR (TID_Floor_Campfire, "Cozy Campfire"). So on 2.4.2 the store
 // sells the Legendary one, SID_Floor_Campfire_SR_T01, at a legendary schematic's 1,680, one each (🟡: the rarity and
 // price are Core's; the notes name neither). A build without it (2.3, 2.4) leaves it out, as every offer its data lacks.
+// The storms' store also sold the Legendary One Shot (SID_Sniper_BoltAction_Scope_SR_Ore_T01), by the players' lists of
+// it (25 January to 15 February 2018); 🟡 the price and limit are Core's.
 const stormsEventItems = [
   { templateId: "ConversionControl:cck_ranged_assault_hydra_consumable_sr", price: 1680, limit: 1 },
   { templateId: "Hero:hid_constructor_rushbase_f_sr_t01", price: 2800, limit: 1 },
-  { templateId: "Schematic:sid_floor_campfire_sr_t01", price: 1680, limit: 1 }
+  { templateId: "Schematic:sid_floor_campfire_sr_t01", price: 1680, limit: 1 },
+  { templateId: "Schematic:sid_sniper_boltaction_scope_sr_ore_t01", price: 1680, limit: 1 }
 ];
 export const mutantStorms2018End = "2018-02-13T00:00:00.000Z";
 //
@@ -187,8 +193,13 @@ export const mutantStorms2018End = "2018-02-13T00:00:00.000Z";
 // and the Flame Grill Floor Trap (SID_Floor_FlameGrill_SR_T01), at a legendary hero's 2,800 and a legendary schematic's
 // 1,680, one each (🟡: the picks and prices are Core's). Its trackers are the event's own (Spring2018.*). The event items
 // count down to Season 2's last day (🟡: 2.5 was played until 3.0, 22 February 2018; the event ran on into Season 3).
+// The players' lists of the spring store have the Heartbreaker at 2,000 Gold and two more weapons 2.5's data has: the
+// Zapotron (SID_Sniper_AMR_SR_Ore_T01) and the Dragon's Fist (SID_Blunt_Hammer_Heavy_Dragon_SR_Ore_T01), 🟡 at a legendary
+// schematic's 1,680, one each, as their prices and first days aren't recorded.
 const springEventItems = [
-  { templateId: "Schematic:sid_sniper_crossbow_sr_ore_t01", price: 1680, limit: 1 },
+  { templateId: "Schematic:sid_sniper_crossbow_sr_ore_t01", price: 2000, limit: 1 },
+  { templateId: "Schematic:sid_sniper_amr_sr_ore_t01", price: 1680, limit: 1 },
+  { templateId: "Schematic:sid_blunt_hammer_heavy_dragon_sr_ore_t01", price: 1680, limit: 1 },
   { templateId: "Hero:hid_ninja_009_f_valentine_sr_t01", price: 2800, limit: 1 },
   { templateId: "Schematic:sid_floor_flamegrill_sr_t01", price: 1680, limit: 1 }
 ];
@@ -413,6 +424,30 @@ const weeks1131 = [{ from: "2020-01-16T00:00:00.000Z", items: [] }, weaponWeek11
   weaponWeek1110("2020-01-02T00:00:00.000Z", "pistol_silenced_christmas"), weaponWeek1110("2019-12-26T00:00:00.000Z", "explosive_rocket_winter"),
   weaponWeek1110("2019-12-19T00:00:00.000Z", "assault_winter"), ...weeks1130.slice(1)];
 const weeks1140 = [{ from: "2020-01-30T00:00:00.000Z", items: [] }, weaponWeek1110("2020-01-23T00:00:00.000Z", "sniper_blackmetal_bow"), ...weeks1131];
+// The weeks Epic's notes date, one weapon (or hero) each at a legendary's price, one a week (🟡 the prices and limits are Core's). They
+// turned on Wednesdays at 8 PM ET (7 PM in winter), the next day on UTC. A week no notes at hand name has no featured item, except
+// where a list ends with a build still in its season (4.4's and 5.x's): its newest stays.
+const weekOf = (day, name) => ({ from: day && `${day}T00:00:00.000Z`, items: name ? [{ templateId: `Schematic:sid_${name}_sr_ore_t01`, price: 1680, limit: 1 }] : [] });
+// 4.3's Tiger Assault Rifle (from 30 May 2018; Military Surgical) and 4.4's Obliterator Sniper Rifle (13 to 20 June), after 4.2's Quad
+// Launcher. 4.5 adds the Bobcat (27 June to 4 July; Military Auto).
+const weeks440 = [weekOf("2018-06-14", "sniper_military"), weekOf("2018-05-31", "assault_military_surgical"), weekOf(null, "explosive_launcher_military")];
+// 5.0's Typewriter (18 to 25 July 2018); 5.10's content update adds the Spyglass (1 to 8 August).
+const weeks500 = [weekOf("2018-07-19", "assault_autodrum"), weekOf(null)];
+// 7.10's three; 7.30's Jabberwocky (30 January to 6 February 2019); 7.40's Yeoman (13 to 20 February) and, by its content update, the
+// Dragonfire (20 to 27 February).
+const weeks710 = [weekOf("2018-12-27", "pistol_silenced_christmas"), weekOf("2018-12-13", "sniper_bbgun"), weekOf(null, "sniper_standard_winter")];
+const weeks720 = [weekOf("2019-01-17"), ...weeks710];
+const weeks730 = [weekOf("2019-02-07"), weekOf("2019-01-31", "explosive_medieval"), ...weeks720];
+// Season 8: 8.00's Heartbreaker (to 6 March 2019), 8.10's Four Leaf Wildcat (13 to 20 March, a hero at 2,800), 8.11's Sir Lancelot
+// (20 to 27 March), 8.20's content update's Cannonade (3 to 10 April), 8.30's Double Boiler (10 to 17 April) and 8.51's Duet (1 to 8
+// May). 🟡 8.40's Egg Launcher and 8.50's Bowler "return" on those Wednesdays in the Fortnite Wiki's update list, which doesn't name
+// the store; Core gives them the week.
+const weeks800 = [weekOf("2019-03-07"), weekOf(null, "sniper_crossbow")];
+const weeks820 = [weekOf("2019-04-11"), weekOf("2019-04-04", "explosive_steampunk"), weekOf("2019-03-28"), weekOf("2019-03-21", "piercing_spear_medieval"),
+  { from: "2019-03-14T00:00:00.000Z", items: [{ templateId: "Hero:hid_commando_013_stpatricks_f_v1_sr_t01", price: 2800, limit: 1 }] }, ...weeks800];
+const weeks830 = [weekOf("2019-04-18"), weekOf("2019-04-11", "shotgun_steampunk"), ...weeks820.slice(1)];
+const weeks840 = [weekOf("2019-04-25"), weekOf("2019-04-18", "launcher_grenade_easter"), ...weeks830.slice(1)];
+const weeks850 = [weekOf("2019-05-02"), weekOf("2019-04-25", "launcher_flintlock"), ...weeks840.slice(1)];
 const weeklyFeaturedByBuild = [
   { firstBuild: 12493283, season: 12, weeks: [{ from: "2020-04-09T00:00:00.000Z", items: [] },
     weaponWeek1110("2020-04-02T00:00:00.000Z", "sniper_medieval_bow"), ...weeks1221.slice(1)] },
@@ -487,11 +522,18 @@ const weeklyFeaturedByBuild = [
     { from: "2019-06-06T00:00:00.000Z", items: [{ templateId: "Hero:hid_outlander_zoneharvest_blockbuster_sr_t01", price: 2800, limit: 1 }] },
     { from: null, items: [] }
   ] },
-  { firstBuild: 4667333, season: 7, weeks: [
-    { from: "2018-12-27T00:00:00.000Z", items: [{ templateId: "Schematic:sid_pistol_silenced_christmas_sr_ore_t01", price: 1680, limit: 1 }] },
-    { from: "2018-12-13T00:00:00.000Z", items: [{ templateId: "Schematic:sid_sniper_bbgun_sr_ore_t01", price: 1680, limit: 1 }] },
-    { from: null, items: [{ templateId: "Schematic:sid_sniper_standard_winter_sr_ore_t01", price: 1680, limit: 1 }] }
-  ] },
+  // 9.00's to 9.10's notes name no weekly item.
+  { firstBuild: 6337466, items: [] },
+  { firstBuild: 6165369, season: 8, weeks: [weekOf("2019-05-02", "assault_steampunk_drum"), ...weeks850] },
+  { firstBuild: 6058028, season: 8, weeks: weeks850 },
+  { firstBuild: 6005771, season: 8, weeks: weeks840 },
+  { firstBuild: 5793395, season: 8, weeks: weeks830 },
+  { firstBuild: 5625478, season: 8, weeks: weeks820 },
+  { firstBuild: 5203069, season: 8, weeks: weeks800 },
+  { firstBuild: 5046157, season: 7, weeks: [weekOf("2019-02-21", "shotgun_dragon_drum"), weekOf("2019-02-14", "sniper_medieval"), ...weeks730] },
+  { firstBuild: 4834550, season: 7, weeks: weeks730 },
+  { firstBuild: 4727874, season: 7, weeks: weeks720 },
+  { firstBuild: 4667333, season: 7, weeks: weeks710 },
   { firstBuild: 4629139, season: 7, weeks: [
     { from: null, items: [{ templateId: "Schematic:sid_sniper_standard_winter_sr_ore_t01", price: 1680, limit: 1 }] }
   ] },
@@ -556,12 +598,14 @@ const weeklyFeaturedByBuild = [
     { from: null, items: [{ templateId: "Schematic:sid_assault_flintlock_sr_ore_t01", price: 1680, limit: 1 }] }
   ] },
   { firstBuild: 4305896, items: [{ templateId: "Schematic:sid_assault_flintlock_sr_ore_t01", price: 1680, limit: 1 }] },
-  { firstBuild: 4204761, items: [{ templateId: "Schematic:sid_explosive_launcher_military_sr_ore_t01", price: 1680, limit: 1 }] },
+  { firstBuild: 4225813, weeks: [weekOf("2018-08-02", "sniper_flintlock_scope"), ...weeks500] },
+  { firstBuild: 4204761, weeks: weeks500 },
   { firstBuild: 4159770, season: 4, weeks: [
     { from: "2018-07-05T00:00:00.000Z", items: [{ templateId: "Schematic:sid_pistol_firecracker_sr_ore_t01", price: 1680, limit: 1 },
       { templateId: "Schematic:sid_assault_military_burst_sr_ore_t01", price: 1680, limit: 1 }] },
-    { from: null, items: [{ templateId: "Schematic:sid_explosive_launcher_military_sr_ore_t01", price: 1680, limit: 1 }] }
+    weekOf("2018-06-28", "assault_military_auto"), ...weeks440
   ] },
+  { firstBuild: 4117433, season: 4, weeks: weeks440 },
   { firstBuild: 4072250, items: [{ templateId: "Schematic:sid_explosive_launcher_military_sr_ore_t01", price: 1680, limit: 1 }] },
   { firstBuild: 4053532, items: [{ templateId: "Schematic:sid_assault_lmg_military_sr_ore_t01", price: 1680, limit: 1 }] },
   { firstBuild: 3915963, items: [{ templateId: "Schematic:sid_shotgun_dragon_drum_sr_ore_t01", price: 1680, limit: 1 }] },
@@ -609,9 +653,11 @@ const springNow = () => storeEventNow() === spring2018;
 // until the end of Spring It On!", counted to the end of the Season 3 replay's cycle (spring2018End; 🟡: the event ran on to
 // 3.5, and Core's clock is the season's, rolling over as the shop's replay does). 3.2's calendar request carries the build
 // as the engine version alone (builds/detect.js), which Core read as no build, so the store had no countdown (#233).
-// 3.3's (CL-3942182) notes: "Shamrock Reclaimer Outlander is available in the Event Store." That hero is in no pak of 3.3
-// (no Shamrock or Reclaimer item in its items or characters: Epic delivered it with a content update), so the store has
-// nothing to sell and leaves it out, as every offer a build's data lacks (🟡: add it with its template id when a build has it).
+// 3.3's (CL-3942182) notes: "Shamrock Reclaimer Outlander is available in the Event Store." That is
+// HID_Outlander_013_StPatricks_SR_T01, whose name in 3.2's and 3.3's data is "Shamrock Reclaimer" (its id says neither word), at a
+// legendary hero's 2,800, one (🟡: Epic's price and limit aren't recorded), on 3.3 and later.
+// The Easter Egg Launcher (SID_Launcher_Grenade_Easter_SR_Ore_T01, in 3.0's data already) is in the Fortnite Wiki's list of Spring It
+// On!'s Event Store; 🟡 sold with the Easter hero below, from 3.5.1, at a legendary schematic's 1,680, one.
 // 3.4's notes (no 3.4 build is at hand; 3.5.1, CL-4000805, is the first whose data has the hero): "Rabbit Raider Jonesy,
 // Legendary reskin of the Soldier's Raider subclass, has been added to the Event Store" (HID_Commando_011_M_Easter_SR_T01),
 // at a legendary hero's 2,800, one (🟡: Epic's price and limit aren't recorded), on 3.5.1 and later.
@@ -619,6 +665,7 @@ const springNow = () => storeEventNow() === spring2018;
 // massive magazine ... Find it in the Event Store." The Mercury LMG (SID_Assault_NeonGlow_LMG_SR_Ore_T01, in 3.5.1's data
 // already) at a legendary schematic's 1,680, one (🟡: Epic's price and limit aren't recorded), on 3.5.2 and later.
 const wukongFirstBuild = 3935073;
+const shamrockFirstBuild = 3942182;
 const rabbitRaiderFirstBuild = 4000805;
 const mercuryLmgFirstBuild = 4008490;
 // 3.6's (CL-4019403) notes: "Noble Launcher added. NOTE: This will be available on April 25 at 8pm ET." The Fortnite Wiki's
@@ -628,7 +675,9 @@ const mercuryLmgFirstBuild = 4008490;
 const nobleLauncherFirstBuild = 4019403;
 const springItemsNow = () => [...springEventItems,
   ...(Number(currentBuild()) >= wukongFirstBuild ? [{ templateId: "Hero:hid_commando_014_wukong_sr_t01", price: 2800, limit: 1 }] : []),
-  ...(Number(currentBuild()) >= rabbitRaiderFirstBuild ? [{ templateId: "Hero:hid_commando_011_m_easter_sr_t01", price: 2800, limit: 1 }] : []),
+  ...(Number(currentBuild()) >= shamrockFirstBuild ? [{ templateId: "Hero:hid_outlander_013_stpatricks_sr_t01", price: 2800, limit: 1 }] : []),
+  ...(Number(currentBuild()) >= rabbitRaiderFirstBuild ? [{ templateId: "Hero:hid_commando_011_m_easter_sr_t01", price: 2800, limit: 1 },
+    { templateId: "Schematic:sid_launcher_grenade_easter_sr_ore_t01", price: 1680, limit: 1 }] : []),
   ...(Number(currentBuild()) >= mercuryLmgFirstBuild ? [{ templateId: "Schematic:sid_assault_neonglow_lmg_sr_ore_t01", price: 1680, limit: 1 }] : []),
   ...(Number(currentBuild()) >= nobleLauncherFirstBuild ? [{ templateId: "Schematic:sid_explosive_launcher_neonglow_sr_ore_t01", price: 1680, limit: 1 }] : [])];
 // 4.0's (CL-4039451) Blockbuster (events/blockbuster2018.js) has a store of its own: its gold is 4.0's "Gold" ("Seasonal
@@ -650,6 +699,13 @@ const springItemsNow = () => [...springEventItems,
 // moves the Quad Launcher there instead. 4.5 (v4.5's Content Update) has the two Stars and Stripes heroes, Penny and A.C. (later
 // renamed Patriot Penny and Old Glory A.C.), "available July 4 at 8pm ET": on Season 4's replay from 5 July 00:00 UTC, at a
 // legendary hero's price (🟡 the price and limit are Core's).
+// Raven is the only hero of the four that was out with 4.0; the other three join on the builds they came with
+// (gamedata/heroreleases.js). Nor is a Military weapon sold before the update whose notes bring it to the store
+// (militaryWeaponBuilds; the weeks are in weeklyFeaturedByBuild): the HackSAW 4.1's, the Quad Launcher 4.2's (4.1's data still has
+// the Guided Missile's icon on it, T-Icon-BR-RC-Rocket, the Battle Royale launcher's), the Tiger 4.3's and the Obliterator 4.4's
+// (both from 4.4 here, as Core has no 4.3) and the Bobcat 4.5's. 🟡 The other five are in no notes at hand.
+// Content Update v4.30's Diecast Jonesy and Chromium Ramirez were in the Event Store from 6 June 2018, 8 PM ET; the first data with
+// them is 4.4.2's (CL-4132537), so they are sold from there, 🟡 at a legendary hero's price, one each.
 const blockbusterWeapons = ["assault_military_auto", "assault_military_surgical", "assault_smg_silenced_military", "assault_lmg_military",
   "pistol_silenced_military", "shotgun_military", "sniper_military", "sniper_crossbow_military", "piercing_spear_military",
   "explosive_launcher_military"];
@@ -658,15 +714,25 @@ const blockbusterEventItems = [
   { templateId: "Hero:hid_ninja_myth02_sr_t01", price: 2800, limit: 1 },
   { templateId: "Hero:hid_constructor_016_m_v1_blockbuster_sr_t01", price: 2800, limit: 1 },
   { templateId: "Hero:hid_outlander_zoneharvest_blockbuster_sr_t01", price: 2800, limit: 1 },
+  { templateId: "Hero:hid_commando_015_m_v1_blockbuster_sr_t01", price: 2800, limit: 1 },
+  { templateId: "Hero:hid_commando_015_f_v1_blockbuster_sr_t01", price: 2800, limit: 1 },
   { templateId: "Worker:workerbasic_sr_t01", price: 700, limit: 1 },
   ...blockbusterWeapons.map((name) => ({ templateId: `Schematic:sid_${name}_sr_ore_t01`, price: 1680, limit: 1 }))
 ];
 const starsAndStripesHeroes = ["Hero:hid_constructor_hammerplasma_4thjuly_sr_t01", "Hero:hid_outlander_010_m_4thjuly_sr_t01"]
   .map((templateId) => ({ templateId, price: 2800, limit: 1 }));
 const starsAndStripesFrom = Date.parse("2018-07-05T00:00:00.000Z");
+const militaryWeaponBuilds = {
+  "Schematic:sid_assault_lmg_military_sr_ore_t01": 4053532,
+  "Schematic:sid_explosive_launcher_military_sr_ore_t01": 4072250,
+  "Schematic:sid_assault_military_surgical_sr_ore_t01": 4117433,
+  "Schematic:sid_sniper_military_sr_ore_t01": 4117433,
+  "Schematic:sid_assault_military_auto_sr_ore_t01": 4159770
+};
 const blockbusterItems = (now) => [...blockbusterEventItems,
   ...(Number(currentBuild()) >= 4159770 && seasonMoment(now, null, 4).getTime() >= starsAndStripesFrom ? starsAndStripesHeroes : [])]
-  .filter(({ templateId }) => !weeklyFeatured(now).some((item) => item.templateId === templateId));
+  .filter(({ templateId }) => isReleased(templateId) && Number(currentBuild()) >= (militaryWeaponBuilds[templateId] ?? 0)
+    && !weeklyFeatured(now).some((item) => item.templateId === templateId));
 export const blockbuster2018End = "2018-07-12T00:00:00.000Z";
 const blockbusterNow = () => storeEventNow() === blockbuster2018;
 // 5.0's (CL-4204761, CL-4214610) Road Trip (events/roadtrip2018.js) opens a store of its own, sold for Gold as Blockbuster's
@@ -694,9 +760,10 @@ const blockbusterNow = () => storeEventNow() === blockbuster2018;
 // 5.40 (CL-4352937): "Harvester Fiona available in the Event Store. A new look for the Husk Harvester Ninja"
 // (HID_Ninja_015_F_V1_RoadTrip_SR_T01, "Harvester Fiona", new in 5.40's data), at a legendary hero's 2,800 Gold as Thora's,
 // one (🟡 the price and limit are Core's; from 5.40's release).
+// Of the five weapons only the Walloper was an Event Store item (Update v5.0's notes; 1,680 Gold by the Fortnite Wiki). The notes put
+// each of the others in the Weekly Store for a week of its own, so they are there (weeklyFeaturedByBuild) and not here.
 const roadTripEventItemList = [
-  ...["launcher_flintlock", "assault_flintlock", "sniper_flintlock_scope", "blunt_hammer_flintlock", "assault_autodrum"]
-    .map((name) => ({ templateId: `Schematic:sid_${name}_sr_ore_t01`, price: 1680, limit: 1 })),
+  { templateId: "Schematic:sid_blunt_hammer_flintlock_sr_ore_t01", price: 1680, limit: 1 },
   { templateId: "Hero:hid_commando_gunheadshot_m_v1_roadtrip_sr_t01", price: 2800, limit: 1 },
   { templateId: "Hero:hid_outlander_myth02_sr_t01", price: 3200, limit: 1 },
   { templateId: "Hero:hid_constructor_011_f_v1_roadtrip_sr_t01", price: 2800, limit: 1 },
@@ -746,9 +813,14 @@ const frostniteNow = () => storeEventNow() === frostnite2018;
 // or a later one with Frostnite off) the store is hers alone: Frostnite's tracker and countdown, so she is bought once in the season,
 // and the weekly store as it is without an event.
 const season7Store = "Season7";
-const season7EventItems = [{ templateId: "Hero:hid_constructor_019_sr_t01", price: 2800, limit: 1 }];
+// 7.20's The Ice King (Hero:HID_Constructor_023_SR_T01, new in its data) is in the Event Store from 16 January 2019, 7 PM ET (Update
+// v7.20), so from 17 January on Season 7's replay; 2,800 Gold by the Fortnite Wiki (he is Legendary), 🟡 one.
+const season7EventItems = [{ templateId: "Hero:hid_constructor_019_sr_t01", price: 2800, limit: 1 },
+  { templateId: "Hero:hid_constructor_023_sr_t01", price: 2800, limit: 1, fromBuild: 4727874, from: "2019-01-17T00:00:00.000Z" }];
 const isSeason7Build = (build = Number(currentBuild())) => build >= 4629139 && build < 5203069;
-const season7Items = (now) => (isSeason7Build() ? season7EventItems : []).filter(({ templateId }) => !weeklyFeatured(now).some((item) => item.templateId === templateId));
+const season7Items = (now) => (isSeason7Build() ? season7EventItems : []).filter(({ templateId, fromBuild, from }) => Number(currentBuild()) >= (fromBuild ?? 0)
+  && !(from && seasonMoment(now, null, 7).getTime() < Date.parse(from))
+  && !weeklyFeatured(now).some((item) => item.templateId === templateId)).map(({ fromBuild, from, ...item }) => item);
 const season7Now = () => storeEventNow() === season7Store;
 // 8.20's Yarrr! (events/spring2019.js): "We've added a new Hero to the Event Store! Hybrid, a new Legendary Ninja ...
 // Available in the Event Store March 27 at 8 PM Eastern Time" (Update v8.20; Hero:HID_Ninja_026_RedDragonNinja_SR_T01,
@@ -762,7 +834,12 @@ const season7Now = () => storeEventNow() === season7Store;
 // (Hero:HID_Outlander_026_BunnyOutlander_SR_T01, new in its data) and brings back Miss Bunny Penny
 // (Hero:HID_Constructor_PlasmaDamage_Easter_SR_T01, Spring It On!'s): Update v8.50's "Available in the Event Store on April
 // 25 at 8 PM Eastern Time" for both, 2,800 Gold each by the Fortnite Wiki; 🟡 one each, and on 8.50 from its first day.
+// March's two returning heroes were already there: 8.10's Staredown Southie (Hero:HID_Outlander_013_StPatricks_SR_T01, once Shamrock
+// Reclaimer; 13 March) and 8.11's Battle Hound Jonesy (Hero:HID_Commando_013_StPatricks_M_SR_T01; March), 2,800 Gold each by the
+// Fortnite Wiki; 🟡 one each, and on 8.20 from its first day.
 export const yarrrEventItems = [{ templateId: "Hero:hid_ninja_026_reddragonninja_sr_t01", price: 2800, limit: 1 },
+  { templateId: "Hero:hid_outlander_013_stpatricks_sr_t01", price: 2800, limit: 1 },
+  { templateId: "Hero:hid_commando_013_stpatricks_m_sr_t01", price: 2800, limit: 1 },
   { templateId: "Hero:hid_commando_028_bunnybrawler_sr_t01", price: 2800, limit: 1, fromBuild: 6005771 },
   { templateId: "Hero:hid_ninja_027_bunnyninja_sr_t01", price: 2800, limit: 1, fromBuild: 6005771 },
   { templateId: "Hero:hid_outlander_026_bunnyoutlander_sr_t01", price: 2800, limit: 1, fromBuild: 6058028 },

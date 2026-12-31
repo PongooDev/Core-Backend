@@ -13,7 +13,11 @@ test("each build up to 7.00 sells the five llamas at its notes' price, after the
   for (const [build, price] of [["3541083", 350], ["3700114", 350], ["3807424", 350], ["4019403", 350], ["4039451", 200], ["4214610", 200], ["4629139", 200]]) {
     const offers = page(build);
     assert.equal(offers[0].itemGrants[0].templateId, "CardPack:cardpack_bronze", build);
-    assert.equal(offers[0].prices[0].finalPrice, 50, build);
+    assert.equal(offers[0].prices[0].finalPrice, price === 350 ? 100 : 50, `${build}: 4.0's notes, "Upgrade Llama: 100 to 50"`);
+    const ten = offers.find(({ offerId }) => offerId === "core_cardpack_bronze_x10");
+    if (ten) assert.equal(ten.prices[0].finalPrice, price === 350 ? 750 : 375, build);
+    assert.deepEqual(kindsOf(offers).map(({ title }) => title), ["People Llama", "Weapon Llama", "Ranged Weapon Llama", "Melee Weapon Llama", "It's a Trap Llama"], build);
+    assert.equal(offers.find(({ offerId }) => offerId === "core_voucher_cardpack_bronze").title, "Upgrade Llama", build);
     assert.deepEqual(kindsOf(offers).map(({ itemGrants }) => itemGrants[0].templateId), kinds, build);
     for (const { offerId, prices, metaAssetInfo } of kindsOf(offers)) {
       assert.deepEqual([prices[0].currencyType, prices[0].finalPrice], ["MtxCurrency", price], `${build} ${offerId}`);

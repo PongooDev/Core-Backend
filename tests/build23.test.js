@@ -166,7 +166,7 @@ test("2.3 sells the Storm Llama for Storm Tickets, not the Holiday Survival or V
   assert.ok(inBuild(v23, hasEventStore));
   const store = inBuild(v23, () => eventStoreOffers(now));
   assert.deepEqual(store.STWSpecialEventStoreFront.map(({ templateId }) => templateId),
-    ["ConversionControl:cck_ranged_assault_hydra_consumable_sr", "Hero:hid_constructor_rushbase_f_sr_t01"]);
+    ["ConversionControl:cck_ranged_assault_hydra_consumable_sr", "Hero:hid_constructor_rushbase_f_sr_t01", "Schematic:sid_sniper_boltaction_scope_sr_ore_t01"]);
   assert.ok(store.STWRotationalEventStorefront.length > 0);
   for (const offer of [...store.STWSpecialEventStoreFront, ...store.STWRotationalEventStorefront]) {
     assert.ok(offer.purchaseLimitingEventId.startsWith("MutantStorms2018."), offer.offerId);
@@ -289,9 +289,9 @@ test("2.3's Upgrade Llamas bought for V-Bucks give 100 Storm Tickets each; 2.2's
     const loot = notifications[0].lootResult.items.filter(({ itemType }) => itemType === stormTickets);
     return { held: profile.items[findItem(profile, stormTickets)]?.quantity ?? 0, loot: loot.reduce((sum, { quantity }) => sum + quantity, 0) };
   });
-  assert.deepEqual(buy(v23, "core_cardpack_bronze", 50), { held: 100, loot: 100 });
-  assert.deepEqual(buy(v23, "core_cardpack_bronze_x10", 375), { held: 1100, loot: 1000 });
-  assert.deepEqual(buy(v22, "core_cardpack_bronze", 50), { held: 0, loot: 0 });
+  assert.deepEqual(buy(v23, "core_cardpack_bronze", 100), { held: 100, loot: 100 });
+  assert.deepEqual(buy(v23, "core_cardpack_bronze_x10", 750), { held: 1100, loot: 1000 });
+  assert.deepEqual(buy(v22, "core_cardpack_bronze", 100), { held: 0, loot: 0 });
   assert.equal(inBuild(v23, () => upgradeLlamaTickets(findOffer("core_voucher_cardpack_bronze", now), 1)), 0);
 }));
 
@@ -359,7 +359,7 @@ test("a 2.3 client's Event tab gets both storefronts' offers, their trackers and
     const { storefronts } = (await get("/fortnite/api/storefront/v2/catalog")).body;
     const store = (name) => storefronts.find((storefront) => storefront.name === name)?.catalogEntries ?? [];
     assert.deepEqual(store("STWSpecialEventStoreFront").map(({ itemGrants }) => itemGrants[0].templateId),
-      ["ConversionControl:cck_ranged_assault_hydra_consumable_sr", "Hero:hid_constructor_rushbase_f_sr_t01"]);
+      ["ConversionControl:cck_ranged_assault_hydra_consumable_sr", "Hero:hid_constructor_rushbase_f_sr_t01", "Schematic:sid_sniper_boltaction_scope_sr_ore_t01"]);
     assert.ok(store("STWRotationalEventStorefront").length >= 8);
     for (const entry of [...store("STWSpecialEventStoreFront"), ...store("STWRotationalEventStorefront")]) {
       const meta = Object.fromEntries(entry.metaInfo.map(({ key, value }) => [key, value]));

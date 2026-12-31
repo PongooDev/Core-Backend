@@ -154,7 +154,7 @@ test("2.5 sells the Spring Llama for 1,000 Firecracker Tickets, no Storm Llama, 
     const session = openSession(store, `llamas${build}`);
     grant(session, "Currency:mtxpurchased", 1000);
     const notifications = [];
-    purchaseCatalogEntry({ req: { body: { offerId: "core_cardpack_bronze", purchaseQuantity: 1, currency: "MtxCurrency", expectedPrice: 50 } }, session, notifications });
+    purchaseCatalogEntry({ req: { body: { offerId: "core_cardpack_bronze", purchaseQuantity: 1, currency: "MtxCurrency", expectedPrice: 100 } }, session, notifications });
     const { profile } = session.profile("profile0");
     session.commit();
     const held = (currency) => profile.items[findItem(profile, currency)]?.quantity ?? 0;
@@ -169,8 +169,10 @@ test("2.5 sells the Spring Llama for 1,000 Firecracker Tickets, no Storm Llama, 
 test("2.5's Event Store is Spring It On!'s, with the Heartbreaker", () => {
   assert.ok(inBuild(v25, hasEventStore));
   const special = inBuild(v25, () => eventStoreOffers(now)).STWSpecialEventStoreFront;
-  assert.deepEqual(special.map(({ templateId }) => templateId), ["Schematic:sid_sniper_crossbow_sr_ore_t01", "Hero:hid_ninja_009_f_valentine_sr_t01",
+  assert.deepEqual(special.map(({ templateId }) => templateId), ["Schematic:sid_sniper_crossbow_sr_ore_t01", "Schematic:sid_sniper_amr_sr_ore_t01",
+    "Schematic:sid_blunt_hammer_heavy_dragon_sr_ore_t01", "Hero:hid_ninja_009_f_valentine_sr_t01",
     "Schematic:sid_floor_flamegrill_sr_t01"]);
+  assert.equal(special[0].price, 2000);
   assert.ok(special.every(({ purchaseLimitingEventId, currencySubType }) => purchaseLimitingEventId === "Spring2018.STWSpecialEventStoreFront"
     && currencySubType === seasonalGold));
   assert.ok(inBuild(v25, () => eventStoreEnds(now)).stwEventStoreEnd);

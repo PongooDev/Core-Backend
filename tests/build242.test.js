@@ -83,8 +83,8 @@ test("2.4.2's Event Store sells the Cozy Campfire 2.4's notes name; 2.4's, witho
   assert.ok(inBuild(v242, hasEventStore));
   const special = (build) => inBuild(build, () => eventStoreOffers(now)).STWSpecialEventStoreFront.map(({ templateId }) => templateId);
   assert.deepEqual(special(v242), ["ConversionControl:cck_ranged_assault_hydra_consumable_sr", "Hero:hid_constructor_rushbase_f_sr_t01",
-    "Schematic:sid_floor_campfire_sr_t01"]);
-  assert.deepEqual(special(v24), ["ConversionControl:cck_ranged_assault_hydra_consumable_sr", "Hero:hid_constructor_rushbase_f_sr_t01"]);
+    "Schematic:sid_floor_campfire_sr_t01", "Schematic:sid_sniper_boltaction_scope_sr_ore_t01"]);
+  assert.deepEqual(special(v24), ["ConversionControl:cck_ranged_assault_hydra_consumable_sr", "Hero:hid_constructor_rushbase_f_sr_t01", "Schematic:sid_sniper_boltaction_scope_sr_ore_t01"]);
 });
 
 // "Crossbow: ... Found from floor loot and treasure chests." 2.4.2's paks have only the Wiki's unused early Crossbow (the

@@ -50,6 +50,7 @@ import { layOutTiles, levelBundleEntry, sectionMetaInfo } from "./shopsections.j
 // multi-llama offers were in its catalog, not the paks; the size of Core's is its choice. 2.4's notes take four of Epic's
 // out of the store ("Removed a few llamas from the store rotation: Double Llama, Fiver Llama, Six Pack Llama, Niner
 // Llama"; their CardPack_Bronze_02x/05x/06x/09x are still in 2.4's data): Core never sold them, so nothing changes.
+// 4.0's notes cut the Upgrade Llama from 100 V-Bucks to 50 (llamaPriceCut below), so before 4.0 it is 100 and the ten are 750.
 const mtxOffers = [
   { offerId: "core_cardpack_bronze", templateId: "CardPack:cardpack_bronze", title: "Upgrade Llama", currencyType: "MtxCurrency", currencySubType: "", price: 50,
     dailyLimit: upgradeLlamaDailyLimit.limit, dailyLimitFirstBuild: upgradeLlamaDailyLimit.firstBuild },
@@ -60,11 +61,13 @@ const mtxOffers = [
 // The llamas of one kind, in every build's data since Cert (their contents: cardpacks/contents.js llamaKinds). 4.0's notes give both
 // prices: "Upgrade Llama: 100 to 50", the Weapon, Ranged, Melee, People and It's a Trap Llamas 350 to 200. 🟡 Always on sale (Epic's
 // rotation isn't known), and up to 7.00: 7.10's Loot page holds five offers without a group (llamaStoreBuild below).
-const kindLlamaPriceCut = 4039451;
-const kindLlamas = ["personnel", "weapons", "ranged", "melee", "traps"].map((kind) => `CardPack:cardpack_bronze_${kind}`);
+// The titles are the notes' names: most builds' data calls the packs "Weapon Pack", "Melee Pack" and so on, its later data the llamas'.
+const llamaPriceCut = 4039451;
+const kindLlamaTitles = { personnel: "People Llama", weapons: "Weapon Llama", ranged: "Ranged Weapon Llama", melee: "Melee Weapon Llama", traps: "It's a Trap Llama" };
+const kindLlamas = Object.keys(kindLlamaTitles).map((kind) => `CardPack:cardpack_bronze_${kind}`);
 const kindOffers = () => (Number(currentBuild()) >= llamaStoreBuild ? [] : kindLlamas.map((templateId) => getCardPack(templateId)).filter(Boolean)
-  .map(({ templateId, displayName }) => ({ offerId: `core_${templateId.split(":")[1]}`, templateId, title: displayName, currencyType: "MtxCurrency",
-    currencySubType: "", price: Number(currentBuild()) >= kindLlamaPriceCut ? 200 : 350 })));
+  .map(({ templateId }) => ({ offerId: `core_${templateId.split(":")[1]}`, templateId, title: kindLlamaTitles[templateId.split("_").at(-1).toLowerCase()], currencyType: "MtxCurrency",
+    currencySubType: "", price: Number(currentBuild()) >= llamaPriceCut ? 200 : 350 })));
 const inThisBuild = (offer) => !offer.firstBuild || Number(currentBuild()) >= offer.firstBuild;
 const listedVouchers = ["AccountResource:voucher_basicpack", "AccountResource:voucher_cardpack_bronze"];
 
@@ -87,7 +90,7 @@ const voucherOffers = perBuild(() => itemIds()
     return [{
       offerId: `core_${voucherId.split(":")[1].toLowerCase()}`,
       templateId: pack.templateId,
-      title: pack.displayName,
+      title: /^cardpack:cardpack_bronze$/i.test(pack.templateId) ? "Upgrade Llama" : pack.displayName,
       currencyType: "GameItem",
       currencySubType: voucherId,
       price: 1
@@ -277,7 +280,7 @@ const allOffers = () => {
   const customCandy = currentEventsConfig()?.candyPerLlama ?? 500;
   const customSnowflake = currentEventsConfig()?.snowflakePerLlama ?? 1000;
   return [
-    ...mtxOffers.filter(inThisBuild),
+    ...mtxOffers.filter(inThisBuild).map((offer) => (Number(currentBuild()) < llamaPriceCut ? { ...offer, price: offer.price * 2 } : offer)),
     ...kindOffers(),
     ...eventOffers.filter(onSale).map((offer) => {
       if (offer.offerId === "core_event_fortnitemares_llama" || offer.offerId === "core_event_fortnitemares2018_llama") return { ...offer, price: customCandy };

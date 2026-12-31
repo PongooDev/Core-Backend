@@ -121,7 +121,7 @@ test("4.2's Event Store: the Quad Launcher in the Weekly Store, the HackSAW back
   assert.deepEqual([weekly[0].price, weekly[0].eventLimit], [1680, 1]);
   assert.ok(!ids(o42.STWSpecialEventStoreFront).includes(quad));
   assert.ok(ids(o42.STWSpecialEventStoreFront).includes(hackSaw));
-  assert.equal(o42.STWSpecialEventStoreFront.length, 14);
+  assert.equal(o42.STWSpecialEventStoreFront.length, 9, "Raven, Archaeolo-Jess, a Survivor, the HackSAW and five weapons no notes name");
   const perks = ["AccountResource:reagent_alteration_generic", "AccountResource:reagent_alteration_upgrade_uc", "AccountResource:reagent_alteration_upgrade_r",
     "AccountResource:reagent_alteration_upgrade_vr", "AccountResource:reagent_alteration_upgrade_sr"];
   for (const id of perks) assert.ok(ids(weekly).includes(id), id);

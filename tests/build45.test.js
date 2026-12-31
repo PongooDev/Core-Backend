@@ -283,7 +283,7 @@ test("Blockbuster's later parts hand out their first quests while their flag is 
   }
 });
 
-test("4.5's Event Store: Stars and Stripes Penny and A.C., and the Weekly Store's Freedom's Herald and Lynx, from 5 July on Season 4's replay", () => {
+test("4.5's Event Store: Stars and Stripes Penny and A.C., and the Weekly Store's Freedom's Herald and Lynx, from 5 July on Season 4's replay, after the weeks before", () => {
   const heroes = ["Hero:hid_constructor_hammerplasma_4thjuly_sr_t01", "Hero:hid_outlander_010_m_4thjuly_sr_t01"];
   const weapons = ["Schematic:sid_pistol_firecracker_sr_ore_t01", "Schematic:sid_assault_military_burst_sr_ore_t01"];
   const quadLauncher = "Schematic:sid_explosive_launcher_military_sr_ore_t01";
@@ -296,8 +296,11 @@ test("4.5's Event Store: Stars and Stripes Penny and A.C., and the Weekly Store'
       const priceIn = (store, id) => store.filter(({ templateId }) => templateId === id).map(({ price }) => price);
       for (const id of heroes) assert.deepEqual(priceIn(events, id), july ? [2800] : [], `${build} ${at.toISOString()} ${id}`);
       for (const id of weapons) assert.equal(priceIn(weekly.slice(0, 2), id).length, july ? 1 : 0, `${build} ${at.toISOString()} ${id}`);
-      assert.equal(weekly[0].templateId === quadLauncher, !july);
-      assert.equal(priceIn(events, quadLauncher).length, july ? 1 : 0, "the Quad Launcher is back among the event items that week");
+      const day = seasonMoment(at, null, 4).toISOString().slice(0, 10);
+      const expected = july ? "pistol_firecracker" : build !== v442 && day >= "2018-06-28" ? "assault_military_auto"
+        : day >= "2018-06-14" ? "sniper_military" : day >= "2018-05-31" ? "assault_military_surgical" : "explosive_launcher_military";
+      assert.equal(weekly[0].templateId, `Schematic:sid_${expected}_sr_ore_t01`, `${build} ${day}`);
+      assert.equal(priceIn(events, quadLauncher).length, weekly[0].templateId === quadLauncher ? 0 : 1, "the Quad Launcher is an event item after its weeks");
       assert.equal(new Set(weekly.map(({ templateId }) => templateId)).size, weekly.length, "nothing twice");
       if (build === v45) seen.add(july);
     });

@@ -128,7 +128,7 @@ test("Challenge the Horde's theater: Fort Setup and nine zones from 9 to 76 powe
   assert.ok(main.every(({ availableMissionAlerts }) => availableMissionAlerts.every((alert) => alert.categoryName !== "HordeCategory")));
 });
 
-test("the Road Trip Llama sells for 500 Road Trip Tickets, and the Event Store opens with the Flintlock weapons", () => {
+test("the Road Trip Llama sells for 500 Road Trip Tickets, and the Event Store opens with the Walloper", () => {
   const entries = inBuild(v50, () => storefronts(null, now)).flatMap((storefront) => storefront.catalogEntries);
   const llama = entries.find((entry) => entry.itemGrants?.[0]?.templateId === roadTripLlama);
   assert.ok(llama);
@@ -137,9 +137,8 @@ test("the Road Trip Llama sells for 500 Road Trip Tickets, and the Event Store o
     .some((entry) => entry.itemGrants?.[0]?.templateId === roadTripLlama));
 
   const offers = inBuild(v50, () => eventStoreOffers(now))[eventStorefront];
-  assert.deepEqual(offers.map(({ templateId }) => templateId), ["Schematic:sid_launcher_flintlock_sr_ore_t01", "Schematic:sid_assault_flintlock_sr_ore_t01",
-    "Schematic:sid_sniper_flintlock_scope_sr_ore_t01", "Schematic:sid_blunt_hammer_flintlock_sr_ore_t01", "Schematic:sid_assault_autodrum_sr_ore_t01",
-    "Worker:workerbasic_sr_t01"]);
+  assert.deepEqual(offers.map(({ templateId }) => templateId), ["Schematic:sid_blunt_hammer_flintlock_sr_ore_t01", "Worker:workerbasic_sr_t01"],
+    "the other Flintlock weapons are the Weekly Store's, a week each");
   assert.ok(offers.every((offer) => offer.currencySubType === seasonalGold && offer.purchaseLimitingEventId === "RoadTrip2018.STWSpecialEventStoreFront"));
   assert.equal(inBuild(v50, () => eventStoreEnds(now)).stwEventStoreEnd.getTime(), inBuild(v50, () => nextReplayOf(roadTrip2018End, now)).getTime());
 });

@@ -3,6 +3,7 @@ import { currentBuild, inBuild } from "../builds/context.js";
 import { bookData } from "../collectionbook/pages.js";
 import { onSeason11Replay } from "../events/hollyjollyransom.js";
 import { bannerIds, bannerTemplateId } from "../gamedata/banners.js";
+import { isReleased } from "../gamedata/heroreleases.js";
 import { getCardPack, itemIds } from "../gamedata/items.js";
 import { perBuild } from "../gamedata/read.js";
 import { ventureXpOfPack } from "../profiles/ventures.js";
@@ -587,7 +588,7 @@ const hasRarity = (templateId, rarity) => templateId.toLowerCase().split("_").in
 function eventPageItems(pagePattern, rarity) {
   const { pages, sections, slots } = bookData();
   return Object.entries(pages).filter(([page]) => pagePattern.test(page)).flatMap(([, page]) => page.sections ?? []).flatMap((section) => {
-    const ids = (sections[section]?.slots ?? []).map((slot) => slots[slot]?.items?.[0]).filter((templateId) => templateId && hasItem(templateId));
+    const ids = (sections[section]?.slots ?? []).map((slot) => slots[slot]?.items?.[0]).filter((templateId) => templateId && hasItem(templateId) && isReleased(templateId));
     return ["vr", "sr"].every((wanted) => ids.some((templateId) => hasRarity(templateId, wanted))) ? ids.filter((templateId) => hasRarity(templateId, rarity)) : [];
   });
 }

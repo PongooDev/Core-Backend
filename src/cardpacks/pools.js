@@ -1,3 +1,4 @@
+import { isReleased } from "../gamedata/heroreleases.js";
 import { perBuild } from "../gamedata/read.js";
 
 // Loot pools for card packs, built from the requesting build's item data. Rarity and tier come from the names
@@ -60,7 +61,7 @@ const rarityOrder = (rarity) => [rarity, ...rarities.slice(rarities.indexOf(rari
 export function pool(kind, sub, rarity) {
   const kinds = kindAliases[kind] ?? [kind];
   const wantedSub = sub && (subAliases[kind]?.[sub] ?? sub);
-  const ofKind = data().entries.filter((entry) => kinds.includes(entry.kind) && (!wantedSub || entry.sub === wantedSub));
+  const ofKind = data().entries.filter((entry) => kinds.includes(entry.kind) && (!wantedSub || entry.sub === wantedSub) && isReleased(entry.templateId));
   for (const wanted of rarityOrder(rarities.includes(rarity) ? rarity : "r")) {
     const matching = ofKind.filter((entry) => entry.rarity === wanted);
     if (!matching.length) continue;
@@ -75,7 +76,7 @@ export const isKnownKind = (kind) => data().kinds.has(kind);
 // Items of any of these kinds whose name holds every word (melee + axe, ranged + launcher + pumpkin, hero + ninja), at
 // a rarity (or the nearest there is) and its lowest tier.
 export function poolMatching(kinds, words, rarity) {
-  const matching = data().entries.filter((entry) => kinds.includes(entry.kind) && words.every((word) => entry.tokens.includes(word)));
+  const matching = data().entries.filter((entry) => kinds.includes(entry.kind) && words.every((word) => entry.tokens.includes(word)) && isReleased(entry.templateId));
   for (const wanted of rarityOrder(rarities.includes(rarity) ? rarity : "r")) {
     const atRarity = matching.filter((entry) => entry.rarity === wanted);
     if (!atRarity.length) continue;

@@ -102,7 +102,7 @@ test("1.10 sells ten Upgrade Llamas a quarter off, and the Vindertech Llama whil
   const offers = (changelist) => inBuild(changelist, () => storefronts(null).find(({ name }) => name === "CardPackStore").catalogEntries);
   const tenPack = (changelist) => offers(changelist).find(({ offerId }) => offerId === "core_cardpack_bronze_x10");
   assert.deepEqual(tenPack(v110).itemGrants, [{ templateId: "CardPack:cardpack_bronze", quantity: 10 }]);
-  assert.equal(tenPack(v110).prices[0].finalPrice, 375);
+  assert.equal(tenPack(v110).prices[0].finalPrice, 750, "a quarter off ten at 100, the price before 4.0");
   assert.equal(tenPack(v191), undefined);
   assert.ok(offers(v110).some(({ offerId }) => offerId === "core_event_vindertech_llama"));
 
@@ -113,16 +113,16 @@ test("1.10 sells ten Upgrade Llamas a quarter off, and the Vindertech Llama whil
     const file = path.join(backend.dataDir, "accounts", player.accountId, "profiles", "profile0.json");
     const profile = JSON.parse(fs.readFileSync(file, "utf8"));
     for (const [itemId, item] of Object.entries(profile.items)) if (item.templateId.startsWith("Currency:mtx")) delete profile.items[itemId];
-    profile.items.core_test_vbucks = { templateId: "Currency:mtxpurchased", attributes: { platform: "EpicPC" }, quantity: 400 };
+    profile.items.core_test_vbucks = { templateId: "Currency:mtxpurchased", attributes: { platform: "EpicPC" }, quantity: 800 };
     fs.writeFileSync(file, JSON.stringify(profile));
 
-    const purchase = { offerId: "core_cardpack_bronze_x10", purchaseQuantity: 1, currency: "MtxCurrency", currencySubType: "", expectedPrice: 375 };
+    const purchase = { offerId: "core_cardpack_bronze_x10", purchaseQuantity: 1, currency: "MtxCurrency", currencySubType: "", expectedPrice: 750 };
     assert.equal((await mcp(v191, backend.port, player, "PurchaseCatalogEntry", purchase)).status, 400);
     const bought = await mcp(v110, backend.port, player, "PurchaseCatalogEntry", purchase);
     assert.equal(bought.status, 200, JSON.stringify(bought.body));
     const after = profileOf(await mcp(v110, backend.port, player, "QueryProfile"));
     assert.equal(held(after, "CardPack:cardpack_bronze"), 10);
-    assert.equal(held(after, "Currency:mtxpurchased"), 25);
+    assert.equal(held(after, "Currency:mtxpurchased"), 50);
   } finally {
     backend.close();
   }

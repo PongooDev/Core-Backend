@@ -96,12 +96,14 @@ test("Luck of the Storm: the pots of gold are granted on 3.3 only, and lead to t
   assert.equal(pub.rewards[0].templateId, "Worker:worker_leprechaun_vr_t01");
 });
 
-test("3.3's Event Store keeps 3.2's items (Wukong, the DragonFire) and has no Shamrock Reclaimer: its paks lack the hero", () => {
+test("3.3's Event Store keeps 3.2's items (Wukong, the DragonFire) and adds the Shamrock Reclaimer its notes name", () => {
   const store = (front) => inBuild(v33, () => eventStoreOffers(now))[front].map(({ templateId }) => templateId);
   assert.equal(store("STWRotationalEventStorefront")[0], "Schematic:sid_shotgun_dragon_drum_sr_ore_t01");
   assert.ok(store("STWSpecialEventStoreFront").includes("Hero:hid_commando_014_wukong_sr_t01"));
-  assert.ok(!store("STWSpecialEventStoreFront").some((id) => /shamrock|reclaimer/i.test(id)));
-  assert.equal(Object.keys(buildGameData(v33, "items", {})).filter((id) => /shamrock/i.test(id)).length, 0);
+  const reclaimer = "Hero:hid_outlander_013_stpatricks_sr_t01";
+  assert.ok(store("STWSpecialEventStoreFront").includes(reclaimer));
+  assert.equal(inBuild(v33, () => getItem(reclaimer)).name, "Shamrock Reclaimer");
+  assert.ok(!inBuild(v32, () => eventStoreOffers(now)).STWSpecialEventStoreFront.some(({ templateId }) => templateId === reclaimer), "3.2's data has the hero, not its store");
 });
 
 test("3.3's group missions run on as 3.2's world data", () => {

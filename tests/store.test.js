@@ -12,16 +12,16 @@ test("the llama store sells the Upgrade Llama for V-Bucks, spending the stacks i
     const catalog = await get(backend.port, "/fortnite/api/storefront/v2/catalog", token);
     const [offer] = catalog.body.storefronts.find((storefront) => storefront.name === "CardPackStore").catalogEntries;
     assert.deepEqual([offer.offerType, offer.prices[0].currencyType, offer.prices[0].finalPrice, offer.itemGrants],
-      ["StaticPrice", "MtxCurrency", 50, [{ templateId: "CardPack:cardpack_bronze", quantity: 1 }]]);
+      ["StaticPrice", "MtxCurrency", 100, [{ templateId: "CardPack:cardpack_bronze", quantity: 1 }]]);
     assert.deepEqual(offer.metaAssetInfo, { structName: "FortCatalogMeta", payload: { chaseItems: [], packDefinition: "/Game/Items/CardPacks/CardPack_Bronze.CardPack_Bronze" } });
 
-    const broke = await post(backend.port, command("PurchaseCatalogEntry"), token, { offerId: offer.offerId, purchaseQuantity: 1, currency: "MtxCurrency", expectedPrice: 50 });
+    const broke = await post(backend.port, command("PurchaseCatalogEntry"), token, { offerId: offer.offerId, purchaseQuantity: 1, currency: "MtxCurrency", expectedPrice: 100 });
     assert.equal(broke.status, 400);
     assert.equal(broke.body.errorCode, "errors.com.epicgames.currency.mtx.insufficient");
 
     await give("Currency:mtxgiveaway", 30);
-    await give("Currency:mtxpurchased", 100);
-    const bought = await post(backend.port, command("PurchaseCatalogEntry"), token, { offerId: offer.offerId, purchaseQuantity: 2, currency: "MtxCurrency", currencySubType: "", expectedPrice: 100 });
+    await give("Currency:mtxpurchased", 200);
+    const bought = await post(backend.port, command("PurchaseCatalogEntry"), token, { offerId: offer.offerId, purchaseQuantity: 2, currency: "MtxCurrency", currencySubType: "", expectedPrice: 200 });
     assert.equal(bought.status, 200);
     const [notification] = bought.body.notifications;
     assert.equal(notification.type, "CatalogPurchase");
@@ -97,7 +97,7 @@ test("buying and opening llamas in the store advances the Loot Llamas quest", as
 
     await give("Quest:homebaseonboardingafteroutpost", 1);
     await give("AccountResource:voucher_basicpack", 1);
-    await give("Currency:mtxpurchased", 50);
+    await give("Currency:mtxpurchased", 100);
 
     const mini = offerFor("CardPack:cardpack_basic");
     const redeemed = await command("PurchaseCatalogEntry", { offerId: mini.offerId, purchaseQuantity: 1, currency: "GameItem",
@@ -109,7 +109,7 @@ test("buying and opening llamas in the store advances the Loot Llamas quest", as
     assert.equal((await quest()).completion_open_card_pack, 1);
 
     const upgrade = offerFor("CardPack:cardpack_bronze");
-    const bought = await command("PurchaseCatalogEntry", { offerId: upgrade.offerId, purchaseQuantity: 1, currency: "MtxCurrency", expectedPrice: 50 });
+    const bought = await command("PurchaseCatalogEntry", { offerId: upgrade.offerId, purchaseQuantity: 1, currency: "MtxCurrency", expectedPrice: 100 });
     assert.equal(bought.status, 200);
     assert.equal((await quest()).completion_purchase_card_pack, 1);
     assert.equal((await quest()).quest_state, "Active");

@@ -184,9 +184,9 @@ test("5.30's stores: the Bundlebuss in the Weekly Store, Bladestorm Enforcer in 
   const on530 = offers(v530);
   assert.equal(on530[weeklyStorefront][0].templateId, "Schematic:sid_assault_flintlock_sr_ore_t01");
   assert.ok(ids(on530[eventStorefront]).includes("Hero:hid_ninja_myth03_sr_t01"));
-  assert.ok(!ids(on530[eventStorefront]).includes("Schematic:sid_assault_flintlock_sr_ore_t01"), "it left the event items");
+  assert.ok(!ids(on530[eventStorefront]).includes("Schematic:sid_assault_flintlock_sr_ore_t01"), "it is no event item");
   const on521 = offers(v521);
-  assert.ok(ids(on521[eventStorefront]).includes("Schematic:sid_assault_flintlock_sr_ore_t01"));
+  assert.equal(on521[weeklyStorefront][0].templateId, "Schematic:sid_sniper_flintlock_scope_sr_ore_t01", "5.21 has not got to the Bundlebuss");
   assert.ok(!ids(on521[eventStorefront]).includes("Hero:hid_ninja_myth03_sr_t01"));
 });
 

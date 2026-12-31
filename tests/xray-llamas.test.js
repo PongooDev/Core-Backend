@@ -95,7 +95,7 @@ test("an X-Ray llama gives exactly what its tile showed, then shows a new roll",
   }
 });
 
-test("Yarrr! sells the Pirate Llama for 500 Spring Tickets and Hybrid in the Event Store, on 8.20 only", () => {
+test("Yarrr! sells the Pirate Llama for 500 Spring Tickets and Hybrid, Staredown Southie and Battle Hound Jonesy in the Event Store, on 8.20 only", () => {
   withEvents({ spring2019: "on" }, () => {
     const pirate = front(v820, "CardPackStoreGameplay").find(({ offerId }) => offerId === "core_event_pirate2019_llama");
     assert.deepEqual([pirate.prices[0].currencySubType, pirate.prices[0].finalPrice], [springTickets, 500]);
@@ -105,7 +105,8 @@ test("Yarrr! sells the Pirate Llama for 500 Spring Tickets and Hybrid in the Eve
     const now = new Date();
     const store = inBuild(v820, () => eventStoreOffers(now));
     assert.deepEqual(store.STWSpecialEventStoreFront.map(({ templateId, price, eventLimit, purchaseLimitingEventId }) => [templateId, price, eventLimit, purchaseLimitingEventId]),
-      [["Hero:hid_ninja_026_reddragonninja_sr_t01", 2800, 1, "Spring2019.STWSpecialEventStoreFront"]]);
+      ["hid_ninja_026_reddragonninja", "hid_outlander_013_stpatricks", "hid_commando_013_stpatricks_m"]
+        .map((name) => [`Hero:${name}_sr_t01`, 2800, 1, "Spring2019.STWSpecialEventStoreFront"]));
     assert.ok(inBuild(v820, () => eventStoreEnds(now)).stwEventStoreEnd > now);
     assert.deepEqual(inBuild(v800, () => eventStoreOffers(now)).STWSpecialEventStoreFront, []);
   });

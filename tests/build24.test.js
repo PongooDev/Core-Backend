@@ -141,7 +141,7 @@ test("2.4 sells the Storm Llama and keeps the Event Store; buying the llama coun
   assert.ok(inBuild(v24, hasEventStore));
   const offers = inBuild(v24, () => eventStoreOffers(now));
   assert.deepEqual(offers.STWSpecialEventStoreFront.map(({ templateId }) => templateId),
-    ["ConversionControl:cck_ranged_assault_hydra_consumable_sr", "Hero:hid_constructor_rushbase_f_sr_t01"]);
+    ["ConversionControl:cck_ranged_assault_hydra_consumable_sr", "Hero:hid_constructor_rushbase_f_sr_t01", "Schematic:sid_sniper_boltaction_scope_sr_ore_t01"]);
   assert.ok(offers.STWRotationalEventStorefront.length > 0);
   assert.ok(inBuild(v24, () => eventStoreEnds(now)).stwEventStoreEnd);
 
