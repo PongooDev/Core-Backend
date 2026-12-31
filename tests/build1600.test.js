@@ -96,12 +96,13 @@ async function nextOf(connection, name) {
   return message.payload;
 }
 
+const wholeFilms = "bSkipToEndGameplayIntroOutroVideos=false";
 test("the Zero Crisis Finale is on by default while a server for it runs, and on 16.00 alone", () => {
   const listed = (build, settings) => ltmFrontEndPlaylists(build, settings).find(({ name }) => name === "Playlist_Yogurt");
-  assert.deepEqual(zeroCrisisRuntimeOptions(v1600, {}), ["bShouldAllowForcedIntro=true", "ForcedIntroName=Yogurt"]);
-  assert.deepEqual(zeroCrisisRuntimeOptions(v1600, {}, false), ["bShouldAllowForcedIntro=false"]);
-  assert.deepEqual(zeroCrisisRuntimeOptions(v1600, { zeroCrisisIntro: "off" }), ["bShouldAllowForcedIntro=false"]);
-  assert.deepEqual(zeroCrisisRuntimeOptions(v1600, { zeroCrisisIntro: "once" }), ["bShouldAllowForcedIntro=true", "ForcedIntroName=Yogurt"]);
+  assert.deepEqual(zeroCrisisRuntimeOptions(v1600, {}), ["bShouldAllowForcedIntro=true", "ForcedIntroName=Yogurt", wholeFilms]);
+  assert.deepEqual(zeroCrisisRuntimeOptions(v1600, {}, false), ["bShouldAllowForcedIntro=false", wholeFilms]);
+  assert.deepEqual(zeroCrisisRuntimeOptions(v1600, { zeroCrisisIntro: "off" }), ["bShouldAllowForcedIntro=false", wholeFilms]);
+  assert.deepEqual(zeroCrisisRuntimeOptions(v1600, { zeroCrisisIntro: "once" }), ["bShouldAllowForcedIntro=true", "ForcedIntroName=Yogurt", wholeFilms]);
   assert.deepEqual(zeroCrisisRuntimeOptions(v1550, { zeroCrisisIntro: "once" }), []);
   assert.equal(listed(v1600, {}).enabled, true);
   assert.equal(listed(v1600, { zeroCrisisIntro: "off" }).enabled, false);
@@ -151,7 +152,7 @@ test("a first launch plays the finale: the hotfix, the ticket, and SetForcedIntr
     assert.match(await runtimeOptions(), /bShouldAllowForcedIntro=false/);
     const without = await hash();
     const finale = await host("Finale1600", "bucketIds=15555257:*:NA:playlist_yogurt:**");
-    assert.match(await runtimeOptions(), /bShouldAllowForcedIntro=true\r\nForcedIntroName=Yogurt/);
+    assert.match(await runtimeOptions(), /bShouldAllowForcedIntro=true\r\nForcedIntroName=Yogurt\r\nbSkipToEndGameplayIntroOutroVideos=false/);
     assert.notEqual(await hash(), without);
     assert.match(String((await request("GET", "/fortnite/api/cloudstorage/system/DefaultGame.ini")).body),
       /\+FrontEndPlaylistData=\(PlaylistName=Playlist_Yogurt, PlaylistAccess=\(bEnabled=true, bIsDefaultPlaylist=false, bInvisibleWhenEnabled=true\)\)/);

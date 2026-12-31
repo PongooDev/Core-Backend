@@ -36,7 +36,10 @@ export const zeroCrisisPlaylist = "Playlist_Yogurt";
 // matchmaking no time limit (0x64A50E8: Fort.Event.MMTimeoutTime, 0 as shipped), so a player would stay on "Matchmaking...".
 export function zeroCrisisRuntimeOptions(build, settingsValue = settingsProvider(), hasServer = true) {
   if (Number(build) !== zeroCrisisBuild) return [];
-  return hasServer && zeroCrisisOn(build, settingsValue) ? ["bShouldAllowForcedIntro=true", `ForcedIntroName=${zeroCrisisIntroName}`] : ["bShouldAllowForcedIntro=false"];
+  // The films before and after the match, whole: with bSkipToEndGameplayIntroOutroVideos (+0xE47), on in 16.00 and in no file of its paks,
+  // GameplayIntroPanel seeks its film (WyM15tAodecGdZJrJj, 185 s) to its last five seconds as it opens. So Epic's hotfix turned it off.
+  const films = "bSkipToEndGameplayIntroOutroVideos=false";
+  return hasServer && zeroCrisisOn(build, settingsValue) ? ["bShouldAllowForcedIntro=true", `ForcedIntroName=${zeroCrisisIntroName}`, films] : ["bShouldAllowForcedIntro=false", films];
 }
 
 // Whether common_core serves and SetForcedIntroPlayed keeps forced_intro_played: not while every launch plays the finale.
