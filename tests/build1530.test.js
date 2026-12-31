@@ -9,7 +9,7 @@ import { getBuild, releasedOn, versionOf } from "../src/builds/detect.js";
 import { arena1521Rows } from "../src/events/arena1521.js";
 import { battleBusGroupOf } from "../src/events/battlebus.js";
 import { configureEvents } from "../src/events/events.js";
-import { legendaryQuestFlagsNow } from "../src/events/legendaryquests.js";
+import { legendaryQuestFlagsNow, legendaryQuestLootRows } from "../src/events/legendaryquests.js";
 import { livingWorldRows } from "../src/events/livingworld.js";
 import { hasLtm, ltmOn, ltms, playlistFirstWinRewards } from "../src/events/ltms.js";
 import { competitiveCosmeticsLines } from "../src/events/update1530.js";
@@ -91,6 +91,11 @@ test("15.30 has its own game data: eleven weeks of Epic and Legendary Quests", (
     const week = (iso) => legendaryQuestFlagsNow(at(iso), v1530).filter((name) => name.startsWith("EventFlag."));
     assert.deepEqual(week("2021-02-05T00:00:00Z"), ["EventFlag.LTQ_S15_Legendary_Week_10"]);
     assert.deepEqual(week("2021-02-12T00:00:00Z"), ["EventFlag.LTQ_S15_Legendary_Week_11"]);
+    // Week 11's crossbow is in chests and floor loot that week only.
+    const crossbow = (iso, build = v1530) => legendaryQuestLootRows(build, at(iso)).map(({ row, value }) => [row, value]);
+    assert.deepEqual(crossbow("2021-02-12T00:00:00Z"), [["WorldList.AthenaLoot.Weapon.Crossbow.04", 1], ["Loot_AthenaFloorLoot_07", 0.2], ["Loot_AthenaTreasure_05", 0.14]]);
+    assert.deepEqual(crossbow("2021-02-05T00:00:00Z"), []);
+    assert.deepEqual(crossbow("2021-02-12T00:00:00Z", v1521), []);
   });
 });
 

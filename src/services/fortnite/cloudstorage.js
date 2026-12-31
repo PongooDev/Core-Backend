@@ -13,6 +13,7 @@ import { lootHotfixSection } from "../../events/contentupdates.js";
 import { livingWorldRows } from "../../events/livingworld.js";
 import { venturesLookRows } from "../../events/ventures.js";
 import { birthday1420LootRows } from "../../events/birthday1420.js";
+import { legendaryQuestLootRows } from "../../events/legendaryquests.js";
 import { snowdownLootRows } from "../../events/snowdown.js";
 import { budRows } from "../../events/bud.js";
 import { defaultReplacements, lastSelectedPlaylistOf, ltmEventLock, ltmForcedQueues, ltmFrontEndPlaylists, ltmNewMode, ltmPlaylistOverrides, modesArranged } from "../../events/ltms.js";
@@ -425,7 +426,7 @@ function systemFiles(req, network = defaultNetwork, settings = null, vivox = nul
     + (vivox?.gameSection?.(req, build) ?? "")
     + lootHotfixSection(new Date(), null, [...shootingTestHotfixTables(build), ...creativeInventoryTables(build)], [...meteorStrikeRows(build), ...finalFightRows(build), ...siphonRows(build), ...unvaultingRows(unvaulting, build),
       ...fortnitemares2019Rows(build), ...update1120Rows(build), ...galileoLootRows(build), ...theDeviceRows(build),
-      ...livingWorldRows(build), ...budRows(build), ...birthday1420LootRows(build), ...snowdownLootRows(build), ...arena1521Rows(build), ...rapidFireSmgRows(build), ...venturesLookRows(build)], build)
+      ...livingWorldRows(build), ...budRows(build), ...birthday1420LootRows(build), ...snowdownLootRows(build), ...legendaryQuestLootRows(build), ...arena1521Rows(build), ...rapidFireSmgRows(build), ...venturesLookRows(build)], build)
     + hotfixedLootWeightsSection(gameserver ? [...blackMondayLootWeights(build), ...starWarsDayLootWeights(build)] : [])
     + hotfixedKeysSection(build, gameserver);
   // 5.40's and 5.41's Storm Destruction switch, Athena.bMegaStormEnabled (events/stormdestruction.js, PongooDev/CoreV2#395).

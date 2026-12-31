@@ -1,7 +1,7 @@
 import { currentBuild } from "../builds/context.js";
 import { seasonMoment } from "../store/itemshop.js";
 import { datedEvent, datedParts, datedSettings, datedWindows } from "./datedflags.js";
-import { currentEventsConfig, seasonalEventsOn } from "./events.js";
+import { activeEventFlags, currentEventsConfig, seasonalEventsOn } from "./events.js";
 
 // Season 15's Legendary Quests, one set a week for that week only (Season15_Schedule_Legendary_Week_01 to _15: OnScheduleGranted, CalendarEventTag
 // EventFlag.LTQ_S15_Legendary_Week_<nn>, CalendarEventName CalendarEvent_Season15_Legendary_Week_<nn>), each five stages of one count. 15.00
@@ -25,3 +25,17 @@ export function legendaryQuestStates(now = new Date(), changelist = currentBuild
 // The flags on now, for the athena profile's event schedules.
 export const legendaryQuestFlagsNow = (now = new Date(), changelist = currentBuild(), config = currentEventsConfig()) =>
   (legendaryQuestStates(now, changelist, config)[0]?.events ?? []).map(({ eventType }) => eventType);
+
+// Week 11's (11 to 17 February 2021) asks for damage with the Valentine's crossbow alone (Item.Weapon.Ranged.Bow.Valentine), which 15.30 and 15.50 ship
+// at weight 0: its row in the crossbows' list and the list's own in chests and floor loot (the same in both builds). Epic put it in both beside the quest (press,
+// 11 February 2021; 15.40's notes vault it again on the 16th), so nobody could do the quest without it. 🟡 The weights Epic's hotfix set aren't
+// kept anywhere: Core gives the crossbows the snipers' of the same lists. A game server takes them when it starts. The lines for the parents reach the composites
+// Solo, Duos and Squads roll from (AthenaCompositeLP, AthenaCompositeLTD), loaded or not: HotfixRowUpdate ends with the table's OnDataTableChanged (15.30 0x1138B40, 15.50
+// 0x132BF10), where a loaded composite has UCompositeDataTable::OnParentTablesUpdated (15.30 0x4DDBFB0), which copies its parents' rows again.
+const week11Flag = "EventFlag.LTQ_S15_Legendary_Week_11";
+const lootPackages = "/Game/Items/Datatables/AthenaLootPackages_Client.AthenaLootPackages_Client";
+const lootTiers = "/Game/Items/Datatables/AthenaLootTierData_Client.AthenaLootTierData_Client";
+export const legendaryQuestLootRows = (changelist = currentBuild(), now = new Date(), config = currentEventsConfig()) =>
+  ([15341163, 15526472].includes(Number(changelist)) && [...legendaryQuestFlagsNow(now, changelist, config), ...activeEventFlags(changelist)].includes(week11Flag)
+    ? [[lootPackages, "WorldList.AthenaLoot.Weapon.Crossbow.04", 1], [lootTiers, "Loot_AthenaFloorLoot_07", 0.2], [lootTiers, "Loot_AthenaTreasure_05", 0.14]]
+      .map(([table, row, value]) => ({ table, row, column: "Weight", value, dataTable: true })) : []);
