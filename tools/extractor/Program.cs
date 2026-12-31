@@ -1406,7 +1406,7 @@ if (provider.TryLoadPackage("FortniteGame/Content/Playgrounds/Items/Portals/UI/C
 // What the Creative inventory has no row for (src/events/creativeinventory.js), {} on a build without CreativeItemDefList:
 // - playset items whose playset places actors, every one of whose classes is in the paks;
 // - device traps with a name, an icon and a class in the paks, that aren't one side of a context trap or placed by a listed
-//   playset. Left out by name: the first Prop-O-Matic Manager and spikes, which listed items replaced, and the dots and rings the
+//   playset. Left out by name: the Bouncer's ceiling piece, which its context trap doesn't use, the first Prop-O-Matic Manager and spikes, which listed items replaced, and the dots and rings the
 //   Waypoint Dispenser drops.
 var creativeItems = new SortedDictionary<string, object>(StringComparer.Ordinal);
 if (provider.Files.ContainsKey("FortniteGame/Content/Playgrounds/VendingMachineData/CreativeItemDefList.uasset"))
@@ -1437,7 +1437,7 @@ if (provider.Files.ContainsKey("FortniteGame/Content/Playgrounds/VendingMachineD
         names.Add(name);
     }
     if (consumables.Count > 0) creativeItems["Consumable"] = consumables;
-    var replacedTraps = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "TID_Creative_PropPossessorConfig", "TID_Floor_Spikes_Athena_R_T03", "TID_Floor_WaypointDot", "TID_Floor_WaypointRing" };
+    var replacedTraps = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "TID_Ceiling_BouncePad_Athena_R_T01", "TID_Creative_PropPossessorConfig", "TID_Floor_Spikes_Athena_R_T03", "TID_Floor_WaypointDot", "TID_Floor_WaypointRing" };
     var traps = definitions.Where(f => f.NameWithoutExtension.StartsWith("TID_", StringComparison.OrdinalIgnoreCase)
             && (f.Path.StartsWith("FortniteGame/Content/Athena/Items/Traps/", StringComparison.OrdinalIgnoreCase) || f.Path.StartsWith("FortniteGame/Content/Creative/Devices/", StringComparison.OrdinalIgnoreCase)))
         .Select(f => (Name: f.NameWithoutExtension, Item: Definition(f.Path, type => type.EndsWith("TrapItemDefinition", StringComparison.Ordinal)))).Where(trap => trap.Item is not null).ToList();
