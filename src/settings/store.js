@@ -113,8 +113,8 @@ const playlistAssetLtms = ["fiftyFiftyV2", "highExplosivesSolo", "highExplosives
   "floorIsLavaSquads", "floorIsLavaDuos", "floorIsLavaSolo", "sniperShootoutSeason8Duos", "sniperShootoutSeason8Squads", "goingGreenSquads",
   "airRoyaleDuos", "foodFightDeepFried", "endgame", "endgame48", "endgame64", "unvaulting",
   // Season 8's Arena (8.20 to 8.51, Core-Backend #423, tournaments/arena.js): its Solo and Duos tiles in the mode select;
-  // Season X's Trios (10.00 on, #462); Chapter 2 Season 1's Squads (11.00, #479).
-  "arenaSolo", "arenaDuos", "arenaTrios", "arenaSquads",
+  // Season X's Trios (10.00 on, #462); Chapter 2 Season 1's Squads (11.00, #479); Chapter 2 Season 6's Duos and Trios (16.00).
+  "arenaSolo", "arenaDuos", "arenaTrios", "arenaSquads", "arenaDuosSeason16", "arenaTriosSeason16",
   // 9.00's (CL-6337466) 50v50 and Update v9.00's rotation: Trios, Solid Gold and One Shot; 9.01's Wick's Bounty; 9.10's
   // rotations (Sniper Shootout, Unvaulted, Close Encounters) and Team Rumble; 9.20's Sword Fight; 9.21's Horde Rush; 9.30's
   // 14 Days of Summer modes and Content Update v9.30 #3's rotation.
@@ -270,7 +270,7 @@ const defaultOnPlaylistLtms = ["fiftyFiftySeason5", "playgroundV2", "getaway", "
   // 14.30's Rally Royale, the update's mode, in the sizes Epic listed.
   ...rallyRoyaleDefaults,
   // The Arena's tiles (Core-Backend #423, #462, #479): shown until an admin hides one.
-  "arenaSolo", "arenaDuos", "arenaTrios", "arenaSquads"];
+  "arenaSolo", "arenaDuos", "arenaTrios", "arenaSquads", "arenaDuosSeason16", "arenaTriosSeason16"];
 export const matchmakingModesRevision = 2;
 // The End's black hole is off by default (Core-Backend #568: players stuck in its lobby didn't know where to turn it off).
 // A settings file from before that (theEndBlackHoleRevision under 1) had it on only because that was the default, so it is

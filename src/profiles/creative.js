@@ -250,9 +250,12 @@ export const playerPlotTypes = [
   // {islandIndex}") and Oasis_Giant ("Oasis Island {islandIndex}"), 151 x 151, the XL island with the Spatial Thermometer's beta, 235 x 235, and two hubs, 65 x 65.
   { templateId: "CreativePlot:flatgrid_giant", count: 0, firstBuild: 15526472, name: "Large Grid Island" },
   { templateId: "CreativePlot:oasis_giant", count: 0, firstBuild: 15526472, name: "Oasis Island" },
-  { templateId: "CreativePlot:flatgridbetathermometer_xl", count: 0, firstBuild: 15526472, name: "[Beta] Spatial Thermometer - XL Grid Island" },
+  { templateId: "CreativePlot:flatgridbetathermometer_xl", count: 0, firstBuild: 15526472, lastBuild: 15526472, name: "[Beta] Spatial Thermometer - XL Grid Island" },
   { templateId: "CreativePlot:thehub_flatgrid_02", count: 0, firstBuild: 15526472, name: "Flat Grid Hub V2" },
-  { templateId: "CreativePlot:thehub_floatingisland_02", count: 0, firstBuild: 15526472, name: "Floating Island Hub V2" }
+  { templateId: "CreativePlot:thehub_floatingisland_02", count: 0, firstBuild: 15526472, name: "Floating Island Hub V2" },
+  // 16.00's Island Select (CL-15685441's paks) has FlatGrid_Giant_BetaThermometerV2 ("BETA - Thermometer 2.0 - Large Grid Island {islandIndex}",
+  // 151 x 151) in place of the XL one, whose item definition is gone from its paks (lastBuild, above); its other 30 are 15.50's.
+  { templateId: "CreativePlot:flatgrid_giant_betathermometerv2", count: 0, firstBuild: 15685441, name: "BETA - Thermometer 2.0 - Large Grid Island" }
 ];
 // The island type of a plot template id (any case), or null.
 export const playerPlotType = (templateId) => playerPlotTypes.find((type) => type.templateId.toLowerCase() === String(templateId ?? "").toLowerCase()) ?? null;
@@ -466,7 +469,7 @@ export function createdPlotType(templateId, build = currentBuild()) {
   // A link's islandType may be the definition's object path (/Game/Playgrounds/Items/Plots/Desert_Large.Desert_Large).
   const name = String(templateId ?? "").replace(/^CreativePlot:/i, "").replace(/^.*[/.]/, "");
   const type = playerPlotType(`CreativePlot:${name}`);
-  return type && Number(build) >= type.firstBuild ? type : null;
+  return type && Number(build) >= type.firstBuild && Number(build) <= (type.lastBuild ?? Infinity) ? type : null;
 }
 
 // 10.20 (CL-8456527) gives CreateNewIsland a locale and title ({templateId, locale, title}) and adds Update v10.20's

@@ -114,8 +114,12 @@ import { eliminationsStat, placementStat, showdownColors, showdownImagePath, sho
 // Chapter 2 Season 5's Arena: 15.00 (CL-14835335), the same playlists, a Hype of its own from the season's first day (2 December 2020). 🟡 Its
 // ladder, points and bus fares are Season 13's too: no source of the season was read.
 //
-// Chapter 2 Season 6's Arena: 16.00 (CL-15685441), the same playlists, a Hype of its own from the season's first day (16 March 2021). 🟡 Its
-// ladder, points and bus fares are Season 13's too: no source of the season was read.
+// Chapter 2 Season 6's Arena: 16.00 (CL-15685441), the same playlist assets, a Hype of its own from the season's first day (16 March 2021).
+// Its ladder is Season 13's: Epic's rules of the Season 6 Champion Series (a search extract) list the Open League from 0, Contender from 1,500,
+// Champion from 6,000 and Champion III from 16,000. Its modes (Solo, Duos and Trios), points and bus fares are estnn.com's guide's of 5 April 2021: none
+// up to Open Division III, then 10, 20, 30, 40, 60, 60 and 70. 🟡 The guide's text puts the 70 at Division IX, its tables at Division X, taken here.
+// 🟡 Epic carried Season 5's Hype over for a preseason and reset it on 23 March 2021 (its post of 19 March, a search extract), while 16.00 was
+// out; Core starts Season 6's at 0. Its tiles are Season 12's, the last set known with all three modes.
 export const arenaSeason = 8;
 const season9Build = 6337466;
 const seasonXBuild = 7658179;
@@ -182,7 +186,13 @@ export const season11Scoring = {
 };
 // Season 13's: Season 11's points with its own bus fares (above).
 export const season13Scoring = { ...season11Scoring, busFares: [0, 0, 0, 10, 20, 30, 40, 50, 60, 70] };
-const fixedScoring = { 10: seasonXScoring, 11: season11Scoring, 12: season11Scoring, 13: season13Scoring, 14: season13Scoring, 15: season13Scoring, 16: season13Scoring };
+// Chapter 2 Season 6's (above).
+export const season16Scoring = {
+  busFares: [0, 0, 0, 10, 20, 30, 40, 60, 60, 70],
+  eliminationPoints: { Solo: 20, Duos: 10, Trios: 7 },
+  placementTiers: { Solo: seasonXScoring.placementTiers.Solo, Duos: [[1, 60], [3, 30], [7, 30], [12, 60]], Trios: seasonXScoring.placementTiers.Trios }
+};
+const fixedScoring = { 10: seasonXScoring, 11: season11Scoring, 12: season11Scoring, 13: season13Scoring, 14: season13Scoring, 15: season13Scoring, 16: season16Scoring };
 // A season's scoring: Season X's, 11's, 12's and 13's own, Seasons 8's and 9's the settings'.
 export const seasonScoringOf = (season, settingsValue = currentSettings()) => fixedScoring[season] ?? arenaScoringOf(settingsValue);
 const eliminationPointsOf = (scoring, mode) => (typeof scoring.eliminationPoints === "number" ? scoring.eliminationPoints : scoring.eliminationPoints[mode] ?? 0);
@@ -412,11 +422,9 @@ export const arenaModeOf = (playlistId, build) => {
 // found in CoreGamer32D's ArenaPlaylistImages repo, its "Season 8" folder, which holds all three: Solo4 and Duo4 there are
 // byte-identical to the two above, and Trios existed only in Season X, so the folder's label isn't evidence of a Season 8 or 9
 // tile). Season 11's (#479; same folder): 11BR_Arena_ModeTiles_Solo_ModeTile and _Squad_ModeTile serve 11.00's Solo and Squads
-// (season11ArenaTileImages); its _Duos-1024x512-a431d8587eb87ad5630eada21b60bca9874d116a.jpg has no 11.00 mode. Later
-// seasons' (for builds Core doesn't serve an Arena on): Season 12's 12BR_Arena_Solo_ModeTile-1024x512-
-// f0ecee555f69c65e8a0eace05372371bebcb050f.jpg, _Duos_ModeTile-1024x512-cbd3591ad3f947abc96302dfa987252838877dd5.jpg and
-// _Trios_ModeTile-1024x512-0de17721b00d08e2922af6449e6cf001177a36e2.jpg, all under Epic's CDN path
-// Fortnite%2Ffortnite-game%2Ftournaments%2F.
+// (season11ArenaTileImages); its _Duos-1024x512-a431d8587eb87ad5630eada21b60bca9874d116a.jpg has no 11.00 mode. Season
+// 12's (season12ArenaTileImages; fetched 2026-12-31) serve Chapter 2 Season 6's Solo, Duos and Trios. All are under Epic's CDN
+// path Fortnite%2Ffortnite-game%2Ftournaments%2F.
 // Each file is this backend's (images/epic, served at showdownImagePath like Epic's other tournament pictures, #556), as
 // Epic's CDN served it: fetched 2026-12-12, the SHA-1 in each name the file's own.
 export const arenaTileImages = {
@@ -429,10 +437,15 @@ export const season11ArenaTileImages = {
   Solo: "11BR_Arena_ModeTiles_Solo_ModeTile-1024x512-6cee09d7bcf82ce3f32ca7c77ca04948121ce617.jpg",
   Squads: "11BR_Arena_ModeTiles_Squad_ModeTile-1024x512-c543a187ce733be5ee9f6d17bfb74fb1f2e15f4a.jpg"
 };
+export const season12ArenaTileImages = {
+  Solo: "12BR_Arena_Solo_ModeTile-1024x512-f0ecee555f69c65e8a0eace05372371bebcb050f.jpg",
+  Duos: "12BR_Arena_Duos_ModeTile-1024x512-cbd3591ad3f947abc96302dfa987252838877dd5.jpg",
+  Trios: "12BR_Arena_Trios_ModeTile-1024x512-0de17721b00d08e2922af6449e6cf001177a36e2.jpg"
+};
 // The pictures above, for tournaments/showdown.js serveShowdownImage.
-export const arenaTileFiles = new Set([...Object.values(arenaTileImages), ...Object.values(season11ArenaTileImages)]);
+export const arenaTileFiles = new Set([arenaTileImages, season11ArenaTileImages, season12ArenaTileImages].flatMap((images) => Object.values(images)));
 
-const arenaTileOf = (mode, build) => (arenaSeasonOf(build) >= 11 ? season11ArenaTileImages : arenaTileImages)[mode];
+const arenaTileOf = (mode, build) => (arenaSeasonOf(build) >= 16 ? season12ArenaTileImages : arenaSeasonOf(build) >= 11 ? season11ArenaTileImages : arenaTileImages)[mode];
 
 // The content page's tournamentinformation entries for the Arena events (services/content/pages.js), by their
 // displayDataId: the lobby's division panel and the details screen are UFortShowdownDetailView's, whose colours come from

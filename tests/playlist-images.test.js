@@ -654,7 +654,7 @@ test("every mode a host can put on the mode screen has a picture, on every build
   for (const build of tileBuilds.filter((build) => hasArena(build))) {
     const entries = arenaTournamentInformation(build, "", {});
     assert.ok(entries.length, build);
-    for (const entry of entries) assert.match(entry.playlist_tile_image, /Arena_Mode(Select|Tiles)_/, `${build} ${entry.long_format_title}`);
+    for (const entry of entries) assert.match(entry.playlist_tile_image, /Arena_(Mode(Select|Tiles)|Solo|Duos|Trios)_/, `${build} ${entry.long_format_title}`);
   }
 });
 

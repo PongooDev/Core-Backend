@@ -2426,8 +2426,14 @@ export const ltms = [
     teams: "100 Teams × 2", description: "Seasons 8 and 9's Arena in duos, for full duos (Playlist_ShowdownAlt_Duos, 8.20's)." },
   { id: "arenaTrios", name: "Arena (Trios)", playlistId: 58078, playlistName: "Playlist_ShowdownAlt_Trios", eventFlag: null, builds: [build10000, build1040], seasons: [10], arena: true, defaultOn: true,
     teams: "33 Teams × 3", description: "Season X's Arena in trios, for full trios (Playlist_ShowdownAlt_Trios, 7.40's)." },
-  { id: "arenaSquads", name: "Arena (Squads)", playlistId: 58076, playlistName: "Playlist_ShowdownAlt_Squads", eventFlag: null, builds: [build11000, build1600], seasons: [11, 12, 13, 14, 15, 16], arena: true, defaultOn: true,
+  { id: "arenaSquads", name: "Arena (Squads)", playlistId: 58076, playlistName: "Playlist_ShowdownAlt_Squads", eventFlag: null, builds: [build11000, build1550], seasons: [11, 12, 13, 14, 15], arena: true, defaultOn: true,
     teams: "25 Teams × 4", description: "Chapter 2 Season 1's Arena in squads, for full squads (Playlist_ShowdownAlt_Squads, 11.00's)." },
+  // Chapter 2 Season 6's Arena (16.00, CL-15685441) is Solo, Duos and Trios by a guide of 5 April 2021 (tournaments/arena.js), without Squads.
+  // 16.00's paks still name _Squads "Arena" with DivisionLoading and _Trios "Tournament" with ShowdownLoading, as 15.50's do.
+  { id: "arenaDuosSeason16", name: "Arena (Chapter 2 Season 6, Duos)", playlistId: 58075, playlistName: "Playlist_ShowdownAlt_Duos", eventFlag: null, builds: [build1600, build1600], seasons: [16], arena: true, defaultOn: true,
+    teams: "50 Teams × 2", description: "Chapter 2 Season 6's Arena in duos, for full duos (Playlist_ShowdownAlt_Duos, 16.00's)." },
+  { id: "arenaTriosSeason16", name: "Arena (Chapter 2 Season 6, Trios)", playlistId: 58078, playlistName: "Playlist_ShowdownAlt_Trios", eventFlag: null, builds: [build1600, build1600], seasons: [16], arena: true, defaultOn: true, playlistTeams: { maxTeamCount: 99, maxTeamSize: 3, maxSquadSize: 3 },
+    teams: "33 Teams × 3", description: "Chapter 2 Season 6's Arena in trios, for full trios (Playlist_ShowdownAlt_Trios, 16.00's)." },
   // Season 8's in-game tournaments (Core-Backend #421): 8.20's paks add Athena/Playlists/Showdown/Tournament's
   // Playlist_ShowdownTournament_Solo, _Duos and _Squads (58082 to 58084, "Tournament": bIsTournament, MinPlayers 100,
   // ShowdownLoading and ShowdownScoringHUD, full parties; 8.30's to 8.51's are 8.20's; 8.51's add the tag Athena.Playlist.Tournament), the Season 8 cups' (Update v8.20's

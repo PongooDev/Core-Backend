@@ -16,7 +16,8 @@ import { activeBuild, buildGameData, dataBuilds, overlay } from "./read.js";
 // (Shoreline Island), and from 12.00 (CL-11556442) SandBar_LargeV2, Escape_Large, Shark_Large, TheHub_FlatGrid and
 // TheHub_FloatingIsland, and from 13.30 (CL-13884634) Arena_Large_01 and from 13.40 (CL-14113327) Arena_Large_02, and from 15.50
 // (CL-15526472) FlatGrid_Giant, Oasis_Giant, FlatGridBetaThermometer_XL, TheHub_FlatGrid_02 and TheHub_FloatingIsland_02, so an
-// earlier client isn't sent the islands an account was given on a later build.
+// earlier client isn't sent the islands an account was given on a later build. 16.00's (CL-15685441) paks have
+// FlatGrid_Giant_BetaThermometerV2 in place of FlatGridBetaThermometer_XL: an island of that type stays the account's, unsent there.
 const creativePlotTemplates = (build) => [...(Number(build) >= 4629139 ? ["CreativePlot:temperate_medium"] : []),
   ...(Number(build) >= 4667333 ? ["CreativePlot:arctic_medium", "CreativePlot:theblock_season7"] : []),
   ...(Number(build) >= 4727874 ? ["CreativePlot:arctic_competitive_medium1"] : []),
@@ -31,11 +32,13 @@ const creativePlotTemplates = (build) => [...(Number(build) >= 4629139 ? ["Creat
     "CreativePlot:thehub_flatgrid", "CreativePlot:thehub_floatingisland"] : []),
   ...(Number(build) >= 13884634 ? ["CreativePlot:arena_large_01"] : []),
   ...(Number(build) >= 14113327 ? ["CreativePlot:arena_large_02"] : []),
-  ...(Number(build) >= 15526472 ? ["CreativePlot:flatgrid_giant", "CreativePlot:oasis_giant", "CreativePlot:flatgridbetathermometer_xl", "CreativePlot:thehub_flatgrid_02",
-    "CreativePlot:thehub_floatingisland_02"] : [])];
+  ...(Number(build) >= 15526472 ? ["CreativePlot:flatgrid_giant", "CreativePlot:oasis_giant", "CreativePlot:thehub_flatgrid_02",
+    "CreativePlot:thehub_floatingisland_02"] : []),
+  ...(Number(build) >= 15526472 && Number(build) < 15685441 ? ["CreativePlot:flatgridbetathermometer_xl"] : []),
+  ...(Number(build) >= 15685441 ? ["CreativePlot:flatgrid_giant_betathermometerv2"] : [])];
 
 // Every island type some build's Island Select or profile gives.
-const releasedPlots = new Set(creativePlotTemplates(Infinity).map((id) => id.toLowerCase()));
+const releasedPlots = new Set([...creativePlotTemplates(Infinity), "CreativePlot:flatgridbetathermometer_xl"].map((id) => id.toLowerCase()));
 
 // Template ids a build's client still loads under an id of its own: its DefaultGame.ini's PrimaryAssetIdRedirects (the
 // asset manager's Old to New, at load). 7.30 (CL-4834550) renames Jumpshot and Triple Threat (the basketball outfits of

@@ -19,6 +19,9 @@ import { playlistTeamsOf } from "../src/matchmaking/service.js";
 import { challengeWeekCount, weekPlan } from "../src/profiles/challenges.js";
 import { eventStoreEnds, eventStoreInstanceNow, eventStoreOffers, eventStorefront, season16EventItems } from "../src/store/eventstore.js";
 import { configureItemShop } from "../src/store/itemshop.js";
+import { arenaEvents, arenaMatchPoints, arenaTileFiles, arenaTournamentInformation } from "../src/tournaments/arena.js";
+import { createdPlotType, playerPlotTypes } from "../src/profiles/creative.js";
+import { isForeignTemplate } from "../src/gamedata/templates.js";
 import { get, post, send, startBackend, userLogin } from "./helpers.js";
 
 // Fortnite 16.00 (CL-15685441, Update v16.00, 16 March 2021), the first of Chapter 2 Season 6.
@@ -187,4 +190,31 @@ test("a 16.00 client logs in on a fresh backend: every request of its start is a
     assert.ok(world.theaters.some(({ displayName }) => displayName.en === "Mild Meadows"));
     assert.match(String(await request("GET", "/fortnite/api/cloudstorage/system/DefaultGame.ini")), /PhoenixSeasonDisplayInfoMap;RowUpdate;5;EventFlagName;EventFlag\.Phoenix\.NewBeginnings/);
   } finally { await backend.close(); }
+});
+
+test("16.00's Arena is Season 6's: Solo, Duos and Trios with their points and bus fares; 15.50 keeps Solo and Squads", () => {
+  const { events, templates } = arenaEvents(v1600, { gameId: "Fortnite" }, {});
+  assert.deepEqual(events.map(({ eventId }) => eventId), ["Solo", "Duos", "Trios"].map((mode) => `epicgames_Arena_S16_${mode}`));
+  for (const { eventWindows } of events) {
+    assert.deepEqual(eventWindows.map(({ metadata }) => metadata.ThresholdToAdvanceDivision).slice(0, 9), [250, 500, 1000, 1500, 2500, 4000, 6000, 12000, 16000]);
+    assert.deepEqual(eventWindows.map(({ eventTemplateId }) => templates.find((template) => template.eventTemplateId === eventTemplateId).scoringRules
+      .find(({ trackedStat }) => trackedStat === "MATCH_PLAYED_STAT")?.rewardTiers[0].pointsEarned ?? 0), [0, 0, 0, -10, -20, -30, -40, -60, -60, -70]);
+  }
+  const points = (mode, place) => arenaMatchPoints(mode, 0, { place, teamKills: 1 }, {}, 16);
+  assert.deepEqual([points("Solo", 1), points("Solo", 25), points("Duos", 1), points("Duos", 7), points("Duos", 12), points("Duos", 13), points("Trios", 1), points("Trios", 8)],
+    [200, 80, 190, 100, 70, 10, 187, 67]);
+  for (const { playlist_tile_image: tile } of arenaTournamentInformation(v1600, "", {})) {
+    assert.ok(arenaTileFiles.has(tile.split("/").at(-1)) && fs.existsSync(new URL(`../src/tournaments/images/epic/${tile.split("/").at(-1)}`, import.meta.url)), tile);
+  }
+  assert.deepEqual(arenaEvents(v1550, { gameId: "Fortnite" }, {}).events.map(({ eventId }) => eventId), ["epicgames_Arena_S15_Solo", "epicgames_Arena_S15_Squads"]);
+});
+
+test("16.00's Island Select has the Thermometer 2.0 island in place of 15.50's XL one", () => {
+  const xl = "CreativePlot:flatgridbetathermometer_xl";
+  const large = "CreativePlot:flatgrid_giant_betathermometerv2";
+  const makes = (build) => [xl, large].map((id) => Boolean(createdPlotType(id, build)));
+  const hides = (build) => inBuild(build, () => [xl, large].map((id) => isForeignTemplate(id)));
+  assert.deepEqual([makes("15341163"), makes(v1550), makes(v1600)], [[false, false], [true, false], [false, true]]);
+  assert.deepEqual([hides("15341163"), hides(v1550), hides(v1600)], [[true, true], [false, true], [true, false]]);
+  assert.equal(playerPlotTypes.filter(({ templateId }) => createdPlotType(templateId, v1600)).length, 31);
 });
