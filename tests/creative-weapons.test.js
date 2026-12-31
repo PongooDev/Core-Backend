@@ -50,7 +50,7 @@ test("every build with its own Creative inventory keeps its rows and gets weapon
       assert.ok(!listed.has(name.toLowerCase()), `${build} ${name}`);
       assert.ok(!/test|debug|proto|harvest/i.test(name), `${build} ${name}`);
       // The context traps are creativeitems.json's; items.json has every Consumable as Weapon.
-      if (!/^TID_/.test(name)) assert.ok(getItem(`${typeOf(row) === "Trap" ? "Trap" : "Weapon"}:${name}`)?.name, `${build} ${name}`);
+      if (!/^TID_/.test(name)) assert.ok(getItem(`${typeOf(row) === "Consumable" ? "Weapon" : typeOf(row)}:${name}`)?.name, `${build} ${name}`);
     }));
     assert.match(lootHotfixSection(new Date(), null, [update], [], build), /CreativeItemDefList[^;]*;TableUpdate;"/);
   }
@@ -76,6 +76,18 @@ test("15.21's added weapons", () => on(() => {
   // After the build's own in the category.
   const own = Object.values(shippedRows("15083856")).filter(({ Category }) => Category === "ECreativeItemCategory::Weapons").map(({ SortPriority }) => SortPriority);
   assert.ok(find("wid_boss_midas").SortPriority > Math.max(...own));
+}));
+
+test("Save the World's weapons have their ammunition, as the build's own ammunition is listed", () => on(() => {
+  const all = [["AmmoDataBulletsLight", 100], ["AmmoDataBulletsMedium", 100], ["AmmoDataBulletsHeavy", 100], ["AmmoDataShells", 20], ["AmmoDataExplosive", 1], ["AmmoDataEnergyCell", 100]];
+  for (const build of dataBuilds.filter(shippedRows)) {
+    const ammo = added(build).filter((row) => typeOf(row) === "Ammo");
+    // 11.11's item data has no AmmoDataExplosive.
+    assert.deepEqual(ammo.map((row) => [nameOf(row), row.Count]), all.filter(([name]) => build !== "10082788" || name !== "AmmoDataExplosive"), build);
+    assert.ok(ammo.every(({ Category, bIncluded }) => Category === "ECreativeItemCategory::Consumables" && bIncluded === true), build);
+    // Unfinished, and ammunition no added weapon takes.
+    assert.ok(!added(build).some((row) => /^(WID_TinStack|AthenaAmmoDataEnergyCell)$/i.test(nameOf(row))), build);
+  }
 }));
 
 test("both switches together have everything of each, once", () => {

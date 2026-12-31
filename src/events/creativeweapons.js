@@ -20,7 +20,8 @@ const consumables = new Set(["athena_chillbronco_vr", "athena_dishfries", "athen
 
 // Left out: test items; and what no player holds as an item of its own: pickaxes, the weapons of vehicles, of a gadget (Creepin'
 // Cardboard, Sneaky Snowman and Bandage Bazooka are AthenaGadgets) and of a mode (the flag, the phone, the bench), and two unfinished
-// ones still called by their codenames.
+// ones still called by their codenames (15.21's WID_TinStack is in Weapons/Prototype, its description "Proto: ", its icon the placeholder
+// and its stats the Proximity Launcher's).
 const testId = /test|debug|proto|tbd|placeholder|(^|_)(dev|wip)(_|$)/;
 const testName = /\b(test|debug|tbd|placeholder)\b/i;
 const notAnItem = new RegExp(["(^|_)harvest_", "^(ferret|meatball|shipcannon)_weapon", "^athena_(coolcarpet|sneakysnowmanv2)$", "^wid_athena_sneakysnowmanv3$",
@@ -66,6 +67,23 @@ function saveTheWorld(ids, listed) {
   }
   return [...best.values()].sort(byWeapon);
 }
+
+// The ammunition of Save the World's weapons (AmmoData of the ones above, 15.21's assets; 🟡 the same on the other builds): items of
+// their own, not Battle Royale's of the same name, which are the ones Creative lists. like: the build's own row whose category and count
+// it takes, which for the energy cells, in no row, is the bullets'. The type is Ammo for all of them (no ItemType of their own).
+// Battle Royale's added weapons take what Creative lists, or a charge that comes with the weapon and no player picks up (hooks, paint,
+// plungers, petrol, CO2, the crossbows' endless bolts); none takes AthenaAmmoDataEnergyCell.
+const saveTheWorldAmmo = [
+  { name: "AmmoDataBulletsLight", like: "AthenaAmmoDataBulletsLight" },
+  { name: "AmmoDataBulletsMedium", like: "AthenaAmmoDataBulletsMedium" },
+  { name: "AmmoDataBulletsHeavy", like: "AthenaAmmoDataBulletsHeavy" },
+  { name: "AmmoDataShells", like: "AthenaAmmoDataShells" },
+  { name: "AmmoDataExplosive", like: "AmmoDataRockets" },
+  { name: "AmmoDataEnergyCell", like: "AthenaAmmoDataBulletsMedium" },
+];
+
+// For the build of the request: [{ type, name, like }].
+export const unlistedAmmo = () => saveTheWorldAmmo.filter(({ name }) => getItem(`Ammo:${name}`)).map((ammo) => ({ type: "Ammo", ...ammo }));
 
 // For the build of the request (inBuild): [{ type, category, name }], in the order they are listed. listed: the lowercase names that have a row.
 export function unlistedWeapons(listed) {

@@ -2,7 +2,7 @@ import { currentBuild, inBuild } from "../builds/context.js";
 import { athenaCreativeInventory } from "../gamedata/athena.js";
 import { getItem } from "../gamedata/items.js";
 import { dataBuilds, perBuild } from "../gamedata/read.js";
-import { unlistedWeapons } from "./creativeweapons.js";
+import { unlistedAmmo, unlistedWeapons } from "./creativeweapons.js";
 
 // Update v11.11's Creative note, "Added the Legendary Tactical Submachine Gun" (13 November 2019). 11.11's (CL-10082788) paks have
 // the weapon, WID_Pistol_Scavenger_Athena_SR_Ore_T03, but the Creative inventory's list (DefaultGameDataBR's CreativeInventoryTable,
@@ -52,19 +52,19 @@ const battleRoyaleTrap = /_Athena$|^TID_ZippyTrout/i;
 
 const showRows = (rows, which) => Object.fromEntries(Object.entries(rows).map(([name, row]) => [name, assetName(row) !== "None" && which(row) ? { ...row, bIncluded: true } : row]));
 
-// Rows for the items that have none, [{ type, category, name }], each at the end of its category.
+// Rows for the items that have none, [{ type, category, name, count }], each at the end of its category.
 function addRows(rows, items) {
   const all = { ...rows };
   const listed = new Set(Object.values(rows).map((row) => assetName(row).toLowerCase()));
   let next = Math.max(-1, ...Object.keys(rows).map(Number).filter(Number.isInteger)) + 1;
   const last = {};
   for (const { Category, SortPriority } of Object.values(rows)) last[Category] = Math.max(last[Category] ?? 0, SortPriority);
-  for (const { type, category, name } of items) {
+  for (const { type, category, name, count = type === "Trap" ? 5 : 1 } of items) {
     if (listed.has(name.toLowerCase())) continue;
     const Category = `ECreativeItemCategory::${category}`;
     last[Category] = (last[Category] ?? 0) + 1;
     all[next] = { Category, ItemPrimaryAssetId: { PrimaryAssetType: { Name: type }, PrimaryAssetName: name },
-      Count: type === "Trap" ? 5 : 1, SortPriority: last[Category], bIncluded: true };
+      Count: count, SortPriority: last[Category], bIncluded: true };
     next += 1;
   }
   return all;
@@ -78,7 +78,12 @@ const withHiddenItems = (rows) => addRows(showRows(rows, () => true), listOf(unl
 function withWeapons(rows) {
   const shown = addRows(showRows(rows, isHiddenWeapon),
     listOf(unlistedItems()).filter(({ type, name }) => type === "Trap" && battleRoyaleTrap.test(name)));
-  return addRows(shown, unlistedWeapons(new Set(Object.values(shown).map((row) => assetName(row).toLowerCase()))));
+  const own = new Map(Object.values(shown).map((row) => [assetName(row).toLowerCase(), row]));
+  const ammo = unlistedAmmo().flatMap(({ type, name, like }) => {
+    const row = own.get(like.toLowerCase());
+    return row ? [{ type, category: row.Category.split("::")[1], name, count: row.Count }] : [];
+  });
+  return addRows(shown, [...unlistedWeapons(own), ...ammo]);
 }
 
 // FortRuntimeOptions' lists of Creative island settings the client's menus leave out. DisabledMatchmakingKnobs is in the images from
