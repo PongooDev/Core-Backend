@@ -4,6 +4,7 @@ import { inBuild } from "../src/builds/context.js";
 import { rollContents } from "../src/cardpacks/contents.js";
 import { configureEvents } from "../src/events/events.js";
 import { springTickets } from "../src/events/spring2019.js";
+import { getItem } from "../src/gamedata/items.js";
 import { storefronts } from "../src/store/catalog.js";
 import { eventStoreEnds, eventStoreOffers } from "../src/store/eventstore.js";
 import { send, startBackend, userLogin } from "./helpers.js";
@@ -95,7 +96,7 @@ test("an X-Ray llama gives exactly what its tile showed, then shows a new roll",
   }
 });
 
-test("Yarrr! sells the Pirate Llama for 500 Spring Tickets and Hybrid, Staredown Southie and Battle Hound Jonesy in the Event Store, on 8.20 only", () => {
+test("Yarrr! sells the Pirate Llama for 500 Spring Tickets and Hybrid in the Event Store, on 8.20 only", () => {
   withEvents({ spring2019: "on" }, () => {
     const pirate = front(v820, "CardPackStoreGameplay").find(({ offerId }) => offerId === "core_event_pirate2019_llama");
     assert.deepEqual([pirate.prices[0].currencySubType, pirate.prices[0].finalPrice], [springTickets, 500]);
@@ -105,10 +106,11 @@ test("Yarrr! sells the Pirate Llama for 500 Spring Tickets and Hybrid, Staredown
     const now = new Date();
     const store = inBuild(v820, () => eventStoreOffers(now));
     assert.deepEqual(store.STWSpecialEventStoreFront.map(({ templateId, price, eventLimit, purchaseLimitingEventId }) => [templateId, price, eventLimit, purchaseLimitingEventId]),
-      ["hid_ninja_026_reddragonninja", "hid_outlander_013_stpatricks", "hid_commando_013_stpatricks_m"]
-        .map((name) => [`Hero:${name}_sr_t01`, 2800, 1, "Spring2019.STWSpecialEventStoreFront"]));
+      [["Hero:hid_ninja_026_reddragonninja_sr_t01", 2800, 1, "Spring2019.STWSpecialEventStoreFront"]]);
     assert.ok(inBuild(v820, () => eventStoreEnds(now)).stwEventStoreEnd > now);
-    assert.deepEqual(inBuild(v800, () => eventStoreOffers(now)).STWSpecialEventStoreFront, []);
+    // 8.00's Love Storm: Snuggle Specialist Sarah and the three heroes its notes keep to 8.20.
+    assert.deepEqual(inBuild(v800, () => eventStoreOffers(now).STWSpecialEventStoreFront.map(({ templateId, price }) => [getItem(templateId)?.name, price])),
+      [["Snuggle Specialist Sarah", 2800], ["Subzero Zenith", 3200], ["Wukong", 3200], ["Lynx Kassandra", 3200]]);
   });
   withEvents({ spring2019: "off" }, () => {
     assert.ok(!front(v820, "CardPackStoreGameplay").some(({ offerId }) => offerId === "core_event_pirate2019_llama"));

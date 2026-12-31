@@ -108,7 +108,7 @@ test("4.2's event flags are 4.1's and the group missions': Blockbuster Part 1, a
   assert.equal(inBuild(v42, () => isEventActive(blockbuster2018)), true);
 });
 
-test("4.2's Event Store: the Quad Launcher in the Weekly Store, the HackSAW back in the event items, perk resources weekly", () => {
+test("4.2's Event Store: the Quad Launcher in the Weekly Store, no Military weapon in the event items, perk resources weekly", () => {
   const quad = "Schematic:sid_explosive_launcher_military_sr_ore_t01";
   const hackSaw = "Schematic:sid_assault_lmg_military_sr_ore_t01";
   assert.equal(inBuild(v42, hasEventStore), true);
@@ -120,8 +120,8 @@ test("4.2's Event Store: the Quad Launcher in the Weekly Store, the HackSAW back
   assert.deepEqual(ids(weekly).slice(0, 1), [quad]);
   assert.deepEqual([weekly[0].price, weekly[0].eventLimit], [1680, 1]);
   assert.ok(!ids(o42.STWSpecialEventStoreFront).includes(quad));
-  assert.ok(ids(o42.STWSpecialEventStoreFront).includes(hackSaw));
-  assert.equal(o42.STWSpecialEventStoreFront.length, 9, "Raven, Archaeolo-Jess, a Survivor, the HackSAW and five weapons no notes name");
+  assert.ok(!ids(o42.STWSpecialEventStoreFront).includes(hackSaw));
+  assert.equal(o42.STWSpecialEventStoreFront.length, 3, "Raven, Archaeolo-Jess and a Survivor");
   const perks = ["AccountResource:reagent_alteration_generic", "AccountResource:reagent_alteration_upgrade_uc", "AccountResource:reagent_alteration_upgrade_r",
     "AccountResource:reagent_alteration_upgrade_vr", "AccountResource:reagent_alteration_upgrade_sr"];
   for (const id of perks) assert.ok(ids(weekly).includes(id), id);

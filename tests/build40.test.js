@@ -115,9 +115,7 @@ test("4.0's event flags: Blockbuster Part 1, active Mini-Bosses, passive storms 
 
 // Blockbuster's Event Store (#265): Raven, a legendary Survivor and the Military weapons. 4.0's data has three more heroes and the Quad
 // Launcher, released later (tests/heroreleases.test.js).
-const blockbusterStoreIds = ["Hero:hid_commando_myth02_sr_t01", "Worker:workerbasic_sr_t01",
-  ...["assault_smg_silenced_military", "pistol_silenced_military", "shotgun_military", "sniper_crossbow_military", "piercing_spear_military"]
-    .map((name) => `Schematic:sid_${name}_sr_ore_t01`)];
+const blockbusterStoreIds = ["Hero:hid_commando_myth02_sr_t01", "Worker:workerbasic_sr_t01"];
 test("4.0's Blockbuster: its quests, llama, Mini-Boss tickets, Event Store and book pages", () => {
   assert.deepEqual(inBuild(v40, blockbusterEventQuests), blockbusterQuests);
   assert.ok(inBuild(v40, eventQuests).includes("blockbusterquest_2018_reactive_cometshards"));

@@ -86,8 +86,7 @@ test("4.1's Save the World: Blockbuster's quests, llama, Mini-Bosses, Event Stor
   assert.equal(inBuild(v41, eventStoreInstanceNow), "Blockbuster2018.STWSpecialEventStoreFront");
   const offers41 = inBuild(v41, () => eventStoreOffers(now));
   const events41 = offers41.STWSpecialEventStoreFront.map(({ templateId }) => templateId);
-  assert.equal(events41.length, 7, "Raven, a Survivor and five weapons: the HackSAW is the Weekly Store's, the other Military ones are later updates'");
-  for (const id of ["Hero:hid_commando_myth02_sr_t01", "Schematic:sid_sniper_crossbow_military_sr_ore_t01"]) assert.ok(events41.includes(id), id);
+  assert.deepEqual([...events41].sort(), ["Hero:hid_commando_myth02_sr_t01", "Worker:workerbasic_sr_t01"], "the Military weapons are Blockbuster Llamas' and the Weekly Store's");
   assert.ok(!events41.includes(hackSaw));
   assert.equal(new Set(events41).size, events41.length);
   const saw = offers41.STWRotationalEventStorefront.find(({ templateId }) => templateId === hackSaw);

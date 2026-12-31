@@ -170,13 +170,13 @@ test("9.01's Wargames add Update v9.01's Mist Pods: the hotfix's list, its quest
   assert.equal(inBuild(v900, () => wargamesDailyQuests("stonewood")).some((id) => id.startsWith("wargames_dailyquest_pods_")), false);
 });
 
-test("9.01's Event Store sells Prehistoric Izza for 2,800 Gold to Season 9's end; 9.00's has no event items", () => {
+test("9.01's Event Store sells Prehistoric Izza for 2,800 Gold to Season 9's end; 9.00's sells Black Knight Garridan alone", () => {
   withConfig(season9, () => {
     const eventFront = (build) => inBuild(build, () => storefronts(null)).find(({ name }) => name === eventStorefront)?.catalogEntries ?? [];
     const izza = eventFront(v901).find(({ itemGrants }) => itemGrants[0].templateId === "Hero:hid_constructor_027_dinoconstructor_sr_t01");
     assert.ok(izza, "Prehistoric Izza");
     assert.equal(izza.prices[0].finalPrice, 2800);
-    assert.equal(eventFront(v900).length, 0);
+    assert.deepEqual(eventFront(v900).map(({ itemGrants, prices }) => [itemGrants[0].templateId, prices[0].finalPrice]), [["Hero:hid_constructor_018_sr_t01", 3200]]);
     const ends = inBuild(v901, () => eventStoreEnds(at("2019-05-20T12:00:00Z")));
     assert.ok(ends.stwEventStoreEnd);
   });

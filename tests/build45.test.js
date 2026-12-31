@@ -294,13 +294,13 @@ test("4.5's Event Store: Stars and Stripes Penny and A.C., and the Weekly Store'
       const july = build !== v442 && seasonMoment(at, null, 4).getTime() >= Date.parse("2018-07-05T00:00:00.000Z");
       const { STWSpecialEventStoreFront: events, STWRotationalEventStorefront: weekly } = eventStoreOffers(at);
       const priceIn = (store, id) => store.filter(({ templateId }) => templateId === id).map(({ price }) => price);
-      for (const id of heroes) assert.deepEqual(priceIn(events, id), july ? [2800] : [], `${build} ${at.toISOString()} ${id}`);
+      for (const id of heroes) assert.deepEqual(priceIn(events, id), july ? [1600] : [], `${build} ${at.toISOString()} ${id}`);
       for (const id of weapons) assert.equal(priceIn(weekly.slice(0, 2), id).length, july ? 1 : 0, `${build} ${at.toISOString()} ${id}`);
       const day = seasonMoment(at, null, 4).toISOString().slice(0, 10);
       const expected = july ? "pistol_firecracker" : build !== v442 && day >= "2018-06-28" ? "assault_military_auto"
         : day >= "2018-06-14" ? "sniper_military" : day >= "2018-05-31" ? "assault_military_surgical" : "explosive_launcher_military";
       assert.equal(weekly[0].templateId, `Schematic:sid_${expected}_sr_ore_t01`, `${build} ${day}`);
-      assert.equal(priceIn(events, quadLauncher).length, weekly[0].templateId === quadLauncher ? 0 : 1, "the Quad Launcher is an event item after its weeks");
+      assert.equal(priceIn(events, quadLauncher).length, 0, "the Quad Launcher is the Weekly Store's alone");
       assert.equal(new Set(weekly.map(({ templateId }) => templateId)).size, weekly.length, "nothing twice");
       if (build === v45) seen.add(july);
     });

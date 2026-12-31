@@ -50,12 +50,14 @@ import { layOutTiles, levelBundleEntry, sectionMetaInfo } from "./shopsections.j
 // multi-llama offers were in its catalog, not the paks; the size of Core's is its choice. 2.4's notes take four of Epic's
 // out of the store ("Removed a few llamas from the store rotation: Double Llama, Fiver Llama, Six Pack Llama, Niner
 // Llama"; their CardPack_Bronze_02x/05x/06x/09x are still in 2.4's data): Core never sold them, so nothing changes.
-// 4.0's notes cut the Upgrade Llama from 100 V-Bucks to 50 (llamaPriceCut below), so before 4.0 it is 100 and the ten are 750.
+// 4.0's notes cut the Upgrade Llama from 100 V-Bucks to 50 (llamaPriceCut below), so before 4.0 it is 100 and the ten are 750. The bundle that
+// followed them was the "11X Upgrade Llama Bundle": 1,000 V-Bucks, and from 4.0 500 (a recording of 4 May 2018 on 4.0, youtu.be/0zITiZex5zI,
+// its store page and its text). 🟡 It is here from 2.4.2, the first build after the others left.
 const mtxOffers = [
   { offerId: "core_cardpack_bronze", templateId: "CardPack:cardpack_bronze", title: "Upgrade Llama", currencyType: "MtxCurrency", currencySubType: "", price: 50,
     dailyLimit: upgradeLlamaDailyLimit.limit, dailyLimitFirstBuild: upgradeLlamaDailyLimit.firstBuild },
   { offerId: "core_cardpack_bronze_x10", templateId: "CardPack:cardpack_bronze", quantity: 10, title: "10 Upgrade Llamas", currencyType: "MtxCurrency",
-    currencySubType: "", price: 375, firstBuild: 3790078,
+    currencySubType: "", price: 375, firstBuild: 3790078, elevenFirstBuild: 3870737,
     dailyLimit: upgradeLlamaDailyLimit.limit, dailyLimitFirstBuild: upgradeLlamaDailyLimit.firstBuild }
 ];
 // The llamas of one kind, in every build's data since Cert (their contents: cardpacks/contents.js llamaKinds). 4.0's notes give both
@@ -175,7 +177,9 @@ const spyLlamaBuild = 11883027;
 const lunarLlama2019 = "CardPack:cardpack_event_2019_spring";
 const lunarLlamaBuild = 4834550;
 const eventOffers = [
-  { offerId: "core_event_founders_llama", templateId: "CardPack:cardpack_event_founders_nonexclusive", title: "Launch Event Llama",
+  // Update v1.5 (29 August 2017) ended it: "For every 100 unspent Founder's Coins still in possession, each player will automatically receive a
+  // Founder's Llama". The price is the Fortnite Wiki's 100. Core's first build after 1.5 is 1.7.2.
+  { offerId: "core_event_founders_llama", untilBuild: 3700114, templateId: "CardPack:cardpack_event_founders_nonexclusive", title: "Launch Event Llama",
     currencyType: "GameItem", currencySubType: "AccountResource:eventcurrency_founders", price: 100, always: true },
   // 1.7.2's Horde Bash (events/hordebash.js).
   { offerId: "core_event_scavenger_llama", templateId: scavengerLlama, title: "Scavenger Choice Llama",
@@ -274,13 +278,15 @@ const eventOffers = [
 // but not one a later llama of the same event on sale replaces. One with a day (Season 11's) waits for it on the season's replay.
 const onSaleAlone = (offer) => !offer.event || (![offer.unless ?? []].flat().some((event) => isEventActive(event)) && !(Number(currentBuild()) < (offer.fromBuild ?? 0)) && !(Number(currentBuild()) >= offer.beforeBuild)
   && (!offer.from || onSeason11Replay(offer.from)) && [offer.event].flat().some((event) => isEventActive(event)) && Boolean(getCardPack(offer.templateId)));
-const onSale = (offer) => onSaleAlone(offer) && !eventOffers.some((other) => other.replaces === offer.offerId && onSaleAlone(other));
+const onSale = (offer) => onSaleAlone(offer) && !(Number(currentBuild()) >= offer.untilBuild) && !eventOffers.some((other) => other.replaces === offer.offerId && onSaleAlone(other));
 
 const allOffers = () => {
   const customCandy = currentEventsConfig()?.candyPerLlama ?? 500;
   const customSnowflake = currentEventsConfig()?.snowflakePerLlama ?? 1000;
   return [
-    ...mtxOffers.filter(inThisBuild).map((offer) => (Number(currentBuild()) < llamaPriceCut ? { ...offer, price: offer.price * 2 } : offer)),
+    ...mtxOffers.filter(inThisBuild).map(({ elevenFirstBuild, ...offer }) => (Number(currentBuild()) >= elevenFirstBuild
+      ? { ...offer, quantity: 11, title: "11x Upgrade Llama Bundle", price: 500 } : offer))
+      .map((offer) => (Number(currentBuild()) < llamaPriceCut ? { ...offer, price: offer.price * 2 } : offer)),
     ...kindOffers(),
     ...eventOffers.filter(onSale).map((offer) => {
       if (offer.offerId === "core_event_fortnitemares_llama" || offer.offerId === "core_event_fortnitemares2018_llama") return { ...offer, price: customCandy };

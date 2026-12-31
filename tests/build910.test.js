@@ -195,16 +195,17 @@ test("9.10's Wargames: Space Rocks on both builds, Hexed on Content Update v9.10
   assert.equal(inBuild(v901, wargamesQuests).includes("wargames_quest_wargame_meteor"), false);
 });
 
-test("9.10's Event Store: Rex Jonesy from Update v9.10, Fossil Southie from Content Update v9.10, beside Prehistoric Izza", () => {
+test("9.10's Event Store: Rex Jonesy from Update v9.10, Fossil Southie from Content Update v9.10, beside Black Knight Garridan and Prehistoric Izza", () => {
   withConfig(season9, () => {
     const heroes = (build) => (inBuild(build, () => storefronts(null)).find(({ name }) => name === eventStorefront)?.catalogEntries ?? [])
       .map(({ itemGrants, prices }) => [itemGrants[0].templateId, prices[0].finalPrice]);
+    const garridan = ["Hero:hid_constructor_018_sr_t01", 3200];
     const izza = ["Hero:hid_constructor_027_dinoconstructor_sr_t01", 2800];
     const rex = ["Hero:hid_commando_029_dinosoldier_sr_t01", 2800];
     const southie = ["Hero:hid_outlander_027_dinooutlander_sr_t01", 2800];
-    assert.deepEqual(heroes(v910), [izza, rex, southie]);
-    assert.deepEqual(heroes(v9100), [izza, rex]);
-    assert.deepEqual(heroes(v901), [izza]);
+    assert.deepEqual(heroes(v910), [garridan, izza, rex, southie]);
+    assert.deepEqual(heroes(v9100), [garridan, izza, rex]);
+    assert.deepEqual(heroes(v901), [garridan, izza]);
   });
 });
 

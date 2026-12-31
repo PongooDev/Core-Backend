@@ -188,8 +188,9 @@ test("Air Royale (Duos) and Food Fight: Deep Fried from 17 April on 8.40; Season
 
 test("Save the World's Event Store sells the Springtime Heroes on 8.40 only", () => {
   const bunnies = yarrrEventItems.filter(({ fromBuild }) => fromBuild === 6005771).map(({ templateId }) => templateId);
-  assert.deepEqual(bunnies, ["Hero:hid_commando_028_bunnybrawler_sr_t01", "Hero:hid_ninja_027_bunnyninja_sr_t01"]);
-  for (const id of bunnies) assert.equal(inBuild(v830, () => getItem(id)), undefined, `8.30's data has no ${id}`);
+  assert.deepEqual(bunnies, ["Hero:hid_commando_011_m_easter_sr_t01", "Hero:hid_commando_028_bunnybrawler_sr_t01", "Hero:hid_ninja_027_bunnyninja_sr_t01"]);
+  // Rabbit Raider Jonesy, first, is a returning hero.
+  for (const id of bunnies.slice(1)) assert.equal(inBuild(v830, () => getItem(id)), undefined, `8.30's data has no ${id}`);
 });
 
 test("8.40 keeps the siphon revert: no hotfix rows, not one of the switch's builds", () => {

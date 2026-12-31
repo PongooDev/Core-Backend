@@ -18,7 +18,7 @@ import { mtxProfileId, usesCommonProfiles } from "../src/profiles/common.js";
 import { buildOfSeason } from "../src/profiles/seasons.js";
 import { findOffer } from "../src/store/catalog.js";
 import { eventStoreInstanceNow, eventStoreOffers, hasEventStore } from "../src/store/eventstore.js";
-import { bundledBackBlings, itemShopOffers } from "../src/store/itemshop.js";
+import { bundledBackBlings, itemShopOffers, seasonMoment } from "../src/store/itemshop.js";
 import { worldInfo } from "../src/world/theaters.js";
 
 // Fortnite 3.6 (++Fortnite+Release-3.6-CL-4019403, UE 4.20, 24 April 2018, Season 3's last update): its own data
@@ -81,15 +81,22 @@ test("3.6 runs Into the Storm as 3.5.2 does: the same flags, quests, llama and t
   assert.ok(inBuild(v36, specialBookPages).includes("PageSpecial_StormZoneCyber_Heroes"));
 });
 
-test("3.6's Event Store adds the Noble Launcher to 3.5.2's", () => {
+test("3.6's Weekly Store features the Noble Launcher from 25 April, 8 PM ET; the Event Store keeps 3.5.2's items", () => {
   assert.equal(inBuild(v36, hasEventStore), true);
   assert.equal(inBuild(v36, eventStoreInstanceNow), "Spring2018.STWSpecialEventStoreFront");
-  const store = (build) => inBuild(build, () => eventStoreOffers(now)).STWSpecialEventStoreFront;
-  const launcher = store(v36).find(({ templateId }) => templateId === "Schematic:sid_explosive_launcher_neonglow_sr_ore_t01");
-  assert.ok(launcher);
-  assert.deepEqual([launcher.price, launcher.eventLimit], [1680, 1]);
-  assert.ok(store(v36).some(({ templateId }) => templateId === "Schematic:sid_assault_neonglow_lmg_sr_ore_t01"));
-  assert.ok(!store(v352).some(({ templateId }) => /explosive_launcher_neonglow/.test(templateId)));
+  const launcher = "Schematic:sid_explosive_launcher_neonglow_sr_ore_t01";
+  const seen = new Set();
+  for (let day = 0; day < 75; day += 1) inBuild(v36, () => {
+    const at = new Date(now.getTime() + day * 86400000);
+    const store = eventStoreOffers(at);
+    const onSale = seasonMoment(at, null, 3).getTime() >= Date.parse("2018-04-26T00:00:00.000Z");
+    const [first] = store.STWRotationalEventStorefront;
+    assert.deepEqual([first.templateId, first.price, first.eventLimit], [onSale ? launcher : "Schematic:sid_shotgun_dragon_drum_sr_ore_t01", 1680, 1]);
+    assert.ok(!store.STWSpecialEventStoreFront.some(({ templateId }) => templateId === launcher));
+    assert.ok(store.STWSpecialEventStoreFront.some(({ templateId }) => templateId === "Schematic:sid_assault_neonglow_lmg_sr_ore_t01"));
+    seen.add(onSale);
+  });
+  assert.equal(seen.size, 2);
 });
 
 test("3.6's shop sells its cosmetics on the days Epic did, with their back blings", () => {

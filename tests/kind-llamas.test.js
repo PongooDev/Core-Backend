@@ -15,7 +15,9 @@ test("each build up to 7.00 sells the five llamas at its notes' price, after the
     assert.equal(offers[0].itemGrants[0].templateId, "CardPack:cardpack_bronze", build);
     assert.equal(offers[0].prices[0].finalPrice, price === 350 ? 100 : 50, `${build}: 4.0's notes, "Upgrade Llama: 100 to 50"`);
     const ten = offers.find(({ offerId }) => offerId === "core_cardpack_bronze_x10");
-    if (ten) assert.equal(ten.prices[0].finalPrice, price === 350 ? 750 : 375, build);
+    // Ten on 1.10 to 2.3, then the "11x Upgrade Llama Bundle", 1,000 V-Bucks and 500 from 4.0.
+    if (ten) assert.deepEqual([ten.itemGrants[0].quantity, ten.title, ten.prices[0].finalPrice],
+      Number(build) < 3870737 ? [10, "10 Upgrade Llamas", 750] : [11, "11x Upgrade Llama Bundle", price === 350 ? 1000 : 500], build);
     assert.deepEqual(kindsOf(offers).map(({ title }) => title), ["People Llama", "Weapon Llama", "Ranged Weapon Llama", "Melee Weapon Llama", "It's a Trap Llama"], build);
     assert.equal(offers.find(({ offerId }) => offerId === "core_voucher_cardpack_bronze").title, "Upgrade Llama", build);
     assert.deepEqual(kindsOf(offers).map(({ itemGrants }) => itemGrants[0].templateId), kinds, build);

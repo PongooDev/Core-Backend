@@ -146,7 +146,7 @@ test("3.2's Event Store counts down: its calendar request names the build by the
     assert.ok(Date.parse(timeline.channels["client-events"].cacheExpire) <= Math.min(event, Date.parse(stwWeeklyStoreEnd)));
     // The store itself: Spring It On!'s event items, Wukong among them, for Seasonal Gold.
     const wukong = entriesOf("3935073", eventStorefront).find((entry) => grantOf(entry).templateId === "Hero:hid_commando_014_wukong_sr_t01");
-    assert.deepEqual([wukong.prices[0].currencySubType, wukong.prices[0].finalPrice], [seasonalGold, 2800]);
+    assert.deepEqual([wukong.prices[0].currencySubType, wukong.prices[0].finalPrice], [seasonalGold, 3200]);
   } finally {
     backend.close();
   }
@@ -196,6 +196,31 @@ test("1.11's Event Store sells for Seasonal Gold up to each offer's limit, count
   } finally {
     backend.close();
   }
+});
+
+test("1.11's Event Store sells ten V-Bucks for 50 Seasonal Gold, 500 in all, and no later one does", async () => {
+  const backend = await startBackend();
+  try {
+    const player = await userLogin(backend.port, "EventStoreVBucks");
+    const vbucks = (profile) => Object.values(profile.items).filter(({ templateId }) => /^Currency:/i.test(templateId)).reduce((sum, { quantity }) => sum + quantity, 0);
+    const before = vbucks(profileOf(await mcp(v111, backend.port, player, "QueryProfile")));
+    const file = path.join(backend.dataDir, "accounts", player.accountId, "profiles", "profile0.json");
+    const saved = JSON.parse(fs.readFileSync(file, "utf8"));
+    saved.items.core_test_gold = { templateId: seasonalGold, attributes: {}, quantity: 5000 };
+    fs.writeFileSync(file, JSON.stringify(saved));
+    const pack = entriesOf(v111, eventStorefront).find((entry) => /mtxgiveaway/i.test(grantOf(entry).templateId));
+    assert.deepEqual([grantOf(pack).quantity, pack.prices[0].finalPrice, meta(pack).EventLimit], [10, 50, "50"]);
+    const buy = (purchaseQuantity) => mcp(v111, backend.port, player, "PurchaseCatalogEntry", { offerId: pack.offerId, purchaseQuantity,
+      currency: "GameItem", currencySubType: seasonalGold, expectedPrice: 50 * purchaseQuantity });
+    for (let bought = 1; bought <= 50; bought += 1) assert.equal((await buy(1)).status, 200, String(bought));
+    assert.notEqual((await buy(1)).status, 200, "the fifty-first");
+    const after = profileOf(await mcp(v111, backend.port, player, "QueryProfile"));
+    assert.equal(vbucks(after) - before, 500);
+    assert.equal(held(after, seasonalGold), 2500);
+  } finally {
+    backend.close();
+  }
+  for (const build of ["3870737", "3935073", "4053532"]) assert.ok(!entriesOf(build, eventStorefront).some((entry) => /mtxgiveaway/i.test(grantOf(entry).templateId)), build);
 });
 
 // From 3.5 the trackers are common_core's: UFortMcpProfileCommonCore holds the EventPurchaseTracker items, and the offer's

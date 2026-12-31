@@ -15,14 +15,15 @@ const later = [archaeoloJess, cloakedStar, eightBitDemo];
 const now = new Date("2026-12-30T12:00:00.000Z");
 const heroesOn = { 4039451: [], 4053532: [], 4072250: [archaeoloJess], 4117433: [archaeoloJess, cloakedStar], 4132537: later, 4166199: later };
 
-test("Blockbuster's Event Store sells each hero from the build it came with, and the Quad Launcher from 4.2", () => {
+test("Blockbuster's Event Store sells each hero from the build it came with, and the Quad Launcher in 4.2's Weekly Store", () => {
   for (const [build, heroes] of Object.entries(heroesOn)) inBuild(build, () => {
     const store = eventStoreOffers(now);
     const events = store.STWSpecialEventStoreFront.map(({ templateId }) => templateId);
     assert.ok(events.includes(raven), build);
     assert.deepEqual(later.filter((id) => events.includes(id)), heroes, build);
-    const all = [...events, ...store.STWRotationalEventStorefront.map(({ templateId }) => templateId)];
-    assert.equal(all.includes(quadLauncher), Number(build) >= 4072250, build);
+    assert.ok(!events.some((id) => /military/.test(id)), `${build}: no Military weapon is an event item`);
+    if (Number(build) < 4072250) assert.ok(!store.STWRotationalEventStorefront.some(({ templateId }) => templateId === quadLauncher), build);
+    if (build === "4072250") assert.equal(store.STWRotationalEventStorefront[0].templateId, quadLauncher);
   });
 });
 
