@@ -55,7 +55,9 @@ test("14.00 has 13.40's playlists; its modes are on, 13.40's summer ones aren't"
   const settings = { matchmakingModes: {} };
   for (const id of ["teamRumbleSeason14", "creative", "partyRoyale"]) assert.equal(ltmOn(id, v1400, settings), true, id);
   const lastBuildOf = (id) => ltms.find((entry) => entry.id === id).builds[1];
-  for (const id of ["arenaSolo", "arenaSquads", "tournamentS14Trios", "tutorial", "battleLab"]) assert.equal(lastBuildOf(id), id === "tournamentS14Trios" ? Number(v1460) : 15685441, id);
+  // Chapter 2 Season 6's Arena (16.00) has no Squads.
+  const last = { arenaSquads: 15526472, tournamentS14Trios: Number(v1460) };
+  for (const id of ["arenaSolo", "arenaSquads", "tournamentS14Trios", "tutorial", "battleLab"]) assert.equal(lastBuildOf(id), last[id] ?? 15685441, id);
   for (const id of ["teamRumbleSeason13", "tournamentS13Solo", "arsenalSummerSplash", "blitzSummerSplash"]) assert.equal(lastBuildOf(id), Number(v1340), id);
   assert.equal(ltmOn("teamRumbleSeason14", v1340, { matchmakingModes: { teamRumbleSeason14: true } }), false);
   assert.equal(playlistTeamsOf(`${v1400}:0:NA:280`, v1400)?.maxTeamSize, 20);
