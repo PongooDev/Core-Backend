@@ -12,7 +12,7 @@ import { settleStyleSchedules } from "../profiles/challenges.js";
 import { log } from "../log.js";
 import { buildOfSeason, buyBattlePass, namesAthenaBuild, seasonNumber } from "../profiles/seasons.js";
 import { currentSubscriptions, hasCrew, isCrewMember, startCrewMembership, subscriptionsStat } from "./crew.js";
-import { crewOfferId, crewSetNow, crewSets, crewSetSeasons } from "./crewsets.js";
+import { crewCosmeticsNow, crewOfferId, crewSetNow, crewSets, crewSetSeasons } from "./crewsets.js";
 import { seasonMoment } from "./itemshop.js";
 
 // The Store tab's V-Bucks packs (Core-Backend #223): Epic's four real-money packs of the build's time, which a player "buys" in a simulated
@@ -928,7 +928,7 @@ export const crewPackOf = (set) => ({
   season: set.season,
   sold: crewSetSeasons(set).map((season) => ({ season })),
   oncePerAccount: true,
-  cosmetics: set.cosmetics
+  get cosmetics() { return crewCosmeticsNow(set); }
 });
 const crewPacks = crewSets.map(crewPackOf);
 

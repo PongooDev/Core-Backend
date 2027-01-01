@@ -104,7 +104,7 @@ export const crewSets = [{
   }
 }, {
   // Epic's announcement (24 March 2021): the Alli outfit, the Squee back bling, the Skellyfish pickaxe, the Cat's Paw wrap and the Catwalk loading screen, from
-  // 31 March, 8 PM ET. The loading screen is in no file of 16.00's. 🟡 Its picture's address on Epic's CDN wasn't found, so the page has none and the
+  // 31 March, 8 PM ET. The loading screen is in no file of 16.00's, and in 16.10's (CL-15913292). 🟡 Its picture's address on Epic's CDN wasn't found, so the page has none and the
   // tile shows the season's Battle Pass, which comes with it, rather than an earlier month's outfit. The colours are Core's guess.
   month: "2021-04",
   name: "April 2021",
@@ -117,6 +117,7 @@ export const crewSets = [{
   displayAssetFrom: 15685441,
   cosmetics: ["AthenaCharacter:CID_A_044_Athena_Commando_F_NeonCatFashion_64JW3", "AthenaBackpack:BID_722_NeonCatFashion_KEP9B",
     "AthenaPickaxe:Pickaxe_ID_567_NeonCatFashionFemale_FX9S5", "AthenaItemWrap:Wrap_337_NeonCatFashion_93JRO"],
+  laterCosmetics: ["AthenaLoadingScreen:LSID_290_AprilSubs"],
   page: {
     activeDate: "2021-04-01T00:00:00.000Z",
     lastModified: "2021-04-01T00:00:00.000Z",
@@ -133,6 +134,9 @@ let crewMonth = () => "calendar";
 export const configureCrewMonth = (get) => {
   crewMonth = get;
 };
+
+// What a set gives on the requesting build: a part only a later build has (laterCosmetics) is left out on an earlier one.
+export const crewCosmeticsNow = ({ cosmetics, laterCosmetics = [] }) => [...cosmetics, ...laterCosmetics.filter((templateId) => lockerCosmeticId(templateId))];
 
 // The set the requesting build's shop has now, of its season's whose cosmetics it holds: the fixed month's, else the calendar's.
 // 🟡 A month without a set keeps the last one before it, so that Crew stays in the shop.

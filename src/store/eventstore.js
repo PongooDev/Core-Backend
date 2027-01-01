@@ -2,7 +2,7 @@ import crypto from "node:crypto";
 import { currentBuild } from "../builds/context.js";
 import { outWithBuild, releasedOn } from "../builds/detect.js";
 import { blockbuster2018, cramSession2018, fortnitemares2018, frostnite2018, hitTheRoad, isEventActive, lobbySeason11, lobbySeason12, lobbySeason13, mutantStorms2018, roadTrip2018,
-  spring2018, spring2019, spring2019Phase2, storm2018, talesOfBeyond, winter2017 } from "../events/events.js";
+  spring2018, spring2019, spring2019Phase2, storm2018, talesOfBeyond, winter2017, yarrr2021 } from "../events/events.js";
 import { cramSession2018End, cramSessionEventItems } from "../events/cramsession2018.js";
 import { frostnite2018StoreEnd, frostniteEventItems } from "../events/frostnite2018.js";
 import { hitTheRoad2019Active } from "../events/hittheroad.js";
@@ -653,7 +653,7 @@ function storeEventNow() {
   if (isEventActive(cramSession2018)) return cramSession2018;
   if (isEventActive(fortnitemares2018)) return fortnitemares2018;
   if (isEventActive(frostnite2018)) return frostnite2018;
-  if (isEventActive(spring2019Phase2) || (Number(currentBuild()) < yarrrBuild && isEventActive(spring2019))) return spring2019;
+  if ((isEventActive(spring2019Phase2) && !isEventActive(yarrr2021)) || (Number(currentBuild()) < yarrrBuild && isEventActive(spring2019))) return spring2019;
   if (Number(currentBuild()) >= season9StoreBuild && isEventActive(talesOfBeyond)) return talesOfBeyond;
   if (hitTheRoad2019Active()) return hitTheRoad;
   if (Number(currentBuild()) >= season16StoreBuild) return season16Store;
@@ -1162,7 +1162,14 @@ const season16Store = "Season16";
 export const season16EventItems = [...season15EventItems,
   s13Item("Hero:hid_commando_013_stpatricks_f_v1_sr_t01", 2800, "2021-03-21T00:00:00.000Z", null, 15685441),
   s13Item("Hero:hid_commando_013_stpatricks_f_v2_sr_t01", 2800, "2021-03-28T00:00:00.000Z", null, 15685441)];
-const season16Items = (now) => datedItems(season16EventItems, 16, now, releasedOn(currentBuild()) ?? 0);
+// 16.10's (CL-15913292), by the report of 30 March 2021, 8 PM ET: Miss Bunny Penny from April 3, Rabbit Raider Jonesy and Cottontail Eagle Eye from April
+// 10. 🟡 2,800 Gold each, as the season's others: the report gives no price. Season 15's and 16.00's items left on April 3.
+export const season1610EventItems = [
+  ...season16EventItems.map((item) => ({ ...item, until: "2021-04-04T00:00:00.000Z" })),
+  s13Item("Hero:hid_constructor_plasmadamage_easter_sr_t01", 2800, "2021-04-04T00:00:00.000Z", null, 15913292),
+  s13Item("Hero:hid_commando_011_m_easter_sr_t01", 2800, "2021-04-11T00:00:00.000Z", null, 15913292),
+  s13Item("Hero:hid_outlander_026_bunnyoutlander_sr_t01", 2800, "2021-04-11T00:00:00.000Z", null, 15913292)];
+const season16Items = (now) => datedItems(Number(currentBuild()) >= 15913292 ? season1610EventItems : season16EventItems, 16, now, releasedOn(currentBuild()) ?? 0);
 export const season16StoreEnd = "2021-06-08T00:00:00.000Z";
 const season16Now = () => storeEventNow() === season16Store;
 const season15Items = (now) => datedItems(season15EventItems, 15, now, releasedOn(currentBuild()) ?? 0);

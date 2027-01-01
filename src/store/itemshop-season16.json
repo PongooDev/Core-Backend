@@ -1,5 +1,5 @@
 {
- "source": "Made by tools/itemshop from tools/itemshop/raw/season16.json (the Fortnite Wiki's Item Shop History pages), matched to 16.00 (CL-15685441)'s data. 16.00 (CL-15685441) added 17 offers (tools/itemshop).",
+ "source": "Made by tools/itemshop from tools/itemshop/raw/season16.json (the Fortnite Wiki's Item Shop History pages), matched to 16.00 (CL-15685441)'s data. 16.00 (CL-15685441) added 17 offers (tools/itemshop). 16.10 (CL-15913292) added 44 offers (tools/itemshop).",
  "days": [
   {
    "date": "2021-03-16",
@@ -2121,6 +2121,17 @@
    "date": "2021-03-31",
    "featured": [
     [
+     "AthenaCharacter:cid_a_051_athena_commando_m_hiphare",
+     1200,
+     {
+      "backBling": "AthenaBackpack:bid_732_hipharemale"
+     }
+    ],
+    [
+     "AthenaPickaxe:pickaxe_id_573_hipharemale",
+     800
+    ],
+    [
      "AthenaCharacter:cid_397_athena_commando_f_treasurehunterfashion",
      800
     ],
@@ -2342,6 +2353,10 @@
      1200
     ],
     [
+     "AthenaDance:eid_exaggerated",
+     200
+    ],
+    [
      "AthenaDance:eid_richfam",
      500
     ],
@@ -2358,6 +2373,44 @@
   {
    "date": "2021-04-02",
    "featured": [
+    [
+     "AthenaCharacter:cid_a_060_athena_commando_m_daytrader_8mro2",
+     1200,
+     {
+      "backBling": "AthenaBackpack:bid_736_daytrader_qs4pd"
+     }
+    ],
+    [
+     "AthenaCharacter:cid_a_052_athena_commando_f_bunnyfashion",
+     2500,
+     {
+      "bundle": "bunny"
+     }
+    ],
+    [
+     "AthenaCharacter:cid_a_056_athena_commando_f_bunnyfashion_e",
+     800
+    ],
+    [
+     "AthenaCharacter:cid_a_052_athena_commando_f_bunnyfashion",
+     800
+    ],
+    [
+     "AthenaCharacter:cid_a_054_athena_commando_f_bunnyfashion_c",
+     800
+    ],
+    [
+     "AthenaCharacter:cid_a_055_athena_commando_f_bunnyfashion_d",
+     800
+    ],
+    [
+     "AthenaCharacter:cid_a_053_athena_commando_f_bunnyfashion_b",
+     800
+    ],
+    [
+     "AthenaPickaxe:pickaxe_id_572_bunnyfashionfemale",
+     800
+    ],
     [
      "AthenaDance:eid_bunnyhop",
      500
@@ -2501,6 +2554,10 @@
    "date": "2021-04-03",
    "featured": [
     [
+     "AthenaDance:eid_martian_sk4j6",
+     500
+    ],
+    [
      "AthenaCharacter:cid_390_athena_commando_m_evilbunny",
      1500,
      {
@@ -2599,6 +2656,14 @@
       "tile": 4,
       "special": true
      }
+    ],
+    [
+     "AthenaCharacter:cid_a_060_athena_commando_m_daytrader_8mro2",
+     1200,
+     {
+      "special": true,
+      "backBling": "AthenaBackpack:bid_736_daytrader_qs4pd"
+     }
     ]
    ],
    "daily": [
@@ -2632,6 +2697,36 @@
    "date": "2021-04-04",
    "featured": [
     [
+     "AthenaCharacter:cid_a_058_athena_commando_f_wickedduck",
+     1200,
+     {
+      "tile": 1,
+      "backBling": "AthenaBackpack:bid_735_wickedduckfemale"
+     }
+    ],
+    [
+     "AthenaCharacter:cid_a_059_athena_commando_m_wickedduck",
+     1200,
+     {
+      "tile": 1,
+      "backBling": "AthenaBackpack:bid_734_wickedduckmale"
+     }
+    ],
+    [
+     "AthenaPickaxe:pickaxe_id_578_wickedduckfemale",
+     800,
+     {
+      "tile": 1
+     }
+    ],
+    [
+     "AthenaItemWrap:wrap_344_wickedduck",
+     500,
+     {
+      "tile": 1
+     }
+    ],
+    [
      "AthenaCharacter:cid_493_athena_commando_f_jurassicarchaeology",
      800
     ],
@@ -2639,7 +2734,7 @@
      "AthenaCharacter:cid_492_athena_commando_m_bronto",
      1200,
      {
-      "tile": 1,
+      "tile": 2,
       "backBling": "AthenaBackpack:bid_326_bronto"
      }
     ],
@@ -2647,28 +2742,36 @@
      "AthenaGlider:glider_id_044_pterodactyl",
      1200,
      {
-      "tile": 1
+      "tile": 2
      }
     ],
     [
      "AthenaPickaxe:pickaxe_id_041_pajamaparty",
      1200,
      {
-      "tile": 1
+      "tile": 2
      }
     ],
     [
      "AthenaCharacter:cid_387_athena_commando_f_golf",
      800,
      {
-      "tile": 2
+      "tile": 3
      }
     ],
     [
      "AthenaPickaxe:pickaxe_id_190_golfclub",
      500,
      {
-      "tile": 2
+      "tile": 3
+     }
+    ],
+    [
+     "AthenaCharacter:cid_a_060_athena_commando_m_daytrader_8mro2",
+     1200,
+     {
+      "special": true,
+      "backBling": "AthenaBackpack:bid_736_daytrader_qs4pd"
      }
     ]
    ],
@@ -2693,6 +2796,10 @@
     ],
     [
      "AthenaDance:eid_gothdance",
+     500
+    ],
+    [
+     "AthenaDance:eid_martian_sk4j6",
      500
     ],
     [
@@ -2810,7 +2917,15 @@
      }
     ],
     [
+     "AthenaItemWrap:wrap_343_powerlines",
+     500
+    ],
+    [
      "AthenaDance:eid_goatdance",
+     500
+    ],
+    [
+     "AthenaDance:eid_martian_sk4j6",
      500
     ],
     [
@@ -2822,6 +2937,13 @@
   {
    "date": "2021-04-06",
    "featured": [
+    [
+     "AthenaCharacter:cid_453_athena_commando_f_glowbro",
+     2800,
+     {
+      "bundle": "stormlight"
+     }
+    ],
     [
      "AthenaCharacter:cid_453_athena_commando_f_glowbro",
      1500,
@@ -2983,6 +3105,13 @@
    "featured": [
     [
      "AthenaCharacter:cid_359_athena_commando_f_aztec",
+     2400,
+     {
+      "bundle": "sunsoldiers"
+     }
+    ],
+    [
+     "AthenaCharacter:cid_359_athena_commando_f_aztec",
      1200,
      {
       "tile": 1,
@@ -3068,6 +3197,14 @@
     ],
     [
      "AthenaCharacter:cid_453_athena_commando_f_glowbro",
+     2800,
+     {
+      "bundle": "stormlight",
+      "special": true
+     }
+    ],
+    [
+     "AthenaCharacter:cid_453_athena_commando_f_glowbro",
      1500,
      {
       "tile": 4,
@@ -3142,6 +3279,13 @@
   {
    "date": "2021-04-08",
    "featured": [
+    [
+     "AthenaCharacter:cid_616_athena_commando_f_cavalrybandit",
+     1500,
+     {
+      "bundle": "hush"
+     }
+    ],
     [
      "AthenaCharacter:cid_616_athena_commando_f_cavalrybandit",
      1200,
@@ -3233,6 +3377,14 @@
     ],
     [
      "AthenaCharacter:cid_359_athena_commando_f_aztec",
+     2400,
+     {
+      "bundle": "sunsoldiers",
+      "special": true
+     }
+    ],
+    [
+     "AthenaCharacter:cid_359_athena_commando_f_aztec",
      1200,
      {
       "tile": 4,
@@ -3262,6 +3414,14 @@
      800,
      {
       "tile": 4,
+      "special": true
+     }
+    ],
+    [
+     "AthenaCharacter:cid_453_athena_commando_f_glowbro",
+     2800,
+     {
+      "bundle": "stormlight",
       "special": true
      }
     ],
@@ -3319,6 +3479,10 @@
     [
      "AthenaCharacter:cid_201_athena_commando_m_desertops",
      800
+    ],
+    [
+     "AthenaDance:eid_climbthestaff",
+     200
     ],
     [
      "AthenaDance:eid_office",
@@ -3402,6 +3566,14 @@
     ],
     [
      "AthenaCharacter:cid_616_athena_commando_f_cavalrybandit",
+     1500,
+     {
+      "bundle": "hush",
+      "special": true
+     }
+    ],
+    [
+     "AthenaCharacter:cid_616_athena_commando_f_cavalrybandit",
      1200,
      {
       "tile": 4,
@@ -3422,6 +3594,14 @@
      300,
      {
       "tile": 4,
+      "special": true
+     }
+    ],
+    [
+     "AthenaCharacter:cid_359_athena_commando_f_aztec",
+     2400,
+     {
+      "bundle": "sunsoldiers",
       "special": true
      }
     ],
@@ -3456,6 +3636,14 @@
      800,
      {
       "tile": 5,
+      "special": true
+     }
+    ],
+    [
+     "AthenaCharacter:cid_453_athena_commando_f_glowbro",
+     2800,
+     {
+      "bundle": "stormlight",
       "special": true
      }
     ],
@@ -3535,6 +3723,10 @@
   {
    "date": "2021-04-10",
    "featured": [
+    [
+     "AthenaDance:eid_survivorsault_nj7wc",
+     800
+    ],
     [
      "AthenaCharacter:cid_675_athena_commando_m_thegoldenskeleton",
      2000,
@@ -3620,6 +3812,10 @@
      700
     ],
     [
+     "AthenaMusicPack:musicpack_082_livinglarge",
+     200
+    ],
+    [
      "AthenaDance:eid_indigoapple",
      500
     ],
@@ -3648,8 +3844,16 @@
      }
     ],
     [
+     "AthenaItemWrap:wrap_342_mustang",
+     300
+    ],
+    [
      "AthenaDance:eid_julybooks",
      500
+    ],
+    [
+     "AthenaDance:eid_survivorsault_nj7wc",
+     800
     ],
     [
      "AthenaDance:eid_mindblown",
@@ -3728,6 +3932,10 @@
      {
       "backBling": "AthenaBackpack:bid_130_vampiremale02"
      }
+    ],
+    [
+     "AthenaItemWrap:wrap_341_koi",
+     300
     ],
     [
      "AthenaDance:eid_windmillfloss",
@@ -6121,6 +6329,13 @@
     ],
     [
      "AthenaCharacter:cid_453_athena_commando_f_glowbro",
+     2800,
+     {
+      "bundle": "stormlight"
+     }
+    ],
+    [
+     "AthenaCharacter:cid_453_athena_commando_f_glowbro",
      1500,
      {
       "tile": 3,
@@ -6257,6 +6472,13 @@
   {
    "date": "2021-05-06",
    "featured": [
+    [
+     "AthenaCharacter:cid_a_060_athena_commando_m_daytrader_8mro2",
+     1200,
+     {
+      "backBling": "AthenaBackpack:bid_736_daytrader_qs4pd"
+     }
+    ],
     [
      "AthenaCharacter:cid_387_athena_commando_f_golf",
      800,
@@ -6724,6 +6946,13 @@
     ],
     [
      "AthenaCharacter:cid_616_athena_commando_f_cavalrybandit",
+     1500,
+     {
+      "bundle": "hush"
+     }
+    ],
+    [
+     "AthenaCharacter:cid_616_athena_commando_f_cavalrybandit",
      1200,
      {
       "tile": 2,
@@ -6930,6 +7159,13 @@
   {
    "date": "2021-05-11",
    "featured": [
+    [
+     "AthenaCharacter:cid_359_athena_commando_f_aztec",
+     2400,
+     {
+      "bundle": "sunsoldiers"
+     }
+    ],
     [
      "AthenaCharacter:cid_359_athena_commando_f_aztec",
      1200,
@@ -7340,8 +7576,16 @@
      500
     ],
     [
+     "AthenaDance:eid_survivorsault_nj7wc",
+     800
+    ],
+    [
      "AthenaPickaxe:pickaxe_id_035_prismatic",
      800
+    ],
+    [
+     "AthenaDance:eid_climbthestaff",
+     200
     ]
    ]
   },
@@ -9271,6 +9515,13 @@
     ],
     [
      "AthenaCharacter:cid_453_athena_commando_f_glowbro",
+     2800,
+     {
+      "bundle": "stormlight"
+     }
+    ],
+    [
+     "AthenaCharacter:cid_453_athena_commando_f_glowbro",
      1500,
      {
       "tile": 3,
@@ -9642,6 +9893,13 @@
   {
    "date": "2021-06-07",
    "featured": [
+    [
+     "AthenaCharacter:cid_a_060_athena_commando_m_daytrader_8mro2",
+     1200,
+     {
+      "backBling": "AthenaBackpack:bid_736_daytrader_qs4pd"
+     }
+    ],
     [
      "AthenaCharacter:cid_493_athena_commando_f_jurassicarchaeology",
      800

@@ -2,7 +2,7 @@ import { anyBattlePassOffer, battlePassOffers } from "../battlepass/season2.js";
 import { currentBuild } from "../builds/context.js";
 import { dailyLimitOf, upgradeLlamaDailyLimit } from "./dailylimit.js";
 import { blockbuster2018, blockbusterLlama, blockbusterTickets } from "../events/blockbuster2018.js";
-import { currentEventsConfig, fortnitemares, fortnitemares2020, isEventActive, lobbySeason7, lobbySeason11, lobbySeason12, misfitToys, mutantStorms, mutantStorms2018, spring2018, spring2019, spring2019Phase2, storm2018, wargames, winter2017 } from "../events/events.js";
+import { currentEventsConfig, fortnitemares, fortnitemares2020, isEventActive, lobbySeason7, lobbySeason11, lobbySeason12, misfitToys, mutantStorms, mutantStorms2018, spring2018, spring2019, spring2019Phase2, yarrr2021, storm2018, wargames, winter2017 } from "../events/events.js";
 import { candy } from "../events/fortnitemares.js";
 import { stormLlama2018, stormTickets } from "../events/mutantstorms.js";
 import { hordeBash, scavengerLlama, scavengerLlamaPrice, scavengerTickets } from "../events/hordebash.js";
@@ -20,7 +20,7 @@ import { holidayLlama2020, holidayLlama2020Build, hollyJollyRansom, onSeason11Re
 import { militaryLlama, sciFiLlama, stellarHorizon, summerTickets, talesOfBeyond } from "../events/talesofbeyond.js";
 import { hitTheRoad2020Build, hitTheRoadFlag, hitTheRoadTickets, radLlama, radLlamaBuild, radLlamaPrice, trollStashEventLlama, trollStashEventLlamaPrice } from "../events/hittheroad.js";
 import { holidayLlama, snowflakeTickets } from "../events/winter2017.js";
-import { adventureTickets, dungeons2020, dungeonsAutumn2020, persistentFortnitemaresLlama, persistentFortnitemaresLlamaPrice, persistentPirateLlama, persistentPirateLlamaBuild,
+import { adventureTickets, dungeons2020, dungeonsAutumn2020, dungeonsSpring2021, persistentFortnitemaresLlama, persistentFortnitemaresLlamaPrice, persistentPirateLlama, persistentPirateLlamaBuild,
   persistentPirateLlamaPrice } from "../events/dungeons.js";
 import { getCardPack, itemIds } from "../gamedata/items.js";
 import { perBuild } from "../gamedata/read.js";
@@ -223,7 +223,7 @@ const eventOffers = [
     currencyType: "GameItem", currencySubType: springTickets, price: 1000, always: true, event: spring2019 },
   // 8.20's Yarrr! (events/spring2019.js): "Pirate Llama is now available ... Cost: 500 Spring Tickets" (Update v8.20).
   { offerId: "core_event_pirate2019_llama", templateId: pirateLlama2019, title: "Pirate Llama",
-    currencyType: "GameItem", currencySubType: springTickets, price: 500, always: true, event: spring2019Phase2 },
+    currencyType: "GameItem", currencySubType: springTickets, price: 500, always: true, event: spring2019Phase2, unless: [yarrr2021] },
   { offerId: "core_event_military2019_llama", templateId: militaryLlama, title: "Military Llama",
     currencyType: "GameItem", currencySubType: summerTickets, price: 500, always: true, event: [talesOfBeyond, wargames] },
   { offerId: "core_event_scifi2019_llama", templateId: sciFiLlama, title: "Sci-Fi Llama", currencyType: "GameItem",
@@ -267,7 +267,7 @@ const eventOffers = [
     currencySubType: lunarTickets, price: 500, always: true, event: lobbySeason12, fromBuild: spyLlamaBuild, beforeBuild: persistentPirateLlamaBuild },
   // 12.30's Pirate Llama (events/dungeons.js), for Adventure Tickets while the Dungeons run.
   { offerId: "core_event_pirate2020_llama", templateId: persistentPirateLlama, title: "Pirate Llama", currencyType: "GameItem",
-    currencySubType: adventureTickets, price: persistentPirateLlamaPrice, always: true, event: dungeons2020, fromBuild: persistentPirateLlamaBuild },
+    currencySubType: adventureTickets, price: persistentPirateLlamaPrice, always: true, event: [dungeons2020, dungeonsSpring2021], fromBuild: persistentPirateLlamaBuild },
   // 14.00's Fortnitemares Llama (events/dungeons.js), for the Dungeons' Candy. From 14.10 Fortnitemares itself runs (events/fortnitemares2020.js),
   // without the earlier years' llamas (unless).
   { offerId: "core_event_fortnitemares2020_llama", templateId: persistentFortnitemaresLlama, title: "Fortnitemares Llama", currencyType: "GameItem",

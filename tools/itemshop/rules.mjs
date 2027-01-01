@@ -110,7 +110,9 @@ export const names = {
   "AthenaCharacter|Grave Feather": "AthenaCharacter:cid_a_043_athena_commando_m_darkminion",
   "AthenaDance|Amazing Cube": "AthenaDance:eid_puzzlebox",
   "AthenaPetCarrier|Empress": "AthenaBackpack:petcarrier_009_cat",
-  "AthenaCharacter|Lil' Whip": "AthenaCharacter:cid_344_athena_commando_m_icecream"
+  "AthenaCharacter|Lil' Whip": "AthenaCharacter:cid_344_athena_commando_m_icecream",
+  // 16.10's (CL-15913292) data calls the pages' Survivorsault Scorpion Flip.
+  "AthenaDance|Survivorsault": "AthenaDance:eid_survivorsault_nj7wc"
 };
 
 // Tiles that sell more than one cosmetic, listed under their outfit: "<type on the page>|<name>", or "*|<name>" whatever
