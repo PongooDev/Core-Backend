@@ -192,6 +192,10 @@ const playlistAssetLtms = ["fiftyFiftyV2", "highExplosivesSolo", "highExplosives
   "floorIsLavaDisarmedTriosSeason16", "floorIsLavaDisarmedSquadsSeason16", "shockwaveSoloSeason16", "shockwaveDuosSeason16", "shockwaveTriosSeason16",
   "shockwaveSquadsSeason16", "creativeLtmAdvancedRVB", "creativeLtmColorSwitch", "creativeLtmPRO2", "creativeLtmPiratesOF",
   "creativeLtmSurvivalSimDesert", "creativeLtmZWPlacement",
+  // 16.20's (CL-15987165): Team Up! Aloy & Lara, Comeback and Arsenal again, and its Creative LTMs.
+  "teamUpAloyLara", "comebackSoloSeason16", "comebackDuosSeason16", "comebackTriosSeason16", "comebackSquadsSeason16", "arsenalSeason16",
+  "creativeLtmLavaCTF", "creativeLtmLockdownHorde", "creativeLtmNE30ZW", "creativeLtmOVB100GG", "creativeLtmPropHuntInfinite", "creativeLtmRVBRumble",
+  "creativeLtmRVBXS", "creativeLtmTheHoleFFA",
   // 14.20's variants of Team Rumble.
   "teamRumbleOneShotSeason14", "teamRumbleSolidGoldSeason14", "teamRumbleUnvaultedSeason14", "teamRumbleSiphonSeason14",
   // 11.10's (CL-9901083) Storm King and Halloween Combine.
@@ -265,6 +269,8 @@ const defaultOnPlaylistLtms = ["fiftyFiftySeason5", "playgroundV2", "getaway", "
   "mandosBountySolo", "mandosBountyDuos", "mandosBountyTrios", "mandosBountySquads", "nflRumble2021",
   // 15.50's Bodyguard, the update's mode.
   "bodyguardDuos", "bodyguardTrios", "bodyguardSquads",
+  // 16.20's Team Up! Aloy & Lara, the update's mode.
+  "teamUpAloyLara",
   // 11.10's Fortnitemares modes.
   "stormKing", "theCombineHalloween",
   // 12.21's Spy Games Operations, the update's event playlists.

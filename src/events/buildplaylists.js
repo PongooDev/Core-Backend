@@ -426,3 +426,9 @@ buildPlaylists[15913292] = { ...buildPlaylists[15685441],
   Playlist_MeltDisarmed_Trios: [10792, 100, 3, 3],
   Playlist_PhosphorusWipeout_Solo: [10026, 5, 1, 1], Playlist_PhosphorusWipeout_Duos: [10027, 5, 2, 2], Playlist_PhosphorusWipeout_Trios: [10027, 5, 3, 3],
   Playlist_PhosphorusWipeout_Squads: [10028, 5, 4, 4] };
+// 16.20 (CL-15987165): 16.10's but for these, with the same ids and sizes (both builds' assets compared); Comeback and Arsenal are back, Team Up! Aloy & Lara is new.
+const goneIn1620 = /^Playlist_(50v50|Argon|Bodyguard|Heavy|Low|Melt|MeltDisarmed|PhosphorusWipeout|Sneaky|Soaring|Toss)(_|$)/;
+buildPlaylists[15987165] = { ...Object.fromEntries(Object.entries(buildPlaylists[15913292]).filter(([name]) => !goneIn1620.test(name))),
+  Playlist_50v50_ValetOff: [8850, 2, 50, 4], Playlist_LeadAlloy_Duos: [34, 100, 2, 2], Playlist_Rebirth_Solo: [10058, 40, 1, 1],
+  Playlist_Rebirth_Duos: [10060, 40, 2, 2], Playlist_Rebirth_Trios: [10059, 39, 3, 3], Playlist_Rebirth_Squads: [10059, 40, 4, 4],
+  Playlist_Gungame_Reverse: [999, 16, 1, 1] };

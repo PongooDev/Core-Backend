@@ -330,7 +330,7 @@ test("9.21's party voice: POST the party service's conferences/connection, answe
 
     // 14.40 is the last build with Vivox; from 14.50 (#608: 15.10) the client asks for EOS voice, which has no server here.
     assert.equal((await connection(one, agentOf("14.40", 14550713))).status, 200);
-    for (const [version, changelist] of [["14.50", 14643651], ["14.60", 14786821], ["15.10", 15014719], ["15.20", 15070882], ["15.21", 15083856], ["15.30", 15341163], ["15.50", 15526472], ["16.00", 15685441], ["16.10", 15913292]]) {
+    for (const [version, changelist] of [["14.50", 14643651], ["14.60", 14786821], ["15.10", 15014719], ["15.20", 15070882], ["15.21", 15083856], ["15.30", 15341163], ["15.50", 15526472], ["16.00", 15685441], ["16.10", 15913292], ["16.20", 15987165]]) {
       assert.equal((await connection(one, agentOf(version, changelist))).status, 404, version);
     }
 

@@ -44,7 +44,7 @@ test("15.50 is known, with its own game data and the season's cards", () => {
   assert.equal(getBuild({ get: () => userAgent }), v1550);
   assert.equal(battleBusGroupOf(v1550).id, "build1500");
   inBuild(v1550, () => assert.equal(dataBuild(v1550), v1550));
-  for (const card of ["season15", "mandalorian", "season11Lobby", "partyRoyaleStage1250", "legendaryQuests1550", "hunterPortals1550", "zeroPoint1550", "venturesNewBeginnings", "valor"]) assert.equal(eventCard(card).ranges.at(-1)[1], ({ season11Lobby: 15913292, partyRoyaleStage1250: 15913292, venturesNewBeginnings: 15685441 })[card] ?? Number(v1550), card);
+  for (const card of ["season15", "mandalorian", "season11Lobby", "partyRoyaleStage1250", "legendaryQuests1550", "hunterPortals1550", "zeroPoint1550", "venturesNewBeginnings", "valor"]) assert.equal(eventCard(card).ranges.at(-1)[1], ({ season11Lobby: 15987165, partyRoyaleStage1250: 15987165, venturesNewBeginnings: 15685441 })[card] ?? Number(v1550), card);
   assert.ok(asyncInterpolationBuilds.includes(Number(v1550)));
   assert.equal(livingWorldRows(v1550).length, 1);
 });

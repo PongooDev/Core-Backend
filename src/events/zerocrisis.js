@@ -15,7 +15,8 @@ import { currentBuild } from "../builds/context.js";
 // "off". Whichever it is, a player only gets the finale while a gameserver for it runs (zeroCrisisRuntimeOptions).
 // 16.10 (CL-15913292) has it all too: the map, the playlist, the widget and its ini are 16.00's, and its exe has the same three functions (the lobby
 // layout's check 0x49C3EF0, its options now +0xE21 and +0xE24; the mark as seen 0x452B4DC). So whoever starts the season on 16.10 gets it as well.
-export const zeroCrisisBuilds = new Set([15685441, 15913292]);
+// 16.20 (CL-15987165) too: the map, the playlist, the widget and its ini are 16.10's, and its exe has the lobby layout's check (0x4AE4770, options +0xE24).
+export const zeroCrisisBuilds = new Set([15685441, 15913292, 15987165]);
 export const zeroCrisisIntroName = "Yogurt";
 export const zeroCrisisModes = ["once", "always", "off"];
 export const defaultZeroCrisisIntro = "once";

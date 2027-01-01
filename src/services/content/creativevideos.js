@@ -10,7 +10,7 @@ import { isRadioStation } from "./radiostations.js";
 // other id, the TV's default stream among them, still goes to Epic's CDN. The list is empty until the host fills it.
 // 12.41 (CoreV2 #1154) is the first build the option was seen on, 16.00 the last Core knows (the same knob in 15.21's paks).
 const firstBuild = 12905909; // 12.41
-const lastBuild = 15913292; // 16.10
+const lastBuild = 15987165; // 16.20
 const hasCustomVideoId = (changelist) => Number(changelist) >= firstBuild && Number(changelist) <= lastBuild;
 
 export const maxCreativeVideos = 50;

@@ -120,7 +120,7 @@ test("the admin panel's music is what a station plays, the same moment in every 
     // 90 seconds, over and over for two hours.
     assert.deepEqual([own.ucp, own.audioonly, own.partysync, own.duration], ["a", true, true, 7200]);
     assert.match(own.playlists[0].url, new RegExp(`^http://127\\.0\\.0\\.1:${backend.port}/core-party-royale/[0-9a-f]{24}\\.mp4$`));
-    for (const build of ["14312695", "15014719", "15341163", "15526472", "15685441", "15913292"]) assert.deepEqual(readBlurl(await station(yonder, build)), own, build);
+    for (const build of ["14312695", "15014719", "15341163", "15526472", "15685441", "15913292", "15987165"]) assert.deepEqual(readBlurl(await station(yonder, build)), own, build);
     assert.equal(readBlurl(await station(beatBox)).playlists[0].url, address);
     assert.equal(asked.length, count, "Epic's CDN isn't asked for the host's own music");
     assert.deepEqual(await station(partyRoyale), before[0], "another station keeps its own");

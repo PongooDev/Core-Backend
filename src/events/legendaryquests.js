@@ -9,12 +9,12 @@ import { activeEventFlags, currentEventsConfig, seasonalEventsOn } from "./event
 // page of 12 December 2020 has Week 2's, so Week 1 began on Thursday 3 December. 15.10 (CL-14937640 and CL-15014719) finishes Weeks 4 to 6 too, and 15.20 (CL-15070882) Week 7
 // (damage to players in vehicles). 15.21 (CL-15083856) finishes Weeks 8 and 9 (fish eaten, opponents shaken down). 15.30 (CL-15341163) finishes Weeks 10 and 11 (furniture
 // destroyed, damage with the Valentine's crossbow), 15.50 (CL-15526472) the last four.
-// Chapter 2 Season 6's (Season16_Schedule_Legendary_Week_01 to _12, EventFlag.LTQ_S16_Legendary_Week_<nn>) work the same: 16.00 (CL-15685441) finishes Weeks 1 to 4, and has no eggs for Week 3 (datedflags.js); 16.10 (CL-15913292) has them, and no week more. The schedule is given at
+// Chapter 2 Season 6's (Season16_Schedule_Legendary_Week_01 to _12, EventFlag.LTQ_S16_Legendary_Week_<nn>) work the same: 16.00 (CL-15685441) finishes Weeks 1 to 4, and has no eggs for Week 3 (datedflags.js); 16.10 (CL-15913292) has them, and no week more. 16.20 (CL-15987165) finishes Weeks 5 and 6. The schedule is given at
 // the quest login while its flag is served (profiles/athena.js settleEventSchedules).
 const legendaryQuests1510 = datedEvent("legendaryQuests1510");
 const legendaryQuestEvents = { 14835335: datedEvent("legendaryQuests1500"), 14937640: legendaryQuests1510, 15014719: legendaryQuests1510, 15070882: datedEvent("legendaryQuests1520"),
   15083856: datedEvent("legendaryQuests1521"), 15341163: datedEvent("legendaryQuests1530"), 15526472: datedEvent("legendaryQuests1550"),
-  15685441: datedEvent("legendaryQuests1600"), 15913292: datedEvent("legendaryQuests1610") };
+  15685441: datedEvent("legendaryQuests1600"), 15913292: datedEvent("legendaryQuests1610"), 15987165: datedEvent("legendaryQuests1620") };
 
 export function legendaryQuestStates(now = new Date(), changelist = currentBuild(), config = currentEventsConfig()) {
   const legendaryQuestsEvent = legendaryQuestEvents[Number(changelist)];

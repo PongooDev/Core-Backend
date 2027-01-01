@@ -1246,7 +1246,14 @@ export const season1610EventItems = [
   s13Item("Hero:hid_constructor_plasmadamage_easter_sr_t01", 2800, "2021-04-04T00:00:00.000Z", null, 15913292),
   s13Item("Hero:hid_commando_011_m_easter_sr_t01", 2800, "2021-04-11T00:00:00.000Z", null, 15913292),
   s13Item("Hero:hid_outlander_026_bunnyoutlander_sr_t01", 2800, "2021-04-11T00:00:00.000Z", null, 15913292)];
-const season16Items = (now) => datedItems(Number(currentBuild()) >= 15913292 ? season1610EventItems : season16EventItems, 16, now, releasedOn(currentBuild()) ?? 0);
+// 16.20's (CL-15987165), by the report of 13 April 2021, 8 PM ET: Dashing Hare Ken and the Easter Egg Launcher from April 17, Bunny Brawler Luna from April 24.
+// 🟡 2,800 and 1,680 Gold, as the season's others.
+export const season1620EventItems = [...season1610EventItems,
+  s13Item("Hero:hid_ninja_027_bunnyninja_sr_t01", 2800, "2021-04-18T00:00:00.000Z", null, 15987165),
+  s13Item("Schematic:sid_launcher_grenade_easter_sr_ore_t01", 1680, "2021-04-18T00:00:00.000Z", null, 15987165),
+  s13Item("Hero:hid_commando_028_bunnybrawler_sr_t01", 2800, "2021-04-25T00:00:00.000Z", null, 15987165)];
+const season16List = () => (Number(currentBuild()) >= 15987165 ? season1620EventItems : Number(currentBuild()) >= 15913292 ? season1610EventItems : season16EventItems);
+const season16Items = (now) => datedItems(season16List(), 16, now, releasedOn(currentBuild()) ?? 0);
 export const season16StoreEnd = "2021-06-08T00:00:00.000Z";
 const season16Now = () => storeEventNow() === season16Store;
 const season15Items = (now) => datedItems(season15EventItems, 15, now, releasedOn(currentBuild()) ?? 0);

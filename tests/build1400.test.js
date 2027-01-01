@@ -57,7 +57,7 @@ test("14.00 has 13.40's playlists; its modes are on, 13.40's summer ones aren't"
   const lastBuildOf = (id) => ltms.find((entry) => entry.id === id).builds[1];
   // Chapter 2 Season 6's Arena (16.00) has no Squads.
   const last = { arenaSquads: 15526472, tournamentS14Trios: Number(v1460) };
-  for (const id of ["arenaSolo", "arenaSquads", "tournamentS14Trios", "tutorial", "battleLab"]) assert.equal(lastBuildOf(id), last[id] ?? 15913292, id);
+  for (const id of ["arenaSolo", "arenaSquads", "tournamentS14Trios", "tutorial", "battleLab"]) assert.equal(lastBuildOf(id), last[id] ?? 15987165, id);
   for (const id of ["teamRumbleSeason13", "tournamentS13Solo", "arsenalSummerSplash", "blitzSummerSplash"]) assert.equal(lastBuildOf(id), Number(v1340), id);
   assert.equal(ltmOn("teamRumbleSeason14", v1340, { matchmakingModes: { teamRumbleSeason14: true } }), false);
   assert.equal(playlistTeamsOf(`${v1400}:0:NA:280`, v1400)?.maxTeamSize, 20);
@@ -104,7 +104,7 @@ test("14.00's Save the World goes on with the summer's Hit the Road, Yarrr's Ret
     if (llama) assert.deepEqual([llama.templateId, llama.price, llama.currencySubType], ["CardPack:cardpack_event_persistent_fortnitemares", 500, "AccountResource:eventcurrency_candy"]);
   }
   assert.ok(!inBuild(v1340, () => activeEventFlags(v1340)).includes("EventFlag.Starlight"));
-  for (const [id, last] of Object.entries({ ventures: v1400, hitTheRoad2020: v1400, yarrrsReturn: "15913292", dungeonsAutumn2020: "15685441" })) assert.equal(eventCard(id).ranges.at(-1)[1], Number(last), id);
+  for (const [id, last] of Object.entries({ ventures: v1400, hitTheRoad2020: v1400, yarrrsReturn: "15987165", dungeonsAutumn2020: "15685441" })) assert.equal(eventCard(id).ranges.at(-1)[1], Number(last), id);
 });
 
 test("14.00's Fortnitemares Llama always has a Fortnitemares weapon or hero, Epic or better, and a survivor", () => inBuild(v1400, () => {

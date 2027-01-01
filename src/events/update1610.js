@@ -19,14 +19,18 @@ import { activeEventFlags, currentEventsConfig, seasonalEventsOn } from "./event
 //   FTF03 Retail Row).
 // Crafting (the notes, 30 March on, no event): Animal Bones and Mechanical Parts "as added floor loot", and costs by the Makeshift weapon's rarity: 2 from Common to
 // Uncommon, 4 to Rare, 6 to Epic (MobileSyrup of that day). The paks still have weight 0 and 4 throughout.
+// 16.20 (CL-15987165, 13 April 2021) has the same events, and the crafting costs and unfinished egg rows of 16.10's files. Its Spire quests go on: QuestBundle_S16_Tower_01
+// opens on day 28 and runs to the duel with Jonesy The First (quests 11 to 16); Tower_02's, "Unlocks 4/28/2021" (42), is the next update's.
 export const update1610Build = 15913292;
+const update1620Build = 15987165;
+const builds = [update1610Build, update1620Build];
 const spireEvent = datedEvent("spireQuests1610");
 const springEvent = datedEvent("springBreakout1610");
 const circlesEvent = datedEvent("movingCircles1610");
 const dayMs = 24 * 60 * 60 * 1000;
 
 const statesOf = (event) => (now = new Date(), changelist = currentBuild(), config = currentEventsConfig()) => {
-  if (Number(changelist) !== update1610Build || !seasonalEventsOn() || (config?.mode ?? "auto") !== "auto") return [];
+  if (!builds.includes(Number(changelist)) || !seasonalEventsOn() || (config?.mode ?? "auto") !== "auto") return [];
   const nowMs = now.getTime();
   const windows = datedWindows(event, datedSettings(config)[event.id], nowMs, seasonMoment(now, null, event.season, changelist).getTime());
   return datedParts(windows, nowMs, event.parts);
@@ -40,20 +44,20 @@ const flagsOf = (states) => (states[0]?.events ?? []).map(({ eventType }) => eve
 // The flags on now, for the athena profile's event schedules.
 export const spireQuestFlagsNow = (now = new Date(), changelist = currentBuild(), config = currentEventsConfig()) => flagsOf(spireQuestStates(now, changelist, config));
 
-// "Unlocks 3/30", and the last day before "Unlocks 4/14".
-const spireFirstDay = 14;
-const spireLastDay = 27;
+// "Unlocks 3/30", and the last day before "Unlocks 4/14"; on 16.20 that day, and the last before "Unlocks 4/28/2021".
+const spireDays = { [update1610Build]: { first: 14, last: 27 }, [update1620Build]: { first: 28, last: 41 } };
 // How many whole days the Spire quests' event has run, at least to the build's own day, as the weeks (profiles/challenges.js weekClock): null while it is off.
 export function spireQuestDay(now = new Date(), changelist = currentBuild(), config = currentEventsConfig()) {
   if (!spireQuestFlagsNow(now, changelist, config).includes(spireQuestsFlag)) return null;
+  const { first, last } = spireDays[Number(changelist)];
   const setting = datedSettings(config)[spireEvent.id];
   const days = setting.mode === "custom"
-    ? spireFirstDay + Math.floor((now.getTime() - Date.parse(setting.schedule.find(({ step }) => step === "quests")?.startAt ?? "")) / dayMs)
+    ? first + Math.floor((now.getTime() - Date.parse(setting.schedule.find(({ step }) => step === "quests")?.startAt ?? "")) / dayMs)
     : Math.floor((Math.max(seasonMoment(now, null, spireEvent.season, changelist).getTime(), releasedOn(String(changelist))) - season16FirstDay) / dayMs);
-  return Number.isFinite(days) && days >= 0 ? Math.min(days, spireLastDay) : null;
+  return Number.isFinite(days) && days >= 0 ? Math.min(days, last) : null;
 }
 
-const isOn = (states, flag, now, changelist, config) => Number(changelist) === update1610Build
+const isOn = (states, flag, now, changelist, config) => builds.includes(Number(changelist))
   && [...flagsOf(states(now, changelist, config)), ...activeEventFlags(changelist)].includes(flag);
 
 // 🟡 The weights and distances Epic's hotfixes set aren't kept anywhere. The Egg Launcher: one to two in a hundred of floor loot and chests, and in supply drops as
@@ -63,6 +67,9 @@ const lootTiers = "/Game/Items/Datatables/AthenaLootTierData_Client.AthenaLootTi
 const eggLauncherWeights = [
   ...[["Rocket", 16], ["HighRocket", 15]].flatMap(([list, first]) => [0.7, 0.25, 0.05].map((value, index) => [lootPackages, `WorldList.AthenaLoot.Weapon.${list}.${first + index}`, value])),
   [lootPackages, "WorldList.AthenaSupplyDrop.Weapon.Rocket.08", 0.25], [lootTiers, "Loot_AthenaFloorLoot_09", 0.15], [lootTiers, "Loot_AthenaTreasure_07", 0.03]];
+// 16.20 has the Recycler in both lists (1 and 0.09 in all) and the lists themselves at 0.1 and 0.04. Beside it the Egg Launcher keeps its share of 16.10, and so does the Recycler its own.
+const eggLauncherWeights1620 = eggLauncherWeights.map(([table, row, value]) => [table, row, ({ Loot_AthenaFloorLoot_09: 0.25, Loot_AthenaTreasure_07: 0.07 })[row]
+  ?? Number((value * (row.includes(".HighRocket.") ? 0.0675 : row.includes(".Weapon.Rocket.") && !row.includes("SupplyDrop") ? 1.5 : 1)).toFixed(4))]);
 const bouncyEggWeights = [[lootTiers, "Loot_ForagedItem_HopDrops_01", 0], [lootTiers, "Loot_ForagedItem_HopDrops_02", 1], [lootTiers, "Loot_GatheredItem_ShieldHops_01", 1]];
 const lagerData = "/Lager/DataTables/LagerGameData.LagerGameData";
 // Default.SafeZone.ForceDistanceMin and _Max, by the circle's number, are 0 throughout: each circle lies inside the last. Of Default.SafeZone.Count's ten the
@@ -82,7 +89,7 @@ const craftingFormulas = perBuild((read) => read("craftingformulas", {}));
 const craftingCosts = { UC: 2, R: 4, VR: 6 };
 const craftingParts = ["Item.Ingredient.AnimalBones", "Item.Ingredient.MechanicalParts"];
 export function update1610Tables(changelist = currentBuild()) {
-  if (Number(changelist) !== update1610Build) return [];
+  if (!builds.includes(Number(changelist))) return [];
   const rows = Object.entries(inBuild(String(changelist), craftingFormulas)).map(([Name, formula]) => {
     const cost = craftingCosts[/^(UC|VR|R)(?:Bone|Legacy)/.exec(Name)?.[1]];
     const RequiredIngredients = formula.RequiredIngredients.map((ingredient) => (cost && ingredient.IngredientTags.GameplayTags.some(({ TagName }) => craftingParts.includes(TagName))
@@ -96,6 +103,6 @@ export function update1610Tables(changelist = currentBuild()) {
 export const update1610Rows = (changelist = currentBuild(), now = new Date(), config = currentEventsConfig()) => [
   ...(Number(changelist) === update1610Build ? craftingLootRows : []),
   ...(isOn(springBreakoutStates, springBreakoutFlag, now, changelist, config)
-    ? [...[...bouncyEggWeights, ...eggLauncherWeights].map(([table, row, value]) => ({ table, row, column: "Weight", value, dataTable: true })),
+    ? [...[...bouncyEggWeights, ...(Number(changelist) === update1620Build ? eggLauncherWeights1620 : eggLauncherWeights)].map(([table, row, value]) => ({ table, row, column: "Weight", value, dataTable: true })),
       { table: lagerData, row: "Default.Lager.Event.Tandem.WickedDuck.Enabled", column: "0", value: 1 }] : []),
   ...(isOn(movingCirclesStates, movingCirclesFlag, now, changelist, config) ? circleRows : [])];
