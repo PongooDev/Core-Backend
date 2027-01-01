@@ -987,6 +987,11 @@
       "Weapon": [
         "ID_ValetMod_Tires_OffRoad_Thrown"
       ]
+    },
+    "Yogurt": {
+      "Weapon": [
+        "WID_Yogurt_PortalDevice"
+      ]
     }
   },
   "Trap": [

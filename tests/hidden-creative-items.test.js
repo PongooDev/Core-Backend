@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { inBuild } from "../src/builds/context.js";
-import { configureHiddenCreativeItems, creativeInventoryTables, hiddenCreativeSettingsOptions } from "../src/events/creativeinventory.js";
+import { configureHiddenCreativeItems, creativeInventoryTables, hiddenCreativeOptions } from "../src/events/creativeinventory.js";
 import { lootHotfixSection } from "../src/events/contentupdates.js";
 import { athenaCreativeInventory } from "../src/gamedata/athena.js";
 import { dataBuilds } from "../src/gamedata/read.js";
@@ -26,9 +26,11 @@ test("every build with its own Creative inventory gets that table with the hidde
     assert.equal(Boolean(update), Boolean(shipped), build);
     if (!shipped) continue;
     const rows = new Map(update.rows.map(({ Name, ...row }) => [Name, row]));
+    const shown = new Set(Object.values(shipped).filter(({ bIncluded }) => bIncluded).map(nameOf));
     assert.equal(rows.size, update.rows.length, `${build}: row names once`);
     for (const [name, row] of Object.entries(shipped)) {
-      if (nameOf(row) !== "None") assert.deepEqual(rows.get(name), { ...row, bIncluded: true }, `${build} ${name}`);
+      // The Llama-tron has two rows from 15.50 on, one of them shown.
+      if (nameOf(row) !== "None") assert.deepEqual(rows.get(name), { ...row, bIncluded: row.bIncluded || !shown.has(nameOf(row)) }, `${build} ${name}`);
       else if (build !== "10082788") assert.deepEqual(rows.get(name), row, `${build} ${name}`);
     }
     const names = update.rows.map(nameOf).filter((name) => name !== "None").map((name) => name.toLowerCase());
@@ -54,12 +56,12 @@ test("an unlisted item goes last in its category, with its own type", () => on((
 }));
 
 test("a build whose own table isn't here gets none, and the setting lists are cleared where the build has them", () => {
-  assert.deepEqual([creativeInventoryTables("15341163"), hiddenCreativeSettingsOptions("15341163")], [[], []]);
+  assert.deepEqual([creativeInventoryTables("15341163"), hiddenCreativeOptions("15341163")], [[], []]);
   on(() => {
     for (const build of ["14937640", "15526000", "9603448"]) assert.deepEqual(creativeInventoryTables(build), [], build);
-    assert.deepEqual(hiddenCreativeSettingsOptions("4834550"), []);
-    assert.deepEqual(hiddenCreativeSettingsOptions("5046157"), ["!DisabledMatchmakingKnobs=ClearArray"]);
-    assert.deepEqual(hiddenCreativeSettingsOptions("9380822"), ["!DisabledMatchmakingKnobs=ClearArray", "!HiddenMatchmakingKnobs=ClearArray"]);
+    assert.deepEqual(hiddenCreativeOptions("4834550"), []);
+    assert.deepEqual(hiddenCreativeOptions("5046157"), ["!DisabledMatchmakingKnobs=ClearArray"]);
+    assert.deepEqual(hiddenCreativeOptions("9380822"), ["!DisabledMatchmakingKnobs=ClearArray", "!HiddenMatchmakingKnobs=ClearArray"]);
   });
 });
 

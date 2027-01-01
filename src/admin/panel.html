@@ -13513,7 +13513,7 @@ Each starts active; quests the account already has are left as they are.`, {
               settings.hiddenCreativeItems ? chip("On", "good") : chip("Off")),
             toggleSwitch(settings.hiddenCreativeItems === true, (checked) =>
               save({ hiddenCreativeItems: checked }, checked ? "Creative shows its hidden items" : "Creative's hidden items stay hidden"))),
-          el("p", { class: "note", text: "When enabled, the Creative inventory also has the prefabs, galleries, devices and items that are in the game but were hidden, and a few island settings the menus leave out. Some are unfinished: a name, a picture or a setting can be missing. Restart your game servers after a change; players see it the next time they start the game. After you turn this off, what was already placed on an island stays there." }));
+          el("p", { class: "note", text: "When enabled, the Creative inventory also has the prefabs, galleries, devices and items that are in the game but were hidden, and a few island settings the menus leave out. Some are unfinished: a name, a picture or a setting can be missing. From 15.50 to 16.10 the early-access islands can show up in the island list too. Restart your game servers after a change; players see it the next time they start the game. After you turn this off, what was already placed on an island stays there." }));
       const panelCreativeWeapons = el("section", { class: "panel", style: "margin-top:16px" },
           el("div", { class: "panel-head", style: "margin-bottom:8px" },
             el("div", { class: "actions" },

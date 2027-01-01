@@ -2,6 +2,7 @@ import { inBuild } from "../builds/context.js";
 import { versionOf } from "../builds/detect.js";
 import { getItem } from "../gamedata/items.js";
 import { buildGameData, dataBuilds, perBuild } from "../gamedata/read.js";
+import { betaItems } from "./creativebeta.js";
 import { ammoRow, isCarried, pluginItems } from "./creativeweapons.js";
 
 // The host's own items in the Creative inventory (Core-Backend #612, the admin panel's list creativeItems, empty by default).
@@ -106,6 +107,8 @@ async function readVersions() {
     for (const id of known.unknown) add(unscanned, id, at);
     for (const names of [known.AthenaGadget, known.Consumable, known.playsets, known.plugins, known.scanned]) for (const id of names.keys()) add(byName, id, at);
     const shown = new Set(Object.values(rows).filter(({ bIncluded }) => bIncluded).map(({ ItemPrimaryAssetId }) => ItemPrimaryAssetId.PrimaryAssetName.toLowerCase()));
+    // An included row the menu hides all the same is the host's to add (creativebeta.js).
+    for (const id of betaItems(build)) if (shown.delete(id)) add(byName, id, at);
     for (const id of shown) add(listed, id, at);
     for (const [playset, name] of known.playsets) if (shown.has(name.toLowerCase())) add(listed, playset, at);
   }

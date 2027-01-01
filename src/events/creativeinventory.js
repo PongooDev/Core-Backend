@@ -2,6 +2,7 @@ import { currentBuild, inBuild } from "../builds/context.js";
 import { athenaCreativeInventory } from "../gamedata/athena.js";
 import { getItem } from "../gamedata/items.js";
 import { dataBuilds, perBuild } from "../gamedata/read.js";
+import { betaRowsOff, betaRuntimeOptions, settlePortalPermission } from "./creativebeta.js";
 import { ownItem } from "./creativeownitems.js";
 import { unlistedAmmo, unlistedWeapons } from "./creativeweapons.js";
 
@@ -57,7 +58,16 @@ const isHiddenWeapon = ({ Category, ItemPrimaryAssetId }) => weaponCategories.in
 // The traps of creativeitems.json that are Battle Royale's; the others are Creative's devices.
 const battleRoyaleTrap = /_Athena$|^TID_ZippyTrout/i;
 
-const showRows = (rows, which) => Object.fromEntries(Object.entries(rows).map(([name, row]) => [name, assetName(row) !== "None" && which(row) ? { ...row, bIncluded: true } : row]));
+// 15.50 to 16.20 have the Llama-tron in two rows, one of them included: an item that is shown doesn't get its hidden row too.
+function showRows(rows, which) {
+  const shown = new Set(Object.values(rows).filter(({ bIncluded }) => bIncluded).map((row) => assetName(row).toLowerCase()));
+  return Object.fromEntries(Object.entries(rows).map(([name, row]) => {
+    const id = assetName(row).toLowerCase();
+    if (id === "none" || shown.has(id) || !which(row)) return [name, row];
+    shown.add(id);
+    return [name, { ...row, bIncluded: true }];
+  }));
+}
 
 // Rows for the items that have none, [{ type, category, name, count }], each at the end of its category.
 function addRows(rows, items) {
@@ -97,16 +107,31 @@ function withWeapons(rows) {
 function withOwnItems(rows, names) {
   const items = names.map((name) => ownItem(name, rows)).filter(Boolean);
   const wanted = new Set(items.map(({ name }) => name.toLowerCase()));
-  return addRows(showRows(rows, (row) => row.bIncluded || wanted.has(assetName(row).toLowerCase())), items);
+  return addRows(showRows(rows, (row) => wanted.has(assetName(row).toLowerCase())), items);
 }
+
+// Whether the host asked for an item, by its lower-case name: with the switch for all, or in the own list, by the item's name or its playset's.
+function askedItems(changelist) {
+  if (enabled() === true) return () => true;
+  const build = String(changelist);
+  const names = ownItems() ?? [];
+  const items = names.length && dataBuilds.includes(build) ? inBuild(build, () => names.map((name) => ownItem(name, {})?.name)) : [];
+  const asked = new Set([...names, ...items].filter(Boolean).map((name) => name.toLowerCase()));
+  return (name) => asked.has(name);
+}
+
+const withoutRows = (rows, names) => (names.size ? Object.fromEntries(Object.entries(rows)
+  .map(([name, row]) => [name, names.has(assetName(row).toLowerCase()) ? { ...row, bIncluded: false } : row])) : rows);
 
 // FortRuntimeOptions' lists of Creative island settings the client's menus leave out. DisabledMatchmakingKnobs is in the images from
 // 7.40 (CL-5046157) on, HiddenMatchmakingKnobs from 10.40 (CL-9380822) on.
 const disabledKnobsBuild = 5046157;
 const hiddenKnobsBuild = 9380822;
-export const hiddenCreativeSettingsOptions = (changelist) => (enabled() !== true ? [] : [
+const settingsOptions = (changelist) => (enabled() !== true ? [] : [
   ...(Number(changelist) >= disabledKnobsBuild ? ["!DisabledMatchmakingKnobs=ClearArray"] : []),
   ...(Number(changelist) >= hiddenKnobsBuild ? ["!HiddenMatchmakingKnobs=ClearArray"] : [])]);
+export const hiddenCreativeOptions = (changelist) => [...settingsOptions(changelist), ...betaRuntimeOptions(changelist, askedItems(changelist))];
+export const settleCreativePermissions = (session, changelist = currentBuild()) => settlePortalPermission(session.profile("creative"), changelist, askedItems(changelist));
 
 const tableUpdate = (table, rows) => [{ table, tableUpdate: true, rows: Object.entries(rows).map(([Name, row]) => ({ Name, ...row })) }];
 
@@ -125,7 +150,8 @@ export function creativeInventoryTables(changelist = currentBuild()) {
     let items = hotfixed ?? rows;
     if (hidden) items = withHiddenItems(items);
     if (weapons) items = withWeapons(items);
-    return own.length ? withOwnItems(items, own) : items;
+    if (own.length) items = withOwnItems(items, own);
+    return withoutRows(items, betaRowsOff(build, askedItems(build)));
   }));
 }
 

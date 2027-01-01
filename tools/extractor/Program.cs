@@ -1486,7 +1486,7 @@ if (provider.Files.ContainsKey("FortniteGame/Content/Playgrounds/VendingMachineD
         .Union(unscanned.Where(name => !found.Contains(name))).Order(StringComparer.Ordinal).ToList();
     // Plugins: by game feature plugin and type, what the folders its own GameFeatureData scans have (creativeweapons.js pluginItems).
     // Left out: the Kingsman's (switched off by a hotfix), what no player holds, a mode's skin, Creative's own, Save the World.
-    var leftOut = new System.Text.RegularExpressions.Regex("^(Game|Mantis|EventMode|Yogurt|Goose|Hoagie|Melt|Argon|Nitrogen|SaveTheWorld|CR[DGP]_.*)$");
+    var leftOut = new System.Text.RegularExpressions.Regex("^(Game|Mantis|EventMode|Goose|Hoagie|Melt|Argon|Nitrogen|SaveTheWorld|CR[DGP]_.*)$");
     var pluginTypes = new[] { "Ammo", "AthenaGadget", "Consumable", "Trap", "Weapon", "WorldItem" };
     var pluginAssets = new SortedDictionary<string, object>(StringComparer.Ordinal);
     foreach (var plugin in registry.PreallocatedAssetDataBuffers.GroupBy(asset => asset.PackageName.Text.Split('/').ElementAtOrDefault(1) ?? "").Where(group => group.Key.Length > 0 && !leftOut.IsMatch(group.Key)))

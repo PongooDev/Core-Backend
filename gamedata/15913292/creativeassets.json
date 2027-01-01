@@ -964,6 +964,11 @@
         "Ingredient_Resource_MechanicalParts_Athena",
         "Ingredient_Resource_ToxicSac_Athena"
       ]
+    },
+    "Yogurt": {
+      "Weapon": [
+        "WID_Yogurt_PortalDevice"
+      ]
     }
   },
   "Trap": [

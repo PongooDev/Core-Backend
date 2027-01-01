@@ -1,0 +1,67 @@
+// The items the client's Creative menu hides although their row of CreativeItemDefList is included (Core-Backend #621, the Llama-tron
+// and the Matchmaking Portal), and what shows them. creativeinventory.js asks for them: the admin panel's switch hiddenCreativeItems
+// for all, the host's own list for the ones it names; otherwise they stay hidden, as Epic shipped them.
+//
+// 15.50 (CL-15526472) to 16.10: an item with a tag under Creative.Beta needs the account permission fortnite:creative:beta:<last part>
+// (16.10 0x46B81F0, 0x46B8048), unless UFortRuntimeOptions' CreativeBetaStateOverrides has the tag with bEnabled false: then everyone
+// has it. One tag is all its items', so the early-access islands of Island Select come with it, and the rows of the other items
+// are switched off again (betaRowsOff). The items are those of the 16.00 and 16.10 paks (🟡 15.50's Llama-tron is taken to have the same tag).
+const tagBuild = 15526472;
+const taggedItems = { creative_playsetgrenade_instance_cp_devices_tvscreen: 15526472, tid_creative_tvscreen: 15526472, pgid_cp_device_savepoint: 15913292 };
+const tagLine = '+CreativeBetaStateOverrides=(Tag=(TagName="Creative.Beta.EarlyAccess"),bEnabled=false)';
+
+// 16.20 (CL-15987165): the tags no longer count. UFortRuntimeOptions' CreativeBetaPermissions names each hidden thing and the
+// permissions that show it (0x480AC20); what isn't in it is everyone's. A "-" line takes a row out only when its text is the one of
+// the paks' DefaultRuntimeOptions.ini, so that is what these are. Not here: the rows of the islands and island settings, and the
+// devices without an item to list (Mannequin, which has no row, and Support-A-Creator, whose asset isn't in the paks).
+const permissionBuild = 15987165;
+const early = ["EarlyAccess", "Developer"];
+const llamaTron = ["DeviceLlamatron", ...early];
+const permissionRows = {
+  creative_playsetgrenade_instance_cp_devices_tvscreen: [["Consumable:Creative_PlaysetGrenade_Instance_CP_Devices_TVScreen", llamaTron], ["Object:BP_Creative_TV_Stream_C", llamaTron]],
+  pgid_cp_device_savepoint: [["Consumable:pgid_cp_device_savepoint", early], ["Object:Device_SavePoint_C", early]],
+  pgid_device_boat_spawner: [["Consumable:PGID_Device_Boat_Spawner", ["Developer"]]],
+  creative_playsetgrenade_instance_cp_devices_itemspawner: [["Consumable:Creative_PlaysetGrenade_Instance_CP_Devices_ItemSpawner", ["Deprecated"]]],
+  ...Object.fromEntries(["ShoppingCartSpawner", "GolfCartSpawner", "QuadSpawner", "BiplaneSpawner", "HoverboardSpawner", "CannonSpawner", "BallerSpawner",
+    "MechSpawner", "Minigame_Spawner", "Player_Start_Plate_VR_T01", "PlayerCheckpoint"].map((name) => [`tid_floor_${name}`.toLowerCase(), [[`Trap:TID_Floor_${name}`, ["Deprecated"]]]]))
+};
+const permissionLine = ([id, permissions]) => `-CreativeBetaPermissions=(PrimaryAssetId="${id}",PermissionTagContainer=(${permissions.map((name) => `"${name}"`).join(",")}))`;
+
+// 14.30 (CL-14456520): the menu drops the items tagged Athena.Creative.MM unless bIsMatchmakingEnabledForPlayers holds and the account
+// has the permission below (16.10 0x4AD2FB4; not in 14.20), which the client reads from the creative profile's stat "permissions",
+// a list of names (0x11B776C).
+const portalBuild = 14456520;
+const portal = "cp_playsetgrenade_instance_devices_matchmakingportal";
+const portalPermission = "fortnite:creative:MatchmakingEnabled";
+
+const taggedOn = (build) => (build >= tagBuild && build < permissionBuild ? Object.keys(taggedItems).filter((name) => build >= taggedItems[name]) : []);
+
+// The lower-case names of the items a build's menu hides this way.
+export function betaItems(changelist) {
+  const build = Number(changelist);
+  return new Set([...(build >= portalBuild ? [portal] : []), ...taggedOn(build), ...(build >= permissionBuild ? Object.keys(permissionRows) : [])]);
+}
+
+// asked: whether an item, by its lower-case name, is to be shown. The lines for DefaultRuntimeOptions.ini.
+export function betaRuntimeOptions(changelist, asked) {
+  const build = Number(changelist);
+  return [
+    ...(taggedOn(build).some(asked) ? [tagLine] : []),
+    ...(build >= permissionBuild ? Object.keys(permissionRows).filter(asked).flatMap((name) => permissionRows[name].map(permissionLine)) : []),
+    ...(build >= portalBuild && asked(portal) ? ["bIsMatchmakingEnabledForPlayers=true"] : [])];
+}
+
+// The items the tag's line would show though nobody asked for them.
+export function betaRowsOff(changelist, asked) {
+  const tagged = taggedOn(Number(changelist));
+  return new Set(tagged.some(asked) ? tagged.filter((name) => !asked(name)) : []);
+}
+
+// The portal's permission, given while it is asked for and taken back afterwards. tracker: the creative profile's.
+export function settlePortalPermission(tracker, changelist, asked) {
+  if (!(Number(changelist) >= portalBuild)) return;
+  const stat = tracker.profile.stats.attributes.permissions;
+  const held = Array.isArray(stat) ? stat : [];
+  if (held.includes(portalPermission) === asked(portal)) return;
+  tracker.setStat("permissions", asked(portal) ? [...held, portalPermission] : held.filter((name) => name !== portalPermission));
+}

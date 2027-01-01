@@ -1,11 +1,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { inBuild } from "../src/builds/context.js";
-import { configureCreativeWeapons, configureOwnCreativeItems, creativeInventoryTables } from "../src/events/creativeinventory.js";
+import { configureCreativeWeapons, configureHiddenCreativeItems, configureOwnCreativeItems, creativeInventoryTables, hiddenCreativeOptions } from "../src/events/creativeinventory.js";
 import { maxOwnItems, ownItemName, ownItemsValue, ownItemVersions } from "../src/events/creativeownitems.js";
 import { athenaCreativeInventory } from "../src/gamedata/athena.js";
 import { dataBuilds, overlay } from "../src/gamedata/read.js";
-import { clientToken, get, post, send, startBackend } from "./helpers.js";
+import { clientToken, get, post, send, startBackend, userLogin } from "./helpers.js";
 
 // Core-Backend #612: the host's own items in the Creative inventory (events/creativeownitems.js).
 const nameOf = ({ ItemPrimaryAssetId }) => ItemPrimaryAssetId.PrimaryAssetName;
@@ -148,6 +148,81 @@ test("the list is saved, refused when it isn't names, and changes the file a cli
     assert.deepEqual([max, items.map(({ name }) => name)], [maxOwnItems, ["WID_Boss_Midas", "WID_NotThere"]]);
     assert.deepEqual((await set([])).body.creativeItems, []);
     assert.doesNotMatch(await file(), /CreativeItemDefList/);
+  } finally {
+    await backend.close();
+  }
+});
+
+// #621: items the client hides although the table includes them (events/creativebeta.js).
+const llamaTron = "Creative_PlaysetGrenade_Instance_CP_Devices_TVScreen";
+const portal = "CP_PlaysetGrenade_Instance_Devices_MatchmakingPortal";
+const tagLine = '+CreativeBetaStateOverrides=(Tag=(TagName="Creative.Beta.EarlyAccess"),bEnabled=false)';
+const shownRows = (build, name) => (creativeInventoryTables(build)[0]?.rows ?? []).filter((row) => nameOf(row) === name && row.bIncluded).length;
+
+test("a device the game hides is shown by the host's list, once, and nothing is by default", () => {
+  for (const build of dataBuilds) assert.deepEqual(hiddenCreativeOptions(build), [], build);
+  for (const name of [llamaTron, "pid_cp_devices_tvscreen"]) withItems([name], () => {
+    for (const build of dataBuilds.filter((id) => Number(id) >= 13649278 && shippedRows(id))) assert.equal(shownRows(build, llamaTron), 1, build);
+    assert.deepEqual(hiddenCreativeOptions("15341163"), []);
+    for (const build of ["15526472", "15685441", "15913292"]) assert.deepEqual(hiddenCreativeOptions(build), [tagLine], build);
+    assert.deepEqual(hiddenCreativeOptions("15987165"), [
+      `-CreativeBetaPermissions=(PrimaryAssetId="Consumable:${llamaTron}",PermissionTagContainer=("DeviceLlamatron","EarlyAccess","Developer"))`,
+      '-CreativeBetaPermissions=(PrimaryAssetId="Object:BP_Creative_TV_Stream_C",PermissionTagContainer=("DeviceLlamatron","EarlyAccess","Developer"))']);
+    // 16.10's tag shows the other device too: its row goes.
+    assert.equal(shownRows("15913292", "PGID_CP_Device_SavePoint"), 0);
+  });
+  withItems(["PGID_CP_Device_SavePoint"], () => assert.deepEqual([shownRows("15913292", llamaTron), shownRows("15913292", "PGID_CP_Device_SavePoint")], [0, 1]));
+  withItems([portal], () => {
+    assert.deepEqual(["14354056", "14456520", "15987165"].map(hiddenCreativeOptions), [[], ["bIsMatchmakingEnabledForPlayers=true"], ["bIsMatchmakingEnabledForPlayers=true"]]);
+  });
+  configureHiddenCreativeItems(true);
+  try {
+    const lines = hiddenCreativeOptions("15987165");
+    assert.ok(lines.includes("bIsMatchmakingEnabledForPlayers=true") && lines.some((line) => line.includes("Trap:TID_Floor_QuadSpawner")));
+    assert.ok(!lines.some((line) => line.includes("CreativePlot:")));
+    assert.ok(hiddenCreativeOptions("15913292").includes(tagLine));
+    assert.equal(shownRows("15913292", "PGID_CP_Device_SavePoint"), 1);
+  } finally {
+    configureHiddenCreativeItems(false);
+  }
+});
+
+test("the panel says Creative has an item only where its menu shows it", async () => {
+  assert.deepEqual(await ownItemVersions([llamaTron, portal, "PGID_CP_Device_SavePoint", "TID_Floor_QuadSpawner"]), [
+    { name: llamaTron, versions: "13.00 – 16.20", listed: "" },
+    { name: portal, versions: "13.00 – 16.20", listed: "11.40 – 12.00" },
+    { name: "PGID_CP_Device_SavePoint", versions: "16.10 – 16.20", listed: "" },
+    { name: "TID_Floor_QuadSpawner", versions: "16.20", listed: "11.11, 11.40 – 16.10" }]);
+});
+
+test("the Zero Crisis Finale's portal device is for the host's list, not for More Weapons in Creative", async () => {
+  const name = "WID_Yogurt_PortalDevice";
+  for (const build of ["15685441", "15913292", "15987165"]) assert.deepEqual(added(build, [name]).map(shape), [["Weapon", name, "Weapons", 1, true]], build);
+  assert.deepEqual(await ownItemVersions([name]), [{ name, versions: "16.00 – 16.20", listed: "" }]);
+  configureCreativeWeapons(true);
+  try {
+    assert.equal(shownRows("15913292", name), 0);
+  } finally {
+    configureCreativeWeapons(false);
+  }
+});
+
+test("the Matchmaking Portal's permission is in the creative profile while it is asked for", async () => {
+  const backend = await startBackend();
+  const { port } = backend;
+  try {
+    const { token, accountId } = await userLogin(port, "portal");
+    const permissions = async (version) => (await send({ host: "127.0.0.1", port, method: "POST",
+      path: `/fortnite/api/game/v2/profile/${accountId}/client/QueryProfile?profileId=creative&rvn=-1`,
+      headers: { "Content-Type": "application/json", "User-Agent": `game=Fortnite, engine=UE4, build=++Fortnite+Release-${version}`, Authorization: `bearer ${token}` } }, "{}")).body
+      .profileChanges[0].profile.stats.attributes.permissions;
+    const set = (creativeItems) => post(port, "/admin/api/settings", undefined, { creativeItems });
+    assert.equal(await permissions("15.10-CL-15014719"), undefined);
+    await set(["PID_CP_Devices_MatchmakingPortal"]);
+    assert.equal(await permissions("14.20-CL-14354056"), undefined);
+    assert.deepEqual(await permissions("15.10-CL-15014719"), ["fortnite:creative:MatchmakingEnabled"]);
+    await set([]);
+    assert.deepEqual(await permissions("15.10-CL-15014719"), []);
   } finally {
     await backend.close();
   }

@@ -11,6 +11,7 @@ import { isRepeat } from "../../profiles/matchreports.js";
 import { isKnownProfile } from "../../profiles/ids.js";
 import { settleVoteData } from "../../store/communityvotes.js";
 import { settleCreativePlots } from "../../profiles/creative.js";
+import { settleCreativePermissions } from "../../events/creativeinventory.js";
 import { knownSessionId, matchBuildOf, sessionIdIn, sourceOf } from "../../matchmaking/sessions.js";
 import { lockTimeout, unreadWorldProfiles } from "../../profiles/locks.js";
 import { settleCloudSaves } from "../../profiles/outposts.js";
@@ -152,6 +153,7 @@ function runCommand(commands, context, {
     // the player's lobby or a Creative server, finds them.
     if (profileId === "creative") {
       settleCreativePlots(session, new Date(), { onLost: ({ plotItemId }) => removeIslandFiles(dataDir, { owner: req.params.accountId, plotItemId }) });
+      settleCreativePermissions(session);
     }
     // The season's fishing collection (profiles/collections.js), for the player's own client and the gameserver.
     if (profileId === "collections" && (ownClient || locks)) settleCollections(session);

@@ -99,7 +99,8 @@ export const unlistedAmmo = () => saveTheWorldAmmo.filter(({ name }) => getItem(
 // playlist (15.21 0x2849DB0), and that adds those folders to the asset manager (0x28591C0, 0x26336D0). Epic's table counts on it:
 // 15.10's Player Reference device is only in the plugin CRD_PlayerRef. A headless 15.21 server had none of them in the second the
 // hotfix came, and found and loaded every one a minute later. 🟡 The types up to 14.60 are read from the items' ItemType.
-// Not in it: Mantis (the Kingsman, vaulted: update1260.js), EventMode, vehicles' weapons, placeholders.
+// Not in it: Mantis (the Kingsman, vaulted: update1260.js), EventMode, vehicles' weapons, placeholders. 16.00's Yogurt has the Zero
+// Crisis Finale's WID_Yogurt_PortalDevice, which only acts on that event's portals (BP_PortalCloser): for a host's own list, not the switch.
 const arrows = 12; // AthenaAmmoDataArrows' DropCount.
 export const pluginItems = perBuild((read) => Object.entries(read("creativeassets", {}).Plugins ?? {}).flatMap(([plugin, types]) => Object.entries(types)
   .flatMap(([type, names]) => names.map((name) => ({ plugin, type, category: type === "Weapon" ? "Weapons" : "Consumables", name, count: type === "Ammo" ? arrows : 1 })))));
