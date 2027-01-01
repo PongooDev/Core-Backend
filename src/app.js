@@ -132,6 +132,7 @@ import { parseAdminHosts } from "./admin/local.js";
 import { coreVivoxRoutes } from "./services/core/vivox.js";
 import { coreBotRoutes } from "./services/core/bots.js";
 import { inventoryRoutes } from "./services/inventory/inventory.js";
+import { playerInventoryRoutes } from "./services/inventory/player.js";
 import { voiceRoutes } from "./services/fortnite/voice.js";
 import { createVivoxService } from "./vivox/service.js";
 import { vivoxWebRoutes } from "./vivox/web.js";
@@ -392,6 +393,8 @@ export function createApp(config, context = createContext(config)) {
   app.use(replayRoutes(context));
   // 7.00's Creative islands on the DSS, its servers' sidecar requests (services/dss/dss.js), read raw before any body parser.
   app.use(dssRoutes(context));
+  // 16.10's Creative saves (services/inventory/player.js), larger than the body parser below takes.
+  app.use(playerInventoryRoutes(context));
   // The Vivox SDK's account web API (vivox/web.js), logged with its raw bodies, so also before the body parsers.
   if (context.vivox) app.use(vivoxWebRoutes(context));
   // The datarouter's telemetry batches, before the body parsers: it reads no body, and 12.00 (CL-11556442) sends some
