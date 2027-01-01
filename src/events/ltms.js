@@ -2283,7 +2283,7 @@ export const ltms = [
       teams: `5 Teams × ${players}`, description: `Weapons knock back instead of hurting; win three rounds in a small arena (Playlist_PhosphorusWipeout_${size}, 16.10's).` })),
   // 16.20's (CL-15987165). Team Up! on its days; 🟡 no source read has Epic running Comeback or Arsenal on 16.20, so they are the host's switches.
   // Playlist_50v50_ValetOff, 50v50 without cars, has its working title still and isn't listed.
-  { id: "teamUpAloyLara", name: "Team Up! Aloy & Lara", playlistId: 34, playlistName: "Playlist_LeadAlloy_Duos", playlistTag: "Athena.Playlist.LeadAlloy", eventFlag: null, builds: [build1620, build1620], seasons: [16],
+  { id: "teamUpAloyLara", name: "Team Up! Aloy & Lara", playlistId: 34, playlistName: "Playlist_LeadAlloy_Duos", sharesId: true, playlistTag: "Athena.Playlist.LeadAlloy", eventFlag: null, builds: [build1620, build1620], seasons: [16],
     advertise: "New", defaultOn: true, original: teamUpWindow, playlistTeams: { maxTeamCount: 100, maxTeamSize: 2, maxSquadSize: 2 },
     teams: "100 Teams × 2", description: "One of a duo is Aloy with her bow, the other Lara Croft with two pistols, and there are no other guns (Playlist_LeadAlloy_Duos, 16.20's)." },
   ...[["Solo", 10058, 40, 1], ["Duos", 10060, 40, 2], ["Trios", 10059, 39, 3], ["Squads", 10059, 40, 4]].map(([size, playlistId, players, teamSize]) => (
@@ -2941,7 +2941,7 @@ const portalMmsLtm = { ...ltms.find((ltm) => ltm.id === "creativeMap16"), playli
 const portalLtmOf = (playlistName) => (String(playlistName ?? "").toLowerCase() === portalMmsLtm.playlistName.toLowerCase() ? portalMmsLtm : null);
 // The LTM of a playlist whose id is another mode's too, by its PlaylistName; null for every other playlist, whose id says enough:
 // - sharesId: the id alone is the other mode's (Team Rumble's 280 is also Operation: Dropzone's and 14.10's Marvel Standoff's, Operation:
-//   Knockout's 24524 its Duos', Rags to Riches Duos' 891 14.20's Marvel Takeover 12 v 12's).
+//   Knockout's 24524 its Duos', Rags to Riches Duos' 891 14.20's Marvel Takeover 12 v 12's, Solid Gold Duos' 34 16.20's Team Up!'s).
 // - resultsByName: the two have seasons of their own, so the id alone can be either (160 is Steady Storm's Solo and Slide's, 161 their Duos).
 // - creativeIsland: the creators' islands' playlists are all 35, Creative's and Playground's.
 export const sharedIdLtmOf = (playlistName) => (playlistName
