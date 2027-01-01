@@ -2075,7 +2075,7 @@ if (hasAthenaGameData || provider.TryLoadPackage("FortniteGame/Content/Balance/D
     var seasons = athenaData!["SeasonXpLevelsTable"] is not null ? [] : provider.Files.Values
         .Where(f => f.Extension == "uasset" && Regex.IsMatch(f.Path, @"^FortniteGame/(Content/Athena/Items/Seasons|Plugins/GameFeatures/BattlepassS\d+/Content/SeasonData)/AthenaSeason\d+\.uasset$", RegexOptions.IgnoreCase))
         .OrderByDescending(f => int.Parse(Regex.Match(f.Path, @"(\d+)\.uasset$").Groups[1].Value))
-        .Select(f => LoadExport(provider, f.Path, "AthenaSeasonItemDefinition")["Properties"])
+        .Select(f => LoadSeason(provider, f.Path))
         .Where(properties => properties?["SeasonXpCurve"] is not null)
         .ToList();
     string SeasonCurves(JsonNode season) => $"{season["SeasonXpCurve"]?["ObjectPath"]}|{season["BookXpCurve"]?["ObjectPath"]}";
@@ -2598,6 +2598,20 @@ static JsonNode LoadExport(DefaultFileProvider provider, JsonNode? reference, st
     var file = PackageFile(reference);
     if (!provider.TryLoadPackage(file, out var package)) throw new InvalidOperationException($"{file} not found");
     return JsonNode.Parse(JsonConvert.SerializeObject(package.GetExports().First(e => e.ExportType == type)))!;
+}
+
+// 16.20 (CL 15987165) moves a season's Battle Pass to an object of its own in the package, UAthenaSeasonItemData_Level (AdditionalSeasonData), with BattlePass in
+// its members' names for Book. Here both are one again, under the old names.
+static JsonNode? LoadSeason(DefaultFileProvider provider, string path)
+{
+    var season = LoadExport(provider, path, "AthenaSeasonItemDefinition")["Properties"];
+    if (season?["AdditionalSeasonData"] is null || season["BookXpCurve"] is not null || !provider.TryLoadPackage(path, out var package)) return season;
+    if (package.GetExports().FirstOrDefault(e => e.ExportType == "AthenaSeasonItemData_Level") is not { } export) return season;
+    var book = JsonNode.Parse(JsonConvert.SerializeObject(export))!["Properties"]!;
+    foreach (var (name, old) in new[] { ("BattlePassXpCurve", "BookXpCurve"), ("NumBattlePassLevels", "NumBookLevels"), ("BattlePassXpScheduleFree", "BookXpScheduleFree"),
+        ("BattlePassXpSchedulePaid", "BookXpSchedulePaid"), ("AdditionalBattlePassSchedule", "AdditionalBookSchedule"), ("NumAdditionalBattlePassLevels", "NumAdditionalBookLevels") })
+        season[old] = book[name]?.DeepClone();
+    return season;
 }
 
 static JsonObject LoadRows(DefaultFileProvider provider, JsonNode? reference)

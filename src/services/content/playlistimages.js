@@ -854,6 +854,25 @@ const epicPlaylistImagesFrom1610 = {
   ...Object.fromEntries(Object.entries(creativeTiles1610).map(([suffix, tile]) => [`Playlist_Creative_LTM_${suffix}`, tile]))
 };
 const playlistViolatorsFrom1610 = Object.fromEntries(Object.keys(creativeTiles1610).map((suffix) => [`Playlist_Creative_LTM_${suffix}`, "COMMUNITY CREATION"]));
+// 16.20 (CL-15987165): Team Up! Aloy & Lara's and its eight Creative LTMs' tiles, as the same page names them (read and fetched from Epic's CDN 2027-01-01, 200). Lockdown's
+// is 2151x1076 there, scaled to 1024x512. The page's violator for Lava: Capture the Flag is "12v12!", which its playlist (two teams of 8) doesn't bear out.
+const playlistImages1620Build = 15987165;
+const creativeTiles1620 = {
+  LavaCTF: `${tiles}/CommunityCLTM_Fireball-1024x512-e09f7997cfd2263633c94e61cd27332bcfde032c.png`,
+  LockdownHorde: `${tiles}/CommunityCLTM_LockdownHordeSurvival-1024x512-940fb95c363746616789f9548cd33a3c186bd1f2.jpg`,
+  NE30ZW: `${tiles}/CommunityCLTM_NickEh30-1024x512-38b7b370681c9fd05b1e724c4354bca5c8c9268c.jpg`,
+  OVB100GG: `${tiles}/CommunityCLTM_OrangeVsBlue-1024x512-029430763b175bbd122bf6f496ca74ea717b01d1.jpg`,
+  PropHuntInfinite: `${tiles}/CommunityCLTM_PropHuntInfinite-1024x512-c58cc260df6982525a642605d6ce05e27c302e9a.jpg`,
+  RVBRumble: `${tiles}/CommunityCLTM_RedVsBlueRumble-1024x512-180f392c08c65f49f3c9c2a24ec132ff538e0d4d.jpg`,
+  RVBXS: `${tiles}/CommunityCLTM_RedVsBlueXS-1024x512-ddc81f5163ee0cc9e4ce01e81943d98dbed789db.jpg`,
+  TheHoleFFA: `${tiles}/CommunityCLTM_TheHoleFFA-1024x512-c257be2c0304f5d762ed4a55b546d6ed12b30257.png`
+};
+const epicPlaylistImagesFrom1620 = {
+  Playlist_LeadAlloy_Duos: `${tiles}/16BR_AloyLara_ModeTile-1024x512-2e25a43622b47086d5321423bbe020292e5b2748.jpg`,
+  ...Object.fromEntries(Object.entries(creativeTiles1620).map(([suffix, tile]) => [`Playlist_Creative_LTM_${suffix}`, tile]))
+};
+const playlistViolatorsFrom1620 = { ...Object.fromEntries(Object.keys(creativeTiles1620).map((suffix) => [`Playlist_Creative_LTM_${suffix}`, "COMMUNITY CREATION"])),
+  Playlist_Creative_LTM_TheHoleFFA: "SOCIAL FFA" };
 // 9.40's and 9.41's Final Showdown (events/ltms.js finalShowdown): Epic's page of 29 October 2019 still names 09BR_RobotFight_ModeTile
 // and the violator "LIVE EVENT!" for Playlist_Music_Highest, _Higher, _Med and _Low. On Epic's CDN, checked 2026-12-26: 200, image/jpeg,
 // 100,867 bytes, the hash in its name the file's SHA-1.
@@ -865,7 +884,7 @@ const epicPlaylistImagesFrom940 = { Playlist_Music_Highest: `${tiles}/09BR_Robot
 // Playlist_Music_* are another event on each build.
 const laterPages = [epicPlaylistImagesFromLaterPage, epicPlaylistImagesFrom1200, epicPlaylistImagesFrom1250, epicPlaylistImagesFrom1260,
   epicPlaylistImagesFrom1300, epicPlaylistImagesFrom1320, epicPlaylistImagesFrom1330, epicPlaylistImagesFrom1340, epicPlaylistImagesFrom1410,
-  epicPlaylistImagesFrom1420, epicPlaylistImagesFrom1430, epicPlaylistImagesFrom1440, epicPlaylistImagesFrom1530, epicPlaylistImagesFrom1550, epicPlaylistImagesFrom1600, epicPlaylistImagesFrom1610];
+  epicPlaylistImagesFrom1420, epicPlaylistImagesFrom1430, epicPlaylistImagesFrom1440, epicPlaylistImagesFrom1530, epicPlaylistImagesFrom1550, epicPlaylistImagesFrom1600, epicPlaylistImagesFrom1610, epicPlaylistImagesFrom1620];
 // Nor on a build whose own asset of that name is another mode (12.50's Playlist_Infiltration is Operation: Grotto).
 const laterTileOf = (playlistName, changelist) => (ltms.some((ltm) => ltm.playlistName === playlistName && ltm.otherModeOn
   && changelistOf(changelist) >= ltm.otherModeOn[0] && changelistOf(changelist) <= ltm.otherModeOn[1]) ? undefined
@@ -894,7 +913,8 @@ const playlistTextsOf = (playlistName, changelist) =>
 // Epic's picture of a playlist on a build's page (any build's for none): its path on this backend (playlistImagePath). null only for
 // the tournaments' and the Arena's playlists, whose tile is tournamentinformation's, and The Device's before 12.61.
 export const epicPlaylistImageOf = (playlistName, changelist = undefined) =>
-  (changelistOf(changelist) >= playlistImages1610Build ? epicPlaylistImagesFrom1610[playlistName] : undefined)
+  (changelistOf(changelist) >= playlistImages1620Build ? epicPlaylistImagesFrom1620[playlistName] : undefined)
+  ?? (changelistOf(changelist) >= playlistImages1610Build ? epicPlaylistImagesFrom1610[playlistName] : undefined)
   ?? (changelistOf(changelist) >= playlistImages1600Build ? epicPlaylistImagesFrom1600[playlistName] : undefined)
   ?? (changelistOf(changelist) >= playlistImages1550Build ? epicPlaylistImagesFrom1550[playlistName] : undefined)
   ?? (changelistOf(changelist) >= playlistImages1530Build ? epicPlaylistImagesFrom1530[playlistName] : undefined)
@@ -942,7 +962,8 @@ export const playlistViolators = {
   Playlist_Creative_Hyena_G: "COMMUNITY CREATED"
 };
 const violatorOf = (playlistName, changelist) =>
-  (changelistOf(changelist) >= playlistImages1610Build ? playlistViolatorsFrom1610[playlistName] : undefined)
+  (changelistOf(changelist) >= playlistImages1620Build ? playlistViolatorsFrom1620[playlistName] : undefined)
+  ?? (changelistOf(changelist) >= playlistImages1610Build ? playlistViolatorsFrom1610[playlistName] : undefined)
   ?? (changelistOf(changelist) >= playlistImages1600Build ? playlistViolatorsFrom1600[playlistName] : undefined)
   ?? (changelistOf(changelist) >= playlistImages1550Build ? playlistViolatorsFrom1550[playlistName] : undefined)
   ?? (changelistOf(changelist) >= playlistImages1530Build ? playlistViolatorsFrom1530[playlistName] : undefined)
