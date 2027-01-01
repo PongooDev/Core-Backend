@@ -398,6 +398,17 @@ const lateArrivalMs = 60_000;
 // Epic's service sent such a server a BackfillMatch on its backfill connection (acceptBackfill).
 const joinInProgressStaleMs = 15_000;
 
+// From the in-match Ready Up (EndGameKickPlayersDelay_IGMM) the players of an ended match queue from its end screen, while their server
+// waits for them: it restarts once the last one has gone, or has sent everyone to the lobby after that delay (120 s). Going back to
+// the lobby cancels a queue on the client (16.00 FFortMatchmakingUtility::ReevaluatePartyPlaylists 0x18236D4), so with no other free
+// server the client hears Play first, for the session its own server makes next, and leaves the match by itself (UEngine::Browse
+// 0x2EE2C88 closes the old connection before it connects): handOver.
+// The client needs the time from Play to its Browse before the match sends it away: playDelayMs, then the content beacon and the
+// session's join (16.00: 7.3 s).
+const handOverLeaveMs = 9_000;
+// How long before the match sends everyone away those who queued go, though others still look at the end screen.
+const handOverLastCallMs = 12_000;
+
 // The match start countdown (Core-Backend #160): from 1.7.2 to 2.4.2 the matchmaking panel showed "Match starting in
 // 1:48... / Players Connected: 87" while a match formed. Queued's status map ({ticketId, queuedPlayers,
 // estimatedWaitSec, status: {key: string}}, 2.1 MatchmakingServiceClient 0x2CB5230) carries it: the
@@ -946,6 +957,8 @@ export function createMatchmaker({ sessions, gatherMs = defaultGatherMs, lateJoi
     });
   }
   const sockets = new Set();
+  // The ended matches whose players queue from the end screen (matchEnded), by session id: {accounts, until, timer}.
+  const endedMatches = new Map();
 
   // A party's bucket as a server sees it: in the server's own region when the server takes the bucket's region
   // (Core-Backend #142: with EU and NA the server regions, an EU server takes NA's players into its EU matches).
@@ -1107,8 +1120,9 @@ export function createMatchmaker({ sessions, gatherMs = defaultGatherMs, lateJoi
   // Matchmaking Service." (0x753C50 maps it to MMSCommunicationIssue, 19). So a party sent on the spot, without having
   // queued (late joining, or following its party's earlier member), hears Queued first (Core-Backend #122). start
   // ({players, delaySec}): the match in its warmup the party is sent to, whose countdown its Queued shows (#160).
-  function play(party, sessionId, matchId, start = null) {
-    for (const member of [party, ...party.members]) {
+  function play(party, sessionId, matchId, start = null, members = [party, ...party.members]) {
+    for (const member of members) {
+      if (member.done) continue; // sent ahead (sendAhead)
       member.done = true;
       const shown = start ? matchStartStatus(member, start.players, start.delaySec) : {};
       if (!member.queued || Object.keys(shown).length) {
@@ -1243,6 +1257,87 @@ export function createMatchmaker({ sessions, gatherMs = defaultGatherMs, lateJoi
     return false;
   }
 
+  // The accounts still on an ended match's server.
+  const stillIn = (sessionId, ended) => {
+    const session = sessions.get(sessionId);
+    return session ? new Set([...session.publicPlayers, ...session.privatePlayers].map((id) => id.toLowerCase()).concat([...ended.accounts].filter((id) => !ended.seen.has(id)))) : new Set();
+  };
+
+  // A gameserver's report that its match is over, with the accounts still connected and how long until it sends them to the lobby
+  // (services/matchmaking/warmup.js). Only a server that lets its next match's players wait for it reports so. Not for a Playground,
+  // Creative or custom match, nor one joined in progress.
+  function matchEnded({ sessionId, accountIds, secondsLeft }) {
+    const match = matches.get(sessionId);
+    const session = sessions.get(sessionId);
+    if (!session || !match || match.partyOnly || match.customKey || lateJoins.get(sessionId)?.joinInProgress || !hosts.has(sessionId) || !(secondsLeft > 0)) return false;
+    // Its players queue for another match, however early it ended (partyMatch sends them back to one that hasn't started).
+    if (!match.started) {
+      match.started = true;
+      saveMatch(sessionId);
+    }
+    lateJoins.delete(sessionId);
+    clearTimeout(endedMatches.get(sessionId)?.timer);
+    const ended = { accounts: new Set(accountIds.map((id) => id.toLowerCase())), seen: new Set([...session.publicPlayers, ...session.privatePlayers].map((id) => id.toLowerCase())),
+      until: Date.now() + secondsLeft * 1000, timer: null };
+    ended.timer = setTimeout(() => {
+      if (handOver(sessionId, ended, true)) placeWaiting();
+    }, Math.max(0, secondsLeft * 1000 - handOverLastCallMs));
+    ended.timer.unref?.();
+    endedMatches.set(sessionId, ended);
+    placeWaiting();
+    return true;
+  }
+
+  // The match is over and everyone still on its server queues for a match it can host together (or, at the last call, some do): the
+  // server's next session stands as a free server, whose match they go to at once (sendAhead). Nobody who hasn't queued, or who
+  // queues for something else, loses the end screen before its time.
+  function handOver(sessionId, ended, lastCall = false) {
+    const host = hosts.get(sessionId);
+    if (!sessions.get(sessionId)) {
+      clearTimeout(ended.timer);
+      endedMatches.delete(sessionId);
+      return false;
+    }
+    if (!host || ended.next || ended.until - Date.now() < handOverLeaveMs) return false;
+    const inMatch = stillIn(sessionId, ended);
+    const queued = waiting.filter((party) => !party.done && !party.ws.closed && !party.customKey && inMatch.has(party.ticket.accountId.toLowerCase())
+      && !isPartyOnlyBucket(party.ticket.bucketId, party.ticket.build) && portalCodeOf(party.ticket) === null && canHost(host, party, party.ticket.bucketId, { anyRegion: party.anyRegion }));
+    if (!queued.length) return false;
+    const key = (party) => bucketKey(party.ticket.bucketId, { anyRegion: true });
+    const together = queued.filter((party) => key(party) === key(queued[0]));
+    if (!lastCall) {
+      const parties = [...new Map(together.map((party) => [party.key, party])).values()];
+      if (new Set(together.map((party) => party.ticket.accountId.toLowerCase())).size < inMatch.size || parties.reduce((sum, party) => sum + party.size, 0) > host.maxPlayers
+        || !teamsFor(parties, parties[0].ticket.bucketId)) return false;
+    }
+    const next = sessions.promiseNext?.(sessionId);
+    if (!next) return false;
+    clearTimeout(ended.timer);
+    ended.next = next.id;
+    // The ended match makes room for the next one under its region's server limit.
+    matches.delete(sessionId);
+    sessions.setMatch?.(sessionId, null);
+    const server = { ...host, sessionId: next.id, ws: null, forming: null, handOver: { sessionId, ended } };
+    servers.add(server);
+    hosts.set(next.id, server);
+    // Its match is theirs, whoever waited first.
+    waiting.sort((a, b) => together.includes(b) - together.includes(a));
+    say(`Match of session ${sessionId} is over and ${lastCall ? `${together.length} of the ${inMatch.size}` : `all ${inMatch.size}`} still on its server queue for the next: they go to its next session ${next.id}`);
+    return true;
+  }
+
+  // The players still on the ended match's server hear Play for its next session right away: the server restarts once they are gone.
+  // Those who queued from the lobby hear it once the server has taken the match (onAssignResult).
+  function sendAhead() {
+    for (const { handOver: from, forming, sessionId } of servers) {
+      if (!from || !forming || from.ended.until - Date.now() < handOverLeaveMs) continue;
+      const inMatch = stillIn(from.sessionId, from.ended);
+      for (const party of forming.parties) {
+        play(party, sessionId, forming.matchId, null, [party, ...party.members].filter((member) => !member.ws.closed && inMatch.has(member.ticket.accountId.toLowerCase())));
+      }
+    }
+  }
+
   // Whether a party holds for the match its lobby party's other players were just sent to: it takes late parties once its
   // server reports its warmup, and until then the party would get a match of its own on another free server.
   function waitsForMate(party, mates) {
@@ -1352,7 +1447,7 @@ export function createMatchmaker({ sessions, gatherMs = defaultGatherMs, lateJoi
   // free server its queue's recent waits (#551; 0, "N/A", with none).
   function remainingMs(party) {
     const forming = formingOf(party);
-    if (!forming) return recentWaitMs(queueWaits.get(queueOf(party.ticket.bucketId, party.customKey)));
+    if (!forming || forming.server?.handOver) return recentWaitMs(queueWaits.get(queueOf(party.ticket.bucketId, party.customKey)));
     // A match waiting for its host's Start Match has no ETA ("N/A").
     return !forming.held ? forming.started + forming.gatherMs + playDelayMs - Date.now() : 0;
   }
@@ -1395,6 +1490,14 @@ export function createMatchmaker({ sessions, gatherMs = defaultGatherMs, lateJoi
   // leaves (dropGoneServers): no party is placed on it.
   function placeWaiting() {
     dropGoneServers();
+    placeParties();
+    for (const [sessionId, ended] of endedMatches) {
+      if (waiting.length && handOver(sessionId, ended)) placeParties();
+    }
+    sendAhead();
+  }
+
+  function placeParties() {
     const placed = new Set();
     for (let index = 0; index < waiting.length;) {
       const party = waiting[index];
@@ -1420,7 +1523,7 @@ export function createMatchmaker({ sessions, gatherMs = defaultGatherMs, lateJoi
   // the match went to its server queues on with the tickets that followed it.
   function requeue(forming) {
     clearTimeout(forming.timer);
-    const parties = forming.parties.flatMap((party) => (party.done ? [] : party.ws.closed ? takeFollowers(party) : [party]));
+    const parties = forming.parties.flatMap((party) => (party.done || party.ws.closed ? takeFollowers(party) : [party]));
     waiting.unshift(...parties);
     placeWaiting();
     for (const key of new Set(parties.map(queueKey))) announceQueue(key);
@@ -1458,7 +1561,7 @@ export function createMatchmaker({ sessions, gatherMs = defaultGatherMs, lateJoi
   function dropGoneServers() {
     for (const server of [...servers]) {
       if (sessions.get(server.sessionId)) continue;
-      if (dropServer(server, "has no session any more: it leaves the matchmaking service")) server.ws.close(1001);
+      if (dropServer(server, "has no session any more: it leaves the matchmaking service")) server.ws?.close(1001);
     }
   }
   // A match whose session went makes room under its region's server limit: the countdown places the parties waiting for it.
@@ -1470,9 +1573,9 @@ export function createMatchmaker({ sessions, gatherMs = defaultGatherMs, lateJoi
 
   function assign(server) {
     const forming = server.forming;
-    if (!forming || forming.sent) return;
+    if (!forming || forming.sent || !server.ws) return; // a handed over match waits for its server (acceptServer)
     clearTimeout(forming.timer);
-    forming.parties = forming.parties.filter((party) => !party.ws.closed);
+    forming.parties = forming.parties.filter((party) => !party.ws.closed || party.done);
     if (!forming.parties.length) {
       server.forming = null;
       return;
@@ -1754,7 +1857,7 @@ export function createMatchmaker({ sessions, gatherMs = defaultGatherMs, lateJoi
       let left = index >= 0; // waiting again after its match came back (requeue), with the tickets that followed it
       for (const server of servers) {
         const forming = server.forming;
-        if (!forming || forming.sent || !forming.parties.includes(party)) continue;
+        if (!forming || forming.sent || party.done || !forming.parties.includes(party)) continue;
         left = true;
         forming.parties = forming.parties.filter((entry) => entry !== party);
         forming.players -= party.size;
@@ -1784,7 +1887,11 @@ export function createMatchmaker({ sessions, gatherMs = defaultGatherMs, lateJoi
     ws.send(status("Waiting", { totalPlayers: party.size, connectedPlayers: party.size }));
     say(`${ticket.accountId} (party of ${party.size}) queued for bucket ${ticket.bucketId}${party.customKey ? ` with custom key ${party.customKey}` : ""}`);
     dropGoneServers();
-    if (!place(party)) waiting.push(party);
+    if (!place(party)) {
+      waiting.push(party);
+      if (endedMatches.size) placeWaiting();
+    }
+    sendAhead();
     if (!party.done) announceQueue(queueKey(party));
     // A party no queue announces (a Playground match, assigned at once; a member following its party into a forming match)
     // hears Queued now: without it the client stays in WaitingForParty, which shows "Connecting to matchmaking service...",
@@ -1814,6 +1921,14 @@ export function createMatchmaker({ sessions, gatherMs = defaultGatherMs, lateJoi
       ws.send(message("Error", { errorCode: "errors.com.epicgames.common.missing_permission" }));
       return ws.close(1008);
     }
+    // The session its ended match's players were sent ahead to (handOver): their match is its first.
+    const ahead = [...servers].find((entry) => entry.handOver && entry.sessionId === server.sessionId);
+    if (ahead) {
+      servers.delete(ahead);
+      endedMatches.delete(ahead.handOver.sessionId);
+      server.forming = ahead.forming;
+      if (server.forming) server.forming.server = server;
+    }
     servers.add(server);
     hosts.set(server.sessionId, server);
     if (matches.delete(server.sessionId)) sessions.setMatch?.(server.sessionId, null); // registered again: the match it had is over
@@ -1835,6 +1950,7 @@ export function createMatchmaker({ sessions, gatherMs = defaultGatherMs, lateJoi
       (reserved(server) ? `, a custom matchmaking server (${server.address})` : "") +
       (modesText(server) ? `, hosting only ${modesText(server)} (${server.address}:${portOf(server) ?? "any port"}, Server Game Modes)` : "") +
       (tournamentPlaylistsOf(server).length ? `, a tournament server for playlist ${[...new Set(tournamentPlaylistsOf(server))].join(", ")} (${server.address})` : ""));
+    if (ahead?.forming) assign(server);
     placeWaiting();
   }
 
@@ -1894,12 +2010,14 @@ export function createMatchmaker({ sessions, gatherMs = defaultGatherMs, lateJoi
     isMatchmakingUpgrade: (req) => String(req.headers.authorization ?? "").startsWith("Epic-Signed "),
     handleUpgrade,
     warmup,
+    matchEnded,
     assignedTo,
     // The servers playing or forming a match of a mode in a region: the admin panel's Regional Server Allocation Limits
     // show them against each limit (#123).
     activeServersCount,
     closeAll() {
       clearInterval(countdown);
+      for (const { timer } of endedMatches.values()) clearTimeout(timer);
       stopWatchingSessions?.();
       for (const ws of sockets) ws.close(1001);
     },

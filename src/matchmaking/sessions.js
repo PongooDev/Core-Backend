@@ -300,7 +300,7 @@ export function createSessionStore({ regionFallback: fallsBack = () => true, ser
     for (const [id, session] of sessions) {
       if (now - Math.max(Date.parse(session.lastUpdated), restoredAt) > staleAfterMs && drop(id)) persist();
     }
-    return [...sessions.values()].filter((session) => now - Date.parse(session.lastUpdated) <= staleAfterMs);
+    return [...sessions.values()].filter((session) => !session.promised && now - Date.parse(session.lastUpdated) <= staleAfterMs);
   }
 
   const touch = (session) => { session.lastUpdated = new Date().toISOString(); };
@@ -340,6 +340,10 @@ export function createSessionStore({ regionFallback: fallsBack = () => true, ser
         // Core's: the match the matchmaking service last gave the session (setMatch), null for none.
         match: null
       };
+      // The session its players were already sent to (promiseNext) is the one it makes now: its id, and the keys they fetched.
+      const promised = session.hostAccountId ? [...sessions.values()].find((entry) => entry.promised && entry.hostAccountId === session.hostAccountId
+        && entry.hostAddress === session.hostAddress && entry.hostBuild === session.hostBuild) : null;
+      if (promised) Object.assign(session, { id: promised.id, keys: promised.keys, joined: promised.joined });
       if (session.remoteHost) session.serverAddress = session.hostAddress;
       apply(session, body);
       if (!usable(session.serverAddress)) session.serverAddress = normalizeAddress(connectionAddress);
@@ -350,7 +354,7 @@ export function createSessionStore({ regionFallback: fallsBack = () => true, ser
       // more. Another PC's launcher names its servers the same way (CoreServer1, ...): its sessions are its own.
       if (session.hostAccountId) {
         for (const [id, previous] of sessions) {
-          if (previous.hostAccountId === session.hostAccountId && previous.hostAddress === session.hostAddress) drop(id);
+          if (id !== session.id && previous.hostAccountId === session.hostAccountId && previous.hostAddress === session.hostAddress) drop(id);
         }
       }
       sessions.set(session.id, session);
@@ -361,6 +365,22 @@ export function createSessionStore({ regionFallback: fallsBack = () => true, ser
     get(id) {
       live();
       return sessions.get(id);
+    },
+
+    // Core's: the session a server makes once the match of this one is over, before it has: the same server (address, ports and
+    // attributes), with the id its next create gets. Players who queued on the end screen are sent to it while their server restarts
+    // (service.js handOver). It is in no list or search until its server has made it.
+    promiseNext(id) {
+      const session = this.get(id);
+      if (!session?.hostAccountId || session.promised) return null;
+      const { match, customKeyAt, ...next } = structuredClone(session);
+      Object.assign(next, { id: crypto.randomBytes(16).toString("hex"), publicPlayers: [], privatePlayers: [], started: false, ended: false, keys: {}, joined: {},
+        zoneDifficulty: "", customKey: null, match: null, promised: true });
+      countOpenSlots(next);
+      touch(next);
+      sessions.set(next.id, next);
+      persist();
+      return next;
     },
 
     update(id, body) {
@@ -602,7 +622,7 @@ const defaultNetwork = createNetwork();
 // A session hosted on another PC (Core-Backend #125) is handed out with that PC's address as it is: this machine's
 // addresses would send the player to the wrong PC.
 export function sessionJson(session, viewer, network = defaultNetwork) {
-  const { keys, joined, zoneDifficulty, hostAccountId, remoteHost, hostAddress, hostBuild, sourceAddress, customKey, customKeyAt, match, ended, ...json } = session;
+  const { keys, joined, zoneDifficulty, hostAccountId, remoteHost, hostAddress, hostBuild, sourceAddress, customKey, customKeyAt, match, ended, promised, ...json } = session;
   if (!remoteHost) json.serverAddress = network.serverAddressFor(json.serverAddress, viewer);
   return json;
 }

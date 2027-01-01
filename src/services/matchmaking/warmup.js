@@ -59,6 +59,10 @@ import { botLevel } from "../../stats/mmr.js";
 // stormDestructionPercent (PongooDev/CoreV2#395, events/stormdestruction.js) is the events config's share of matches
 // (0 to 100) that get 5.40's Storm Destruction: the gameserver rolls each match against it once, while the build's
 // Athena.bMegaStormEnabled (the hotfix's switch) is on, and turns the switch off for a match that doesn't get it.
+// matchEndsIn (optional): the match is over and the server sends the players still connected (accountIds) to the lobby in so many seconds
+// (EndGameKickPlayersDelay_IGMM), or restarts once they are gone. Said once, by a server whose next match's players may connect before
+// it is ready: those who queue from the end screen can then be sent to its next session (matchmaking/service.js handOver).
+//   -> {handsOver}
 // resultsOnce: this backend counts a player's match once however often its report (recordresults, with its matchId) comes, so
 // the server may send one again whose answer it didn't get.
 // progressOnce: the same for a match's catches and challenge progress (BulkUpdateCollections and UpdateQuests, profiles/matchreports.js).
@@ -92,6 +96,10 @@ export function warmupRoutes({ tokens, sessions, settings, matchmaker, tournamen
     const open = lateJoin && req.body?.phase === "Warmup" && Number.isFinite(secondsLeft) && secondsLeft > 0;
     const started = startedPhases.includes(req.body?.phase);
     const source = sourceOf(sessions, req);
+    const matchEndsIn = Number(req.body?.matchEndsIn);
+    if (req.body?.phase === "EndGame" && Number.isFinite(matchEndsIn)) {
+      return res.json({ handsOver: Boolean(source?.session && matchmaker.matchEnded({ sessionId: source.session.id, accountIds, secondsLeft: Math.min(matchEndsIn, 3600) })) });
+    }
     const room = Number(req.body?.playlistMaxPlayers);
     const joinInProgress = req.body?.joinInProgress === true && source?.session && Number.isInteger(room) && room > 0 ? room : null;
     const match = (accountIds.length || joinInProgress) && (!source || source.session) ? matchmaker.warmup({ accountIds, open, secondsLeft, started, joinInProgress,
