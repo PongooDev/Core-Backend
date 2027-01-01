@@ -386,7 +386,7 @@ function settlePonyUp(session) {
 }
 
 // Built-in emotes with any outfit (Core-Backend #586, the admin panel's switch builtInEmotes, off by default): the emotes the
-// outfits an account owns bring (gamedata/builtinemotes.js) are in its locker too, so they go in an emote slot whatever is worn.
+// outfits, pickaxes and pets an account owns bring (gamedata/builtinemotes.js) are in its locker too, so they go in an emote slot whatever is worn.
 // Nothing else keeps them to the outfit: the locker takes any emote the account holds (lockerSlotItem), CoreV2's
 // ServerPlayEmoteItem plays the emote it is asked for, and the client loads a profile's emote without asking for its
 // bNeverPersisted (15.30 0x28FBDE0). Not seen in a client yet: that its locker lists one.
@@ -396,7 +396,7 @@ function settlePonyUp(session) {
 const builtInEmotes = (profile) => profile.coreBuiltInEmotes ?? {};
 const lentBuiltInEmotes = (profile) => Object.keys(builtInEmotes(profile)).filter((id) => builtInEmotes(profile)[id]);
 const ownedBuiltInEmotes = (profile, settings) => (settings.builtInEmotes?.() === true
-  ? [...new Set(Object.values(profile.items).filter(({ templateId }) => typeOf(templateId) === "athenacharacter").flatMap(({ templateId }) => builtInEmotesOf(templateId)))] : []);
+  ? [...new Set(Object.values(profile.items).flatMap(({ templateId }) => builtInEmotesOf(templateId)))] : []);
 const comingBuiltInEmotes = (profile, settings) => ownedBuiltInEmotes(profile, settings).filter((id) => !(Object.hasOwn(builtInEmotes(profile), id) && findItem(profile, id)) && cosmeticId(id));
 function leavingBuiltInEmotes(profile, settings) {
   const listed = Object.keys(builtInEmotes(profile));

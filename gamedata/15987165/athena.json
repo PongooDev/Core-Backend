@@ -16849,6 +16849,9 @@
       "set": "AngleHeard"
     },
     "AthenaBackpack:petcarrier_015_cosmos": {
+      "builtInEmotes": [
+        "AthenaDance:eid_cosmospet"
+      ],
       "class": "AthenaPetCarrierItemDefinition",
       "name": "The Child",
       "rarity": "Quality",
@@ -20055,6 +20058,9 @@
       "set": "FortniteDJ"
     },
     "AthenaCharacter:cid_234_athena_commando_m_llamarider": {
+      "builtInEmotes": [
+        "AthenaDance:eid_llamarider_glitter"
+      ],
       "class": "AthenaCharacterItemDefinition",
       "name": "Giddy-up",
       "rarity": "Quality",
@@ -20604,6 +20610,9 @@
       ]
     },
     "AthenaCharacter:cid_266_athena_commando_f_llamarider": {
+      "builtInEmotes": [
+        "AthenaDance:eid_llamarider_glitter"
+      ],
       "class": "AthenaCharacterItemDefinition",
       "name": "Yee-Haw!",
       "rarity": "Quality",
@@ -22871,12 +22880,18 @@
       "set": "CyberKarate"
     },
     "AthenaCharacter:cid_474_athena_commando_m_lasagna": {
+      "builtInEmotes": [
+        "AthenaDance:eid_lasagnaflex"
+      ],
       "class": "AthenaCharacterItemDefinition",
       "name": "Major Lazer",
       "rarity": "Quality",
       "set": "Lasagna"
     },
     "AthenaCharacter:cid_475_athena_commando_m_multibot": {
+      "builtInEmotes": [
+        "AthenaDance:eid_suckerpunch"
+      ],
       "class": "AthenaCharacterItemDefinition",
       "name": "Mecha Team Leader",
       "rarity": "Quality",
@@ -22913,6 +22928,9 @@
       "set": "WorldCup2019"
     },
     "AthenaCharacter:cid_479_athena_commando_f_davinci": {
+      "builtInEmotes": [
+        "AthenaDance:eid_davinci"
+      ],
       "class": "AthenaCharacterItemDefinition",
       "name": "Glow",
       "rarity": "Fine",
@@ -23645,6 +23663,9 @@
       "rarity": "Sturdy"
     },
     "AthenaCharacter:cid_534_athena_commando_m_peelymech": {
+      "builtInEmotes": [
+        "AthenaDance:eid_mechpeely"
+      ],
       "class": "AthenaCharacterItemDefinition",
       "name": "P-1000",
       "rarity": "Quality",
@@ -24421,6 +24442,9 @@
       ]
     },
     "AthenaCharacter:cid_602_athena_commando_m_nanasplit": {
+      "builtInEmotes": [
+        "AthenaDance:eid_peelybones"
+      ],
       "class": "AthenaCharacterItemDefinition",
       "name": "Peely Bone",
       "rarity": "Quality",
@@ -24489,6 +24513,9 @@
       "set": "WaterBike"
     },
     "AthenaCharacter:cid_608_athena_commando_f_modernwitch": {
+      "builtInEmotes": [
+        "AthenaDance:eid_switchthewitch"
+      ],
       "class": "AthenaCharacterItemDefinition",
       "name": "Hemlock",
       "rarity": "Quality",
@@ -24881,12 +24908,18 @@
       ]
     },
     "AthenaCharacter:cid_643_athena_commando_m_ornamentsoldier": {
+      "builtInEmotes": [
+        "AthenaDance:eid_treelightpose"
+      ],
       "class": "AthenaCharacterItemDefinition",
       "name": "Lt. Evergreen",
       "rarity": "Quality",
       "set": "TreeSmell"
     },
     "AthenaCharacter:cid_644_athena_commando_m_cattus": {
+      "builtInEmotes": [
+        "AthenaDance:eid_cattusroar"
+      ],
       "class": "AthenaCharacterItemDefinition",
       "name": "The Devourer",
       "rarity": "Quality",
@@ -25394,6 +25427,9 @@
       "set": "HiddenCollection"
     },
     "AthenaCharacter:cid_690_athena_commando_f_photographer": {
+      "builtInEmotes": [
+        "AthenaDance:eid_photographer"
+      ],
       "class": "AthenaCharacterItemDefinition",
       "name": "Skye",
       "rarity": "Quality",
@@ -25415,6 +25451,9 @@
       ]
     },
     "AthenaCharacter:cid_691_athena_commando_f_tntina": {
+      "builtInEmotes": [
+        "AthenaDance:eid_tntina"
+      ],
       "class": "AthenaCharacterItemDefinition",
       "name": "TNTina",
       "rarity": "Quality",
@@ -25461,6 +25500,9 @@
       ]
     },
     "AthenaCharacter:cid_693_athena_commando_m_buffcat": {
+      "builtInEmotes": [
+        "AthenaDance:eid_buffcat"
+      ],
       "class": "AthenaCharacterItemDefinition",
       "name": "Meowscles",
       "rarity": "Quality",
@@ -25896,6 +25938,9 @@
       "rarity": "Sturdy"
     },
     "AthenaCharacter:cid_712_athena_commando_m_spy": {
+      "builtInEmotes": [
+        "AthenaDance:eid_spymale"
+      ],
       "class": "AthenaCharacterItemDefinition",
       "name": "Hugo",
       "rarity": "Sturdy",
@@ -26327,6 +26372,9 @@
       "rarity": "Fine"
     },
     "AthenaCharacter:cid_751_athena_commando_f_neoncatspy": {
+      "builtInEmotes": [
+        "AthenaDance:eid_neoncatspy"
+      ],
       "class": "AthenaCharacterItemDefinition",
       "name": "Vix",
       "rarity": "Quality",
@@ -26742,6 +26790,9 @@
       ]
     },
     "AthenaCharacter:cid_776_athena_commando_m_professorpup": {
+      "builtInEmotes": [
+        "AthenaDance:eid_professorpup"
+      ],
       "class": "AthenaCharacterItemDefinition",
       "name": "Kit",
       "rarity": "Quality",
@@ -27523,6 +27574,9 @@
       "set": "LlamaWarrior"
     },
     "AthenaCharacter:cid_833_athena_commando_f_triplescoop": {
+      "builtInEmotes": [
+        "AthenaDance:eid_triplescoop"
+      ],
       "class": "AthenaCharacterItemDefinition",
       "name": "Derby Dynamo",
       "rarity": "Quality",
@@ -27613,6 +27667,9 @@
       ]
     },
     "AthenaCharacter:cid_839_athena_commando_f_hightowersquash": {
+      "builtInEmotes": [
+        "AthenaDance:eid_hightowersquash"
+      ],
       "class": "AthenaCharacterItemDefinition",
       "name": "Storm",
       "rarity": "Quality",
@@ -27635,6 +27692,9 @@
       ]
     },
     "AthenaCharacter:cid_840_athena_commando_m_hightowergrape": {
+      "builtInEmotes": [
+        "AthenaDance:eid_hightowergrape"
+      ],
       "class": "AthenaCharacterItemDefinition",
       "name": "Groot",
       "rarity": "Quality",
@@ -27656,6 +27716,9 @@
       ]
     },
     "AthenaCharacter:cid_841_athena_commando_m_hightowerwasabi": {
+      "builtInEmotes": [
+        "AthenaDance:eid_hightowerwasabi"
+      ],
       "class": "AthenaCharacterItemDefinition",
       "name": "Wolverine",
       "rarity": "Quality",
@@ -27679,6 +27742,9 @@
       ]
     },
     "AthenaCharacter:cid_842_athena_commando_f_hightowerhoneydew": {
+      "builtInEmotes": [
+        "AthenaDance:eid_hightowerhoneydew"
+      ],
       "class": "AthenaCharacterItemDefinition",
       "name": "Jennifer Walters",
       "rarity": "Quality",
@@ -27712,6 +27778,9 @@
       ]
     },
     "AthenaCharacter:cid_843_athena_commando_m_hightowertomato_casual": {
+      "builtInEmotes": [
+        "AthenaDance:eid_hightowertomato"
+      ],
       "class": "AthenaCharacterItemDefinition",
       "name": "Tony Stark",
       "rarity": "Quality",
@@ -27744,6 +27813,9 @@
       ]
     },
     "AthenaCharacter:cid_844_athena_commando_f_hightowermango": {
+      "builtInEmotes": [
+        "AthenaDance:eid_hightowermango"
+      ],
       "class": "AthenaCharacterItemDefinition",
       "name": "Mystique",
       "rarity": "Quality",
@@ -27766,6 +27838,9 @@
       ]
     },
     "AthenaCharacter:cid_845_athena_commando_m_hightowertapas": {
+      "builtInEmotes": [
+        "AthenaDance:eid_hightowertapas"
+      ],
       "class": "AthenaCharacterItemDefinition",
       "name": "Thor",
       "rarity": "Quality",
@@ -27798,6 +27873,9 @@
       ]
     },
     "AthenaCharacter:cid_846_athena_commando_m_hightowerdate": {
+      "builtInEmotes": [
+        "AthenaDance:eid_hightowerdate"
+      ],
       "class": "AthenaCharacterItemDefinition",
       "name": "Doctor Doom",
       "rarity": "Quality",
@@ -27876,6 +27954,9 @@
       "set": "SpiderCrime"
     },
     "AthenaCharacter:cid_855_athena_commando_m_elastic": {
+      "builtInEmotes": [
+        "AthenaDance:eid_elastic"
+      ],
       "class": "AthenaCharacterItemDefinition",
       "name": "Hunter",
       "pickedVariants": {
@@ -28055,6 +28136,9 @@
       ]
     },
     "AthenaCharacter:cid_856_athena_commando_m_elastic_b": {
+      "builtInEmotes": [
+        "AthenaDance:eid_elastic"
+      ],
       "class": "AthenaCharacterItemDefinition",
       "name": "Hypersonic",
       "pickedVariants": {
@@ -28234,6 +28318,9 @@
       ]
     },
     "AthenaCharacter:cid_857_athena_commando_m_elastic_c": {
+      "builtInEmotes": [
+        "AthenaDance:eid_elastic"
+      ],
       "class": "AthenaCharacterItemDefinition",
       "name": "Blastoff",
       "pickedVariants": {
@@ -28413,6 +28500,9 @@
       ]
     },
     "AthenaCharacter:cid_858_athena_commando_m_elastic_d": {
+      "builtInEmotes": [
+        "AthenaDance:eid_elastic"
+      ],
       "class": "AthenaCharacterItemDefinition",
       "name": "Wanderlust",
       "pickedVariants": {
@@ -28592,6 +28682,9 @@
       ]
     },
     "AthenaCharacter:cid_859_athena_commando_m_elastic_e": {
+      "builtInEmotes": [
+        "AthenaDance:eid_elastic"
+      ],
       "class": "AthenaCharacterItemDefinition",
       "name": "The Mighty Volt",
       "pickedVariants": {
@@ -28771,6 +28864,9 @@
       ]
     },
     "AthenaCharacter:cid_860_athena_commando_f_elastic": {
+      "builtInEmotes": [
+        "AthenaDance:eid_elastic"
+      ],
       "class": "AthenaCharacterItemDefinition",
       "name": "Dynamo Dancer",
       "pickedVariants": {
@@ -28950,6 +29046,9 @@
       ]
     },
     "AthenaCharacter:cid_861_athena_commando_f_elastic_b": {
+      "builtInEmotes": [
+        "AthenaDance:eid_elastic"
+      ],
       "class": "AthenaCharacterItemDefinition",
       "name": "Backlash",
       "pickedVariants": {
@@ -29129,6 +29228,9 @@
       ]
     },
     "AthenaCharacter:cid_862_athena_commando_f_elastic_c": {
+      "builtInEmotes": [
+        "AthenaDance:eid_elastic"
+      ],
       "class": "AthenaCharacterItemDefinition",
       "name": "Firebrand",
       "pickedVariants": {
@@ -29308,6 +29410,9 @@
       ]
     },
     "AthenaCharacter:cid_863_athena_commando_f_elastic_d": {
+      "builtInEmotes": [
+        "AthenaDance:eid_elastic"
+      ],
       "class": "AthenaCharacterItemDefinition",
       "name": "Polarity",
       "pickedVariants": {
@@ -29487,6 +29592,9 @@
       ]
     },
     "AthenaCharacter:cid_864_athena_commando_f_elastic_e": {
+      "builtInEmotes": [
+        "AthenaDance:eid_elastic"
+      ],
       "class": "AthenaCharacterItemDefinition",
       "name": "Joltara",
       "pickedVariants": {
@@ -30156,6 +30264,9 @@
       ]
     },
     "AthenaCharacter:cid_904_athena_commando_m_jekyll": {
+      "builtInEmotes": [
+        "AthenaDance:eid_manandmonster"
+      ],
       "class": "AthenaCharacterItemDefinition",
       "name": "The Good Doctor",
       "rarity": "Quality",
@@ -30559,6 +30670,9 @@
       ]
     },
     "AthenaCharacter:cid_934_athena_commando_m_vertigo": {
+      "builtInEmotes": [
+        "AthenaDance:eid_vertigo"
+      ],
       "class": "AthenaCharacterItemDefinition",
       "name": "Venom",
       "rarity": "Quality",
@@ -32506,6 +32620,9 @@
       ]
     },
     "AthenaCharacter:cid_962_athena_commando_m_flapjackwrangler": {
+      "builtInEmotes": [
+        "AthenaDance:eid_gunspinnerteacup"
+      ],
       "class": "AthenaCharacterItemDefinition",
       "name": "Mancake",
       "rarity": "Quality",
@@ -32530,6 +32647,9 @@
       ]
     },
     "AthenaCharacter:cid_963_athena_commando_f_lexa": {
+      "builtInEmotes": [
+        "AthenaDance:eid_lexa"
+      ],
       "class": "AthenaCharacterItemDefinition",
       "name": "Lexa",
       "rarity": "Quality",
@@ -32603,6 +32723,9 @@
       ]
     },
     "AthenaCharacter:cid_966_athena_commando_m_futuresamurai": {
+      "builtInEmotes": [
+        "AthenaDance:eid_futuresamurai"
+      ],
       "class": "AthenaCharacterItemDefinition",
       "name": "Kondor",
       "rarity": "Quality",
@@ -32939,6 +33062,9 @@
       "set": "WarDefeat"
     },
     "AthenaCharacter:cid_991_athena_commando_m_nightmare_nm1c8": {
+      "builtInEmotes": [
+        "AthenaDance:eid_nightmare_ms3aq"
+      ],
       "class": "AthenaCharacterItemDefinition",
       "name": "Predator",
       "rarity": "Fine",
@@ -33880,6 +34006,9 @@
       "set": "BeYours"
     },
     "AthenaCharacter:cid_a_023_athena_commando_m_skirmish_w1n7h": {
+      "builtInEmotes": [
+        "AthenaDance:eid_skirmishmale_fgpj3"
+      ],
       "class": "AthenaCharacterItemDefinition",
       "name": "Ryu",
       "rarity": "Quality",
@@ -33900,6 +34029,9 @@
       ]
     },
     "AthenaCharacter:cid_a_024_athena_commando_f_skirmish_qw2bq": {
+      "builtInEmotes": [
+        "AthenaDance:eid_skirmishfemale_i5otj"
+      ],
       "class": "AthenaCharacterItemDefinition",
       "name": "Chun-Li",
       "rarity": "Quality",
@@ -33920,6 +34052,9 @@
       ]
     },
     "AthenaCharacter:cid_a_025_athena_commando_m_kepler_uen6v": {
+      "builtInEmotes": [
+        "AthenaDance:eid_keplermale_oqs83"
+      ],
       "class": "AthenaCharacterItemDefinition",
       "name": "Xenomorph",
       "rarity": "Quality",
@@ -34135,6 +34270,9 @@
       ]
     },
     "AthenaCharacter:cid_a_038_athena_commando_f_towersentinel": {
+      "builtInEmotes": [
+        "AthenaDance:eid_towersentinel"
+      ],
       "class": "AthenaCharacterItemDefinition",
       "name": "Spire Assassin",
       "rarity": "Fine",
@@ -34208,6 +34346,9 @@
       ]
     },
     "AthenaCharacter:cid_a_041_athena_commando_m_cubeninja": {
+      "builtInEmotes": [
+        "AthenaDance:eid_cloudfloat"
+      ],
       "class": "AthenaCharacterItemDefinition",
       "name": "Raz",
       "rarity": "Fine",
@@ -34230,6 +34371,9 @@
       ]
     },
     "AthenaCharacter:cid_a_042_athena_commando_f_scholar": {
+      "builtInEmotes": [
+        "AthenaDance:eid_scholar"
+      ],
       "class": "AthenaCharacterItemDefinition",
       "name": "Isabelle",
       "rarity": "Quality",
@@ -50960,6 +51104,9 @@
       ]
     },
     "AthenaPickaxe:pickaxe_id_508_historianmale_6bqsw": {
+      "builtInEmotes": [
+        "AthenaDance:eid_historian_2tef8"
+      ],
       "class": "AthenaPickaxeItemDefinition",
       "name": "Leviathan Axe",
       "rarity": "Quality",

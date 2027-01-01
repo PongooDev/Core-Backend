@@ -1902,6 +1902,10 @@ foreach (var file in provider.Files.Values.Where(f => f.Extension == "uasset"
     // bNeverPersisted (UFortItemDefinition, off by default for cosmetics): 11.00's synced emotes' halves (EID_HiFive_Sync,
     // EID_GoatDance_Sync and their owned versions), which the game plays and never saves to a profile.
     if (properties["bNeverPersisted"]?.GetValue<bool>() == true) ((SortedDictionary<string, object>)athenaCosmetics[cosmeticId])["neverPersisted"] = true;
+    // BuiltInEmotes: the emotes an outfit, a pickaxe or a pet brings with it (src/gamedata/builtinemotes.js).
+    var builtInEmotes = (properties["BuiltInEmotes"] as JsonArray ?? []).Select(emote => emote?["ObjectName"]?.GetValue<string>()?.Split('\'').ElementAtOrDefault(1)).OfType<string>()
+        .Select(emote => $"AthenaDance:{emote.ToLowerInvariant()}").ToList();
+    if (builtInEmotes.Count > 0) ((SortedDictionary<string, object>)athenaCosmetics[cosmeticId])["builtInEmotes"] = builtInEmotes;
     // Its set (the Cosmetics.Set.* gameplay tag's last part: 12.00's Tek, Terra and their gear are FalseEvolution), which the
     // item shop groups a day's featured offers by where the season's history records no tiles (store/itemshop.js).
     if (Strings(properties["GameplayTags"]).FirstOrDefault(tag => tag.StartsWith("Cosmetics.Set.", StringComparison.Ordinal)) is { } setTag)

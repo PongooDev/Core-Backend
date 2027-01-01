@@ -1,6 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { inBuild } from "../src/builds/context.js";
+import { athenaCosmetics } from "../src/gamedata/athena.js";
 import { builtInEmotesOf, isBuiltInEmote } from "../src/gamedata/builtinemotes.js";
+import { dataBuilds } from "../src/gamedata/read.js";
 import { get, post, send, startBackend, userLogin } from "./helpers.js";
 
 // Core-Backend #586: the outfits' built-in emotes with any outfit (gamedata/builtinemotes.js, profiles/athena.js).
@@ -32,6 +35,25 @@ test("an outfit's built-in emotes are its definition's", () => {
   assert.deepEqual(builtInEmotesOf("AthenaCharacter:constructor"), []);
   assert.deepEqual(builtInEmotesOf(undefined), []);
   assert.ok(isBuiltInEmote(photo) && !isBuiltInEmote("AthenaDance:eid_dancemoves"));
+});
+
+// #624: none a build's data marks as never kept in a locker is left out, but the halves of the synced emotes, the characters' copies
+// and two unfinished ones, which nothing brings.
+test("every build's built-in emotes come with a cosmetic that build has", () => {
+  const noOwner = /_(sync|syncowned|npc)(_|$)|^athenadance:eid_(holidaycracker_owned|clapandwave|talkinggesture)$/;
+  const counts = {};
+  for (const build of dataBuilds.filter((id) => Number(id) >= 10082788)) {
+    const cosmetics = inBuild(build, athenaCosmetics);
+    const brought = new Set(Object.keys(cosmetics).flatMap(builtInEmotesOf));
+    const marked = Object.keys(cosmetics).filter((id) => cosmetics[id]?.neverPersisted && cosmetics[id].class === "AthenaDanceItemDefinition").map((id) => id.toLowerCase()).filter((id) => !noOwner.test(id));
+    assert.deepEqual(marked.filter((id) => !brought.has(id)), [], build);
+    counts[build] = marked.length;
+  }
+  assert.deepEqual([counts[14113327], counts[15341163], counts[15526472], counts[15685441], counts[15987165]], [15, 32, 35, 38, 38]);
+  assert.deepEqual(builtInEmotesOf("AthenaCharacter:CID_833_Athena_Commando_F_TripleScoop"), ["athenadance:eid_triplescoop"]);
+  assert.deepEqual(builtInEmotesOf("AthenaCharacter:cid_a_041_athena_commando_m_cubeninja"), ["athenadance:eid_cloudfloat"]);
+  assert.deepEqual(builtInEmotesOf("AthenaPickaxe:pickaxe_id_508_historianmale_6bqsw"), ["athenadance:eid_historian_2tef8"]);
+  assert.deepEqual(builtInEmotesOf("AthenaBackpack:petcarrier_015_cosmos"), ["athenadance:eid_cosmospet"]);
 });
 
 test("the switch puts an owned outfit's emote in the locker, and takes back only what it gave", async () => {
