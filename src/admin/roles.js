@@ -160,7 +160,7 @@ export function refusal(role, method, path, body) {
 // What an answer leaves out for a role: where things are on the host's PC and network, and players' addresses, machines and
 // own emails. Emptied rather than removed, so the page that shows them still works.
 const hiddenKeys = new Set(["dataDir", "node", "contactEmail", "lastAddress", "hardware", "lastIp", "allowedIp", "publicAddress", "serverAddress", "portalUrl",
-  "allowedHostingIps", "regionHostingIps", "regionPingServers", "customMatchServers", "serverGameModes", "partyRoyaleShows", "radioMusic", "creativeVideos", "cheatAccounts"]);
+  "allowedHostingIps", "regionHostingIps", "regionPingServers", "customMatchServers", "serverGameModes", "partyRoyaleShows", "radioMusic", "creativeVideos", "cheatAccounts", "alwaysAllowed"]);
 // Sentences that can name an address or a file.
 const spokenKeys = new Set(["errorMessage", "warning", "damaged"]);
 const emptied = (value) => (Array.isArray(value) ? [] : typeof value === "string" ? "" : value && typeof value === "object" ? {} : value);

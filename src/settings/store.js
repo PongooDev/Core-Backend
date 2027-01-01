@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { readJson, writeJson } from "../json-file.js";
 import { defaultHostingIps, hostingIp, hostingIps } from "../network.js";
+import { maxMaintenanceMessage } from "../services/lightswitch/maintenance.js";
 import { battlePassRewardsValue } from "../battlepass/rewards.js";
 import { defaultBattlePass, sanitizeBattlePass } from "../battlepass/season1.js";
 import { defaultContentUpdates, sanitizeContentUpdates } from "../events/contentupdates.js";
@@ -407,6 +408,11 @@ const defaults = {
   // gameserver asks for each player before it runs their "cheat" command, and again every 30 seconds.
   cheats: "everyone",
   cheatAccounts: [],
+  // Maintenance (Core-Backend #620, services/lightswitch/maintenance.js): off. until: an ISO time shown to players; it ends nothing by
+  // itself. endMatches: whether players in a match are signed out too.
+  maintenance: { enabled: false, message: "", until: null, endMatches: false },
+  // Who gets in during it (accounts/always.js): accounts by id or display name, and the backend's own PC.
+  alwaysAllowed: { accounts: [], thisPc: true },
   // Support-A-Creator's creators (store/creators.js, Core-Backend #349): each {id, accountId, code, enabled, added}, the
   // codes 6.02 and later players may enter in the item shop's Support a Creator. None by default, which leaves the
   // feature off, as the game ships it. A creator is paid creatorPayoutPercent of what a supporter spends in the item shop
@@ -861,6 +867,17 @@ function cheatAccounts(list) {
   return result;
 }
 
+// What was sent of maintenance and alwaysAllowed over what is kept; anything of the wrong kind leaves the kept one.
+const bool = (value, kept) => (typeof value === "boolean" ? value : kept);
+function maintenanceValue(value, kept) {
+  if (!value || typeof value !== "object") return { ...kept };
+  const end = value.until === null || value.until === "" ? null : typeof value.until === "string" && Number.isFinite(Date.parse(value.until)) ? new Date(value.until).toISOString() : kept.until;
+  return { enabled: bool(value.enabled, kept.enabled), message: typeof value.message === "string" ? value.message.trim().slice(0, maxMaintenanceMessage) : kept.message,
+    until: end, endMatches: bool(value.endMatches, kept.endMatches) };
+}
+export const maxAlwaysAllowed = 200;
+const alwaysAllowedValue = (value, kept) => ({ accounts: [...(cheatAccounts(value?.accounts) ?? kept.accounts)].slice(0, maxAlwaysAllowed), thisPc: bool(value?.thisPc, kept.thisPc) });
+
 // The Storm Shields by their outpost item (UFortZoneTheme CloudSaveItemDefinition, OutpostCore_PvE_01..04).
 export const stormShields = {
   stonewood: "Outpost:outpostcore_pve_01",
@@ -1227,6 +1244,8 @@ export function createSettingsStore(dataDir) {
       settings.structureLimits = structureLimits(loaded.structureLimits);
       settings.cheats = cheatMode(loaded.cheats) ?? defaults.cheats;
       settings.cheatAccounts = cheatAccounts(loaded.cheatAccounts) ?? [];
+      settings.maintenance = maintenanceValue(loaded.maintenance, defaults.maintenance);
+      settings.alwaysAllowed = alwaysAllowedValue(loaded.alwaysAllowed, defaults.alwaysAllowed);
       settings.creators = sanitizeCreators(loaded.creators) ?? withLegacyNames([], sanitizeCreatorNames(loaded.creatorNames) ?? []);
       delete settings.creatorNames;
       settings.creativePublishAccounts = sanitizePublishAccounts(loaded.creativePublishAccounts) ?? [];
@@ -1376,6 +1395,8 @@ export function createSettingsStore(dataDir) {
         structureLimits: { ...settings.structureLimits },
         battleRoyaleRewards: JSON.parse(JSON.stringify(settings.battleRoyaleRewards)),
         cheatAccounts: [...settings.cheatAccounts],
+        maintenance: { ...settings.maintenance },
+        alwaysAllowed: { ...settings.alwaysAllowed, accounts: [...settings.alwaysAllowed.accounts] },
         creators: (settings.creators ?? []).map((creator) => ({ ...creator })),
         creativePublishAccounts: [...(settings.creativePublishAccounts ?? [])],
         epicEventOverrides: JSON.parse(JSON.stringify(settings.epicEventOverrides ?? {})),
@@ -1452,6 +1473,8 @@ export function createSettingsStore(dataDir) {
       settings.structureLimits = structureLimits(partial.structureLimits, settings.structureLimits);
       settings.cheats = cheatMode(partial.cheats) ?? settings.cheats;
       settings.cheatAccounts = cheatAccounts(partial.cheatAccounts) ?? settings.cheatAccounts;
+      settings.maintenance = maintenanceValue(partial.maintenance, settings.maintenance);
+      settings.alwaysAllowed = alwaysAllowedValue(partial.alwaysAllowed, settings.alwaysAllowed);
       if (partial.creators !== undefined) settings.creators = sanitizeCreators(partial.creators) ?? settings.creators ?? [];
       settings.creativePublishAccounts = sanitizePublishAccounts(partial.creativePublishAccounts) ?? settings.creativePublishAccounts ?? [];
       // The old way (config.json's creatorNames, scripts): the creators without an account become these names.

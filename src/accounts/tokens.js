@@ -171,6 +171,8 @@ export function createTokenStore(dataDir, { maxClients = maxClientTokens, maxPer
       lastSeen.set(accountId, Date.now());
     },
     lastSeen: (accountId) => lastSeen.get(accountId) ?? null,
+    // The accounts seen since a moment (accounts/online.js).
+    seenSince: (since) => [...lastSeen].filter(([, at]) => at >= since).map(([accountId]) => accountId),
 
     find(token) {
       const session = access.get(token);

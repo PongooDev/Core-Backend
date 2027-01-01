@@ -5,6 +5,8 @@ import { createBanStore } from "./accounts/bans.js";
 import { createPrivacyStore } from "./accounts/privacy.js";
 import { createExchangeCodeStore } from "./accounts/exchange-codes.js";
 import { createResetTokenStore } from "./accounts/reset-tokens.js";
+import { createAlwaysAllowed } from "./accounts/always.js";
+import { createOnlinePlayers } from "./accounts/online.js";
 import { createSettingsStore } from "./settings/store.js";
 import { createReportStore } from "./reports/store.js";
 import { configureItemShop, configureSeasonStarts } from "./store/itemshop.js";
@@ -113,6 +115,7 @@ import { createTransferRequests } from "./profiletransfer/requests.js";
 import { isProfileUpload, profileTransferRoutes } from "./services/core/profiletransfer.js";
 import { profileTransferAdminRoutes } from "./admin/profiletransfer.js";
 import { createPartyStore, partyRoutes } from "./services/party/parties.js";
+import { createMaintenance } from "./services/lightswitch/maintenance.js";
 import { lightswitchRoutes } from "./services/lightswitch/status.js";
 import { channelsRoutes } from "./services/channels/settings.js";
 import { sessionRoutes } from "./services/matchmaking/sessions.js";
@@ -169,7 +172,7 @@ export function createContext(config) {
   if (config.allowRegistration !== undefined) settings.update({ allowRegistration: config.allowRegistration });
   if (config.allowAutoRegistration !== undefined) settings.update({ allowAutoRegistration: config.allowAutoRegistration });
   if (config.seasonalEvents !== undefined) settings.update({ seasonalEvents: config.seasonalEvents });
-  for (const key of ["battleRoyaleVbucks", "battleRoyaleRewards", "vbucksPerKill", "vbucksPerWin", "structureLimit", "structureLimits", "cheats", "cheatAccounts", "creatorNames", "creators", "creatorPayoutPercent", "creatorTwitchPrimePacks", "creativePublishAccounts", "hideEmptyEventsTab",
+  for (const key of ["battleRoyaleVbucks", "battleRoyaleRewards", "vbucksPerKill", "vbucksPerWin", "structureLimit", "structureLimits", "cheats", "cheatAccounts", "maintenance", "alwaysAllowed", "creatorNames", "creators", "creatorPayoutPercent", "creatorTwitchPrimePacks", "creativePublishAccounts", "hideEmptyEventsTab",
     "vivoxVoice", "matchmakingGatherSeconds", "warmupSeconds", "lateJoin", "bots", "regionFallback", "vbuckPacks", "crewMonth", "purchaseMode", "communityVote", "twitchPrimePack", "builtInEmotes", "exclusiveItems", "unreleasedIslands", "hiddenCreativeItems", "creativeWeapons", "creativeItems", "extraPacks", "superchargedXp", "creativeEarlyAccess", "radioOlderStreams", "radioMusic", "partyRoyaleShows", "matchStartCountdown", "matchStartBufferSeconds", "serverRegions", "allowedBuilds", "defaultFoundersAccess", "remoteAdmin", "events", "battlepass", "matchmakingModes", "ltmOriginalDates", "allGameModes", "ltmCloseEncounters", "fortnitemaresReplacesDefaults", "fortnitemaresOutage", "lockEventPlaylists", "serverLimits", "regionHostingIps", "regionPingServers", "customMatchServers", "customMatchFallback", "customMatchNoRewards", "serverGameModes", "gifting", "giftingFriendDays", "giftingDailyLimit", "giftingBattlePass", "giftingYourself", "giftingOriginalDates"]) {
     if (config[key] !== undefined) settings.update({ [key]: config[key] });
   }
@@ -219,7 +222,7 @@ export function createContext(config) {
   });
   const captainOf = (accountId) => parties.of(accountId)?.members.find((member) => member.role === "CAPTAIN")?.account_id ?? null;
   const purchaseCodes = createPurchaseCodeStore(config.dataDir);
-  return {
+  const context = {
     accounts,
     bans,
     tokens,
@@ -312,6 +315,14 @@ export function createContext(config) {
     backups: createBackupService(config.dataDir),
     config
   };
+  context.always = createAlwaysAllowed(context);
+  context.players = createOnlinePlayers(context);
+  context.maintenance = createMaintenance({ ...context, kick: (account) => {
+    tokens.revokeAccount(account.id);
+    context.xmpp.kick(account.id);
+    context.stomp.kick(account.id);
+  } });
+  return context;
 }
 
 export function createApp(config, context = createContext(config)) {

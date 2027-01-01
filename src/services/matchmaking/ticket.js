@@ -52,7 +52,7 @@ export function ticketParty(named, { accountId, bucketId, build, parties }) {
 }
 
 export function ticketRoutes({ tokens, accounts, sessions, matchmaker, settings, network, tournaments, tournamentEntries, arena, profiles, stomp, parties = null,
-  linkChoices = createLinkChoices() }) {
+  linkChoices = createLinkChoices(), maintenance = null }) {
   const router = express.Router();
   const base = "/fortnite/api/game/v2/matchmakingservice/ticket";
   const serviceUrl = (req) => {
@@ -76,6 +76,11 @@ export function ticketRoutes({ tokens, accounts, sessions, matchmaker, settings,
     if (!allowsBuild(allowedBuilds, currentBuild())) {
       log("Matchmaking", `Refused ${accountId}'s ticket on Fortnite ${buildName(ownBuild(req))}: not an allowed build (admin panel, Settings)`);
       return buildNotAllowed(res, allowedBuilds, ownBuild(req));
+    }
+    // Maintenance (Core-Backend #620): a player the lightswitch hasn't signed out of the lobby yet.
+    if (maintenance?.refusesMatch(accounts?.get?.(accountId), requestAddress(req))) {
+      log("Matchmaking", `Refused ${accountId}'s ticket: maintenance is on (admin panel, Settings)`);
+      return sendError(res, 400, "errors.com.epicgames.fortnite.matchmaking_disabled", "Matchmaking is disabled during maintenance");
     }
     // A ticket by link code (12.50's StartMatchmakingByLinkCode: the Party Royale bus; 12.30's Matchmaking Portal for a
     // published island) names NoPlaylist and the code in player.option.creative.islandCode; the code's playlist is the

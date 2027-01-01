@@ -56,6 +56,7 @@ import {
 } from "../services/content/pages.js";
 import { maxNewsImageBytes, maxNewsImagePixels, newsImageSizes, newsImageValue, pruneNewsImages, saveNewsImage } from "../services/content/images.js";
 import { playlistImageModes } from "../services/content/playlistimages.js";
+import { maxMaintenanceMessage } from "../services/lightswitch/maintenance.js";
 import { maxOwnItems, ownItemName, ownItemsValue, ownItemVersions } from "../events/creativeownitems.js";
 import { creativeVideosProblem, creativeVideosValue, epicVideoEntry, epicVideoId } from "../services/content/creativevideos.js";
 import { epicVideoThere, videoAddressProblem } from "../proxy.js";
@@ -84,7 +85,7 @@ import { changeMainQuest, mainQuests } from "./mainquests.js";
 import { stormDestructionStatus } from "../events/stormdestruction.js";
 import { playlistTeamsOf } from "../matchmaking/service.js";
 import { convertLeftoverStormTickets } from "../events/stormllamas.js";
-import { arenaDivisionHypeValue, arenaScoringValue, defaultArenaDivisionHype, defaultArenaScoring, maxArenaPoints, defaultBots, defaultEvents, defaultMatchmakingModes, defaultServerLimits, defaultWarmupSeconds, maxArenaDivisionHype, maxSidebarWidth, minSidebarWidth, sidebarWidthValue } from "../settings/store.js";
+import { arenaDivisionHypeValue, arenaScoringValue, defaultArenaDivisionHype, defaultArenaScoring, maxArenaPoints, defaultBots, defaultEvents, defaultMatchmakingModes, defaultServerLimits, defaultWarmupSeconds, maxAlwaysAllowed, maxArenaDivisionHype, maxSidebarWidth, minSidebarWidth, sidebarWidthValue } from "../settings/store.js";
 import { calendarCacheMinutes } from "../services/fortnite/calendar.js";
 import { defaultBattlePass, enrichedMilestones } from "../battlepass/season1.js";
 import { bundleTiers, seasonPassConfig, seasonTiers, tierPrice } from "../battlepass/season2.js";
@@ -130,6 +131,25 @@ export const singleGrantConfirm = 10;
 
 const categoryOrder = (key) => categories.findIndex(([category]) => category === key);
 const invalid = (res, message) => sendError(res, 400, "errors.com.epicgames.common.invalid_parameter", message);
+
+// What is wrong with a sent maintenance or alwaysAllowed (settings/store.js), or null.
+function maintenanceProblem({ maintenance, alwaysAllowed } = {}) {
+  const isObject = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
+  const notSwitch = (value) => value !== undefined && typeof value !== "boolean";
+  if (maintenance !== undefined) {
+    if (!isObject(maintenance) || notSwitch(maintenance.enabled) || notSwitch(maintenance.endMatches)) return "maintenance must be { enabled, message, until, endMatches }";
+    const { message, until } = maintenance;
+    if (message !== undefined && (typeof message !== "string" || message.trim().length > maxMaintenanceMessage)) return `The maintenance message must be text of at most ${maxMaintenanceMessage} characters`;
+    if (until !== undefined && until !== null && (typeof until !== "string" || (until && !Number.isFinite(Date.parse(until))))) return "The end of the maintenance must be a date and time, or null";
+  }
+  if (alwaysAllowed !== undefined) {
+    const list = isObject(alwaysAllowed) ? alwaysAllowed.accounts ?? [] : null;
+    if (!Array.isArray(list) || notSwitch(alwaysAllowed.thisPc) || list.length > maxAlwaysAllowed || !list.every((name) => typeof name === "string" && name.length <= 64)) {
+      return `alwaysAllowed must be { accounts, thisPc } with at most ${maxAlwaysAllowed} account ids or display names`;
+    }
+  }
+  return null;
+}
 const sum = (profile, templates) => Object.values(profile?.items ?? {})
   .filter((item) => templates.some((templateId) => templateId.toLowerCase() === item.templateId.toLowerCase()))
   .reduce((total, item) => total + item.quantity, 0);
@@ -1779,6 +1799,9 @@ export function adminRoutes(context) {
         return invalid(res, "extraPacks must be null or { offerId: true or false } of the packs /admin/api/shop lists");
       }
     }
+    const problem = maintenanceProblem(req.body);
+    if (problem) return invalid(res, problem);
+    const before = settings.get().maintenance;
     const updated = settings.update({
       requirePassword: req.body?.requirePassword,
       allowRegistration: req.body?.allowRegistration,
@@ -1795,6 +1818,8 @@ export function adminRoutes(context) {
       structureLimits: req.body?.structureLimits,
       cheats: req.body?.cheats,
       cheatAccounts: req.body?.cheatAccounts,
+      maintenance: req.body?.maintenance,
+      alwaysAllowed: req.body?.alwaysAllowed,
       creatorNames: req.body?.creatorNames,
       creatorPayoutPercent: req.body?.creatorPayoutPercent,
       creatorTwitchPrimePacks: req.body?.creatorTwitchPrimePacks,
@@ -1840,6 +1865,7 @@ export function adminRoutes(context) {
       allowedBuilds: req.body?.allowedBuilds,
       sidebarWidth: req.body?.sidebarWidth
     });
+    context.maintenance?.changed(before);
     const net = network?.settings?.() ?? {};
     const resInfo = network?.resolution?.() ?? {};
     res.json({

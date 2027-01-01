@@ -405,7 +405,7 @@ const hotfixedLootWeightsSection = (weights) => (weights.length
 // the game's own Vivox at Core's emulator. Nothing for older builds (their URL is in the exe) or while the admin panel's
 // Voice chat (Vivox) switch is off, which leaves the file as it was. 8.20 and later read [VoiceChat.Vivox] from the
 // engine ini instead, so theirs goes in DefaultEngine.ini (vivox/service.js engineSection).
-function systemFiles(req, network = defaultNetwork, settings = null, vivox = null, islandLinks = null, gameserver = false, unvaulting = null, hasFriends = false, hasFinaleServer = true) {
+function systemFiles(req, network = defaultNetwork, settings = null, vivox = null, islandLinks = null, gameserver = false, unvaulting = null, hasFriends = false, hasFinaleServer = true, maintenance = null) {
   const address = network.reachableAddress(req);
   const port = req.socket.localPort;
   const proxied = httpsProxied(req);
@@ -422,7 +422,7 @@ function systemFiles(req, network = defaultNetwork, settings = null, vivox = nul
   const game = gameFile(statsAnswerMinutes(build), [...shootingTestGlobals(build), ...forcedQueueGlobals(build), ...creativeAccessGlobals(build),
     ...wargamesGlobals(build)])
     + customKeySection(build)
-    + forcedQueueSection(build) + chatSection(build) + textHotfixSection(build, refusal)
+    + forcedQueueSection(build) + chatSection(build) + textHotfixSection(build, refusal, gameserver ? null : maintenance?.text())
     // 10.40's Save the World missions end at The End, not at the shipped 2019 date (events/theend.js theEndPvESection).
     + theEndPvESection(build)
     // 12.60's Kingsman vault: the Mantis game-feature plugin disabled (events/update1260.js).
@@ -477,7 +477,7 @@ const titleFileConfig = () => ({
   transports: {}
 });
 
-export function cloudStorageRoutes({ tokens, accounts, network, settings, vivox, islandLinks, unvaulting, friends, matchmaker }) {
+export function cloudStorageRoutes({ tokens, accounts, network, settings, vivox, islandLinks, unvaulting, friends, matchmaker, maintenance = null }) {
   const router = express.Router();
   // A gameserver logs in as its server account (CoreServer{n}) or takes the dedicated server client's token.
   const isGameserver = (session) => isDedicatedServerToken(session)
@@ -488,7 +488,7 @@ export function cloudStorageRoutes({ tokens, accounts, network, settings, vivox,
   // A player only gets the Zero Crisis Finale (16.00, 16.10) while a gameserver for it runs (events/zerocrisis.js); a gameserver gets the setting as it is.
   const hasFinaleServer = (req) => isGameserver(req.session) || !zeroCrisisOn(getBuild(req), settings?.get?.())
     || Boolean(matchmaker?.servesPlaylist(zeroCrisisPlaylist, getBuild(req)));
-  const filesOf = (req) => systemFiles(req, network, settings, vivox, islandLinks, isGameserver(req.session), unvaulting, hasFriends(req.session), hasFinaleServer(req));
+  const filesOf = (req) => systemFiles(req, network, settings, vivox, islandLinks, isGameserver(req.session), unvaulting, hasFriends(req.session), hasFinaleServer(req), maintenance);
 
   router.get("/fortnite/api/cloudstorage/system", requireAuth(tokens), (req, res) => {
     res.json(Object.entries(filesOf(req)).map(([filename, data]) => header(filename, data)));

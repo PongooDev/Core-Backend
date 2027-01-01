@@ -52,3 +52,7 @@ again at `cacheExpire`, so it is never later than the next store rotation.
 
 `src/services/fortnite/version.js` and `src/services/lightswitch/` answer the version check and service status; the
 "Allowed Builds" setting answers an unlisted build with "Update Required".
+
+Maintenance (`src/services/lightswitch/maintenance.js`, setting `maintenance`, off by default) answers the lightswitch DOWN
+for players, except those in a match and those `src/accounts/always.js` lets in. The game's texts for it are in its exe
+(1.7.2 to 16.10 alike); from 7.40 `texthotfix.js` puts the host's message in place of `ServiceDowntime`'s.

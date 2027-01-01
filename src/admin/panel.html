@@ -13907,6 +13907,68 @@ Each starts active; quests the account already has are left as they are.`, {
                 el("datalist", { id: "cheat-account-names" }, players.map((account) => el("option", { value: account.displayName }))))
             ];
           })());
+      // Core-Backend #620.
+      const panelMaintenance = el("section", { class: "panel" },
+          (() => {
+            const kept = settings.maintenance ?? {};
+            const toLocalInput = (iso) => { if (!iso) return ""; const d = new Date(iso); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16); };
+            const message = el("input", { class: "field", value: kept.message ?? "", maxlength: 200, placeholder: "e.g. We are updating the server.", "aria-label": "Maintenance message", style: "flex:1 1 320px;" });
+            const until = el("input", { class: "field", type: "datetime-local", value: toLocalInput(kept.until), "aria-label": "Expected end of the maintenance" });
+            return [
+              el("div", { class: "panel-head", style: "margin-bottom:8px" },
+                el("div", { class: "actions" },
+                  el("h2", { text: "Maintenance" }),
+                  kept.enabled ? chip("On", "warn") : chip("Off")),
+                toggleSwitch(kept.enabled === true, (checked) => save({ maintenance: { enabled: checked } }, checked ? "Maintenance on" : "Maintenance off"))),
+              el("p", { class: "note", text: "On, the game tells players who sign in that the servers are undergoing maintenance. Players in the lobby are signed out within about five minutes and can't start a match meanwhile; players in a match finish it first. Gameservers, Core Launcher, this panel and the players always let in (below) aren't affected. It stays on through a restart until you turn it off." }),
+              el("div", { class: "actions", style: "margin-top:12px; align-items:center; gap:8px; flex-wrap:wrap;" },
+                message, el("span", { class: "muted", text: "Expected end" }), until,
+                btn("Save", () => save({ maintenance: { message: message.value, until: until.value ? new Date(until.value).toISOString() : null } }, "Maintenance message saved"), "primary")),
+              el("p", { class: "note", style: "margin-top:8px;", text: "Shown from 7.40 on (older builds have only the game's own text), with the end in UTC. A game reads it as it starts, so one already open keeps the game's own text. Reaching the end doesn't turn maintenance off." }),
+              el("div", { class: "actions", style: "margin-top:12px; align-items:center;" },
+                toggleSwitch(kept.endMatches === true, (checked) => save({ maintenance: { endMatches: checked } }, checked ? "Maintenance signs players out of matches too" : "Players finish their match during maintenance")),
+                el("span", { class: "muted", text: "Also sign players out of their match and the lobby at once" }))
+            ];
+          })());
+      const panelAlwaysAllowed = el("section", { class: "panel", style: "margin-top:16px" },
+          (() => {
+            const allowedList = settings.alwaysAllowed?.accounts ?? [];
+            const thisPc = settings.alwaysAllowed?.thisPc !== false;
+            const players = (accountList ?? []).filter((account) => !account.isServer);
+            const accountOf = (entry) => players.find((account) => [account.id, account.displayName].some((name) => name.toLowerCase() === String(entry).toLowerCase())) ?? null;
+            const nameInput = el("input", { class: "field", list: "always-allowed-names", maxlength: 64, placeholder: "Display name or account id", "aria-label": "Account always let in", style: "flex:1 1 240px;" });
+            const addBtn = btn("Let in", () => {
+              const typed = nameInput.value.trim();
+              if (!typed) return toast("Enter a display name or account id", true);
+              const account = accountOf(typed);
+              save({ alwaysAllowed: { accounts: [...allowedList, account?.id ?? typed] } }, `${account?.displayName ?? typed} is always let in`);
+            }, "primary");
+            nameInput.addEventListener("keydown", (e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                addBtn.click();
+              }
+            });
+            return [
+              el("div", { class: "panel-head", style: "margin-bottom:8px" }, el("h2", { text: "Always Let In" })),
+              el("p", { class: "note", text: "These players sign in whatever the switches on this page say, and so do the accounts listed under Cheats." }),
+              el("div", { class: "actions", style: "margin-top:8px; gap:8px; flex-wrap:wrap;" },
+                allowedList.length ? allowedList.map((entry) => el("span", {
+                  class: "chip sky removable",
+                  title: "Click to remove",
+                  style: "display:inline-flex; align-items:center; padding:4px 10px;",
+                  onclick: () => save({ alwaysAllowed: { accounts: allowedList.filter((other) => other !== entry) } }, `${accountOf(entry)?.displayName ?? entry} is no longer always let in`)
+                },
+                  el("span", { text: accountOf(entry)?.displayName ?? entry }),
+                  el("span", { class: "remove-x", text: "✕" }))) : el("span", { class: "muted", text: "None yet." })),
+              el("div", { class: "actions", style: "margin-top:12px; align-items:center; width:100%" },
+                nameInput, addBtn,
+                el("datalist", { id: "always-allowed-names" }, players.map((account) => el("option", { value: account.displayName })))),
+              el("div", { class: "actions", style: "margin-top:12px; align-items:center;" },
+                toggleSwitch(thisPc, (checked) => save({ alwaysAllowed: { thisPc: checked } }, checked ? "This PC is always let in" : "This PC is treated as any other")),
+                el("span", { class: "muted", text: "Whoever plays on this PC. Turn it off to see what players see, or if they reach this PC through a tunnel that makes everyone look like this PC." }))
+            ];
+          })());
       const panelPortal = el("section", { class: "panel", style: "margin-top:16px" },
           el("div", { class: "panel-head" },
             el("h2", { text: "Player Web Portal" }),
@@ -13923,6 +13985,7 @@ Each starts active; quests the account already has are left as they are.`, {
       const settingsTabs = [
         ["general", "General & Access"],
         ["auth", "Authentication & Portal"],
+        ["availability", "Maintenance"],
         ["gameplay", "Gameplay, STW & Cosmetics"]
       ].filter(([key]) => !adminRole || key === "gameplay");
       if (!settingsTabs.some(([k]) => k === state.settingsSub)) state.settingsSub = settingsTabs[0][0];
@@ -13931,6 +13994,8 @@ Each starts active; quests the account already has are left as they are.`, {
         ? [panelAdmin, panelHosting, panelBuilds, panelCheats]
         : key === "auth"
           ? [panelPassword, panelHardwareId, panelNewLauncher, panelPortalReg, panelPortal]
+        : key === "availability"
+          ? [panelMaintenance, panelAlwaysAllowed]
           : [panelFounder, panelStormShield, panelTimeline, panelItemImages, panelTwitch, panelBuiltInCosmetics, panelUnreleasedIslands, panelHiddenCreativeItems, panelCreativeWeapons, panelCreativeItems, panelChapterTwoIntro, panelZeroCrisis, panelSuperchargedXp, panelRadio,
             // The videos folder and the voice server are the hosting PC's.
             ...(adminRole ? [] : [panelPartyRoyale, panelCreativeVideos, panelVoice])], (key) => { state.settingsSub = key; });

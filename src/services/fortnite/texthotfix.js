@@ -86,9 +86,16 @@ const loginRefusalFrom = 5046157; // 7.40
 const loginRefusal = (build, text) => (text && Number(build) >= loginRefusalFrom
   ? [{ namespace: "OnlineAccount", key: "FailedLoginMsg", native: "Unable to login to {0} servers. Please try again later.", text }] : []);
 
-// refusal: what a refused build's player is told (allowed.js buildRefusalText), or null.
-export function textHotfixSection(build, refusal = null) {
-  const own = [...textsOf(build), ...loginRefusal(build, refusal)];
+// The admin panel's maintenance message (Core-Backend #620, lightswitch/maintenance.js) for the login's text of a DOWN lightswitch. 7.40's and
+// 16.10's exes have this key and text. What a host types goes between an ini's and an FText's quotes: theirs, the escape and an
+// FText's {argument} braces become others, and it stays one line.
+const typed = (text) => text.replace(/[\p{Cc}\u2028\u2029]+/gu, " ").replaceAll('"', "'").replaceAll("\\", "/").replaceAll("{", "(").replaceAll("}", ")");
+const downtime = (build, text) => (text && Number(build) >= loginRefusalFrom
+  ? [{ namespace: "OnlineAccount", key: "ServiceDowntime", native: "{0} servers are currently undergoing maintenance. Please try again later.", text: typed(text) }] : []);
+
+// refusal: what a refused build's player is told (allowed.js buildRefusalText), or null. maintenance: its text, or null.
+export function textHotfixSection(build, refusal = null, maintenance = null) {
+  const own = [...textsOf(build), ...loginRefusal(build, refusal), ...downtime(build, maintenance)];
   return own.length ? ["[/Script/FortniteGame.FortTextHotfixConfig]", ...own.map(({ namespace = "", key, native, text }) =>
     `+TextReplacements=(Category=Game,Namespace="${namespace}",Key="${key}",NativeString="${native}",LocalizedStrings=(${
       (typeof text === "string" ? languages.map((language) => [language, text]) : Object.entries(text))
