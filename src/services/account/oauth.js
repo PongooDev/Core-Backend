@@ -95,7 +95,13 @@ function refusesBuild(req, res, settings, login) {
   return true;
 }
 
-export function oauthRoutes({ accounts, bans, tokens, settings, resetTokens, exchangeCodes, consoles }) {
+// The admin panel's login queue is full (services/fortnite/loginqueue.js, Core-Backend #620) and this game didn't wait in it. 🟡 The code is
+// Core's: the game shows its "Unable to login to Fortnite servers. Please try again later." A refresh isn't asked: that game is in already.
+function queueFull(res) {
+  sendError(res, 403, "errors.com.epicgames.common.server_full", "This server is full. Please try again in a few minutes.");
+}
+
+export function oauthRoutes({ accounts, bans, tokens, settings, resetTokens, exchangeCodes, consoles, loginQueue = null }) {
   const router = express.Router();
 
   // The request's machine: the salted hash of the hardware id Core's launcher sends (accounts/bans.js), or null.
@@ -237,6 +243,7 @@ export function oauthRoutes({ accounts, bans, tokens, settings, resetTokens, exc
         failureTracker.clear(req);
         const loginBan = banOf(req, account);
         if (loginBan) return refuseBan(res, loginBan);
+        if (loginQueue && !loginQueue.admits(account, requestAddress(req), clientId)) return queueFull(res);
         recordAccess(req, account);
         accounts.recordLogin(account, ownBuild(req));
         return res.json(tokens.issueUser(clientId, account, "password"));
@@ -281,6 +288,7 @@ export function oauthRoutes({ accounts, bans, tokens, settings, resetTokens, exc
           const tokenBan = banOf(req, account);
           if (tokenBan) return refuseBan(res, tokenBan);
           if (requiresHardware(req, account)) return hardwareIdRequired(res, req, account.displayName);
+          if (loginQueue && !loginQueue.admits(account, requestAddress(req), clientId)) return queueFull(res);
           recordAccess(req, account);
           accounts.recordBuild(account, ownBuild(req));
         }

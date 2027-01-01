@@ -115,6 +115,7 @@ import { createTransferRequests } from "./profiletransfer/requests.js";
 import { isProfileUpload, profileTransferRoutes } from "./services/core/profiletransfer.js";
 import { profileTransferAdminRoutes } from "./admin/profiletransfer.js";
 import { createPartyStore, partyRoutes } from "./services/party/parties.js";
+import { createLoginQueue } from "./services/fortnite/loginqueue.js";
 import { createMaintenance } from "./services/lightswitch/maintenance.js";
 import { lightswitchRoutes } from "./services/lightswitch/status.js";
 import { channelsRoutes } from "./services/channels/settings.js";
@@ -172,7 +173,7 @@ export function createContext(config) {
   if (config.allowRegistration !== undefined) settings.update({ allowRegistration: config.allowRegistration });
   if (config.allowAutoRegistration !== undefined) settings.update({ allowAutoRegistration: config.allowAutoRegistration });
   if (config.seasonalEvents !== undefined) settings.update({ seasonalEvents: config.seasonalEvents });
-  for (const key of ["battleRoyaleVbucks", "battleRoyaleRewards", "vbucksPerKill", "vbucksPerWin", "structureLimit", "structureLimits", "cheats", "cheatAccounts", "maintenance", "alwaysAllowed", "creatorNames", "creators", "creatorPayoutPercent", "creatorTwitchPrimePacks", "creativePublishAccounts", "hideEmptyEventsTab",
+  for (const key of ["battleRoyaleVbucks", "battleRoyaleRewards", "vbucksPerKill", "vbucksPerWin", "structureLimit", "structureLimits", "cheats", "cheatAccounts", "maintenance", "loginQueue", "alwaysAllowed", "creatorNames", "creators", "creatorPayoutPercent", "creatorTwitchPrimePacks", "creativePublishAccounts", "hideEmptyEventsTab",
     "vivoxVoice", "matchmakingGatherSeconds", "warmupSeconds", "lateJoin", "bots", "regionFallback", "vbuckPacks", "crewMonth", "purchaseMode", "communityVote", "twitchPrimePack", "builtInEmotes", "exclusiveItems", "unreleasedIslands", "hiddenCreativeItems", "creativeWeapons", "creativeItems", "extraPacks", "superchargedXp", "creativeEarlyAccess", "radioOlderStreams", "radioMusic", "partyRoyaleShows", "matchStartCountdown", "matchStartBufferSeconds", "serverRegions", "allowedBuilds", "defaultFoundersAccess", "remoteAdmin", "events", "battlepass", "matchmakingModes", "ltmOriginalDates", "allGameModes", "ltmCloseEncounters", "fortnitemaresReplacesDefaults", "fortnitemaresOutage", "lockEventPlaylists", "serverLimits", "regionHostingIps", "regionPingServers", "customMatchServers", "customMatchFallback", "customMatchNoRewards", "serverGameModes", "gifting", "giftingFriendDays", "giftingDailyLimit", "giftingBattlePass", "giftingYourself", "giftingOriginalDates"]) {
     if (config[key] !== undefined) settings.update({ [key]: config[key] });
   }
@@ -322,6 +323,7 @@ export function createContext(config) {
     context.xmpp.kick(account.id);
     context.stomp.kick(account.id);
   } });
+  context.loginQueue = createLoginQueue(context);
   return context;
 }
 

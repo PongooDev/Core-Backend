@@ -411,7 +411,9 @@ const defaults = {
   // Maintenance (Core-Backend #620, services/lightswitch/maintenance.js): off. until: an ISO time shown to players; it ends nothing by
   // itself. endMatches: whether players in a match are signed out too.
   maintenance: { enabled: false, message: "", until: null, endMatches: false },
-  // Who gets in during it (accounts/always.js): accounts by id or display name, and the backend's own PC.
+  // The login queue (Core-Backend #620, services/fortnite/loginqueue.js): off. With maxPlayers online, further players wait in the game's queue.
+  loginQueue: { enabled: false, maxPlayers: 100 },
+  // Who gets in during maintenance and past the queue (accounts/always.js): accounts by id or display name, and the backend's own PC.
   alwaysAllowed: { accounts: [], thisPc: true },
   // Support-A-Creator's creators (store/creators.js, Core-Backend #349): each {id, accountId, code, enabled, added}, the
   // codes 6.02 and later players may enter in the item shop's Support a Creator. None by default, which leaves the
@@ -875,6 +877,9 @@ function maintenanceValue(value, kept) {
   return { enabled: bool(value.enabled, kept.enabled), message: typeof value.message === "string" ? value.message.trim().slice(0, maxMaintenanceMessage) : kept.message,
     until: end, endMatches: bool(value.endMatches, kept.endMatches) };
 }
+export const maxQueuePlayers = 10_000;
+export const isQueueMax = (value) => Number.isInteger(value) && value >= 1 && value <= maxQueuePlayers;
+const loginQueueValue = (value, kept) => ({ enabled: bool(value?.enabled, kept.enabled), maxPlayers: isQueueMax(value?.maxPlayers) ? value.maxPlayers : kept.maxPlayers });
 export const maxAlwaysAllowed = 200;
 const alwaysAllowedValue = (value, kept) => ({ accounts: [...(cheatAccounts(value?.accounts) ?? kept.accounts)].slice(0, maxAlwaysAllowed), thisPc: bool(value?.thisPc, kept.thisPc) });
 
@@ -1245,6 +1250,7 @@ export function createSettingsStore(dataDir) {
       settings.cheats = cheatMode(loaded.cheats) ?? defaults.cheats;
       settings.cheatAccounts = cheatAccounts(loaded.cheatAccounts) ?? [];
       settings.maintenance = maintenanceValue(loaded.maintenance, defaults.maintenance);
+      settings.loginQueue = loginQueueValue(loaded.loginQueue, defaults.loginQueue);
       settings.alwaysAllowed = alwaysAllowedValue(loaded.alwaysAllowed, defaults.alwaysAllowed);
       settings.creators = sanitizeCreators(loaded.creators) ?? withLegacyNames([], sanitizeCreatorNames(loaded.creatorNames) ?? []);
       delete settings.creatorNames;
@@ -1396,6 +1402,7 @@ export function createSettingsStore(dataDir) {
         battleRoyaleRewards: JSON.parse(JSON.stringify(settings.battleRoyaleRewards)),
         cheatAccounts: [...settings.cheatAccounts],
         maintenance: { ...settings.maintenance },
+        loginQueue: { ...settings.loginQueue },
         alwaysAllowed: { ...settings.alwaysAllowed, accounts: [...settings.alwaysAllowed.accounts] },
         creators: (settings.creators ?? []).map((creator) => ({ ...creator })),
         creativePublishAccounts: [...(settings.creativePublishAccounts ?? [])],
@@ -1474,6 +1481,7 @@ export function createSettingsStore(dataDir) {
       settings.cheats = cheatMode(partial.cheats) ?? settings.cheats;
       settings.cheatAccounts = cheatAccounts(partial.cheatAccounts) ?? settings.cheatAccounts;
       settings.maintenance = maintenanceValue(partial.maintenance, settings.maintenance);
+      settings.loginQueue = loginQueueValue(partial.loginQueue, settings.loginQueue);
       settings.alwaysAllowed = alwaysAllowedValue(partial.alwaysAllowed, settings.alwaysAllowed);
       if (partial.creators !== undefined) settings.creators = sanitizeCreators(partial.creators) ?? settings.creators ?? [];
       settings.creativePublishAccounts = sanitizePublishAccounts(partial.creativePublishAccounts) ?? settings.creativePublishAccounts ?? [];

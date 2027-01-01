@@ -88,6 +88,7 @@ const rules = [
   [null, /^\/tournaments\/[^/]+\/images$/, host],
   // Core Launcher on this PC sends the servers' logs; reading them is the logs area's (below).
   ["POST", /^\/server-logs$/, host],
+  [get, /^\/login-queue$/, host],
   // It also clears the hosting IPs and the custom matchmaking servers.
   [null, /^\/matchmaking\/actions\/reset-defaults$/, host],
 

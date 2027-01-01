@@ -171,6 +171,9 @@ export function createTokenStore(dataDir, { maxClients = maxClientTokens, maxPer
       lastSeen.set(accountId, Date.now());
     },
     lastSeen: (accountId) => lastSeen.get(accountId) ?? null,
+    // The accounts with a game's token still good, those saved before this start too.
+    signedIn: () => [...new Set([...access.values()].filter((session) => session.accountId && session.clientId !== dedicatedServerClient.id && session.expiresAt > Date.now())
+      .map((session) => session.accountId))],
     // The accounts seen since a moment (accounts/online.js).
     seenSince: (since) => [...lastSeen].filter(([, at]) => at >= since).map(([accountId]) => accountId),
 

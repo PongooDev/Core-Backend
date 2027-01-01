@@ -13250,8 +13250,9 @@ Each starts active; quests the account already has are left as they are.`, {
 
     /* ---------- settings ---------- */
     async function showSettings() {
-      const [settings, accountList, adminUsersData] = await Promise.all([
+      const [settings, queueNow, accountList, adminUsersData] = await Promise.all([
         act(api("/admin/api/settings")),
+        adminRole ? null : api("/admin/api/login-queue").catch(() => null),
         api("/admin/api/accounts").catch(() => []),
         api("/admin/api/admin-users").catch(() => ({ users: [] }))
       ]);
@@ -13930,6 +13931,30 @@ Each starts active; quests the account already has are left as they are.`, {
                 el("span", { class: "muted", text: "Also sign players out of their match and the lobby at once" }))
             ];
           })());
+      const panelLoginQueue = el("section", { class: "panel", style: "margin-top:16px" },
+          (() => {
+            const kept = settings.loginQueue ?? {};
+            const most = el("input", { class: "field", type: "number", min: 1, max: 10000, step: 1, value: kept.maxPlayers ?? 100, "aria-label": "Most players online", style: "width:120px;" });
+            const number = () => {
+              const value = Number(most.value);
+              if (Number.isInteger(value) && value >= 1 && value <= 10000) return value;
+              toast("Enter a whole number from 1 to 10000", true);
+              return null;
+            };
+            return [
+              el("div", { class: "panel-head", style: "margin-bottom:8px" },
+                el("div", { class: "actions" },
+                  el("h2", { text: "Login Queue" }),
+                  kept.enabled ? chip("On", "good") : chip("Off"),
+                  queueNow ? chip(`${queueNow.online} online`, "sky") : null,
+                  queueNow && kept.enabled ? chip(`${queueNow.waiting} waiting`, queueNow.waiting ? "warn" : undefined) : null),
+                toggleSwitch(kept.enabled === true, (checked) => save({ loginQueue: { enabled: checked } }, checked ? "Login queue on" : "Login queue off"))),
+              el("p", { class: "note", text: "On, once this many players are online, more players wait on the game's own queue screen, which shows an estimated waiting time, and get in by themselves as others leave. A waiting player who closes the game gives up their place within a minute, the place of one who leaves is free after about three, and a player who lost the connection in the last ten minutes comes straight back in, so a few more than the number can be online. Players already online stay. After a restart of Core the line starts anew. During maintenance nobody waits in it." }),
+              el("div", { class: "actions", style: "margin-top:12px; align-items:center; gap:8px; flex-wrap:wrap;" },
+                el("span", { class: "muted", text: "Most players online" }), most,
+                btn("Save", () => { const value = number(); if (value !== null) save({ loginQueue: { maxPlayers: value } }, `At most ${value} players online`); }, "primary"))
+            ];
+          })());
       const panelAlwaysAllowed = el("section", { class: "panel", style: "margin-top:16px" },
           (() => {
             const allowedList = settings.alwaysAllowed?.accounts ?? [];
@@ -13985,7 +14010,7 @@ Each starts active; quests the account already has are left as they are.`, {
       const settingsTabs = [
         ["general", "General & Access"],
         ["auth", "Authentication & Portal"],
-        ["availability", "Maintenance"],
+        ["availability", "Maintenance & Queue"],
         ["gameplay", "Gameplay, STW & Cosmetics"]
       ].filter(([key]) => !adminRole || key === "gameplay");
       if (!settingsTabs.some(([k]) => k === state.settingsSub)) state.settingsSub = settingsTabs[0][0];
@@ -13995,7 +14020,7 @@ Each starts active; quests the account already has are left as they are.`, {
         : key === "auth"
           ? [panelPassword, panelHardwareId, panelNewLauncher, panelPortalReg, panelPortal]
         : key === "availability"
-          ? [panelMaintenance, panelAlwaysAllowed]
+          ? [panelMaintenance, panelLoginQueue, panelAlwaysAllowed]
           : [panelFounder, panelStormShield, panelTimeline, panelItemImages, panelTwitch, panelBuiltInCosmetics, panelUnreleasedIslands, panelHiddenCreativeItems, panelCreativeWeapons, panelCreativeItems, panelChapterTwoIntro, panelZeroCrisis, panelSuperchargedXp, panelRadio,
             // The videos folder and the voice server are the hosting PC's.
             ...(adminRole ? [] : [panelPartyRoyale, panelCreativeVideos, panelVoice])], (key) => { state.settingsSub = key; });

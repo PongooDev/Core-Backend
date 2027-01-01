@@ -85,7 +85,7 @@ import { changeMainQuest, mainQuests } from "./mainquests.js";
 import { stormDestructionStatus } from "../events/stormdestruction.js";
 import { playlistTeamsOf } from "../matchmaking/service.js";
 import { convertLeftoverStormTickets } from "../events/stormllamas.js";
-import { arenaDivisionHypeValue, arenaScoringValue, defaultArenaDivisionHype, defaultArenaScoring, maxArenaPoints, defaultBots, defaultEvents, defaultMatchmakingModes, defaultServerLimits, defaultWarmupSeconds, maxAlwaysAllowed, maxArenaDivisionHype, maxSidebarWidth, minSidebarWidth, sidebarWidthValue } from "../settings/store.js";
+import { arenaDivisionHypeValue, arenaScoringValue, defaultArenaDivisionHype, defaultArenaScoring, maxArenaPoints, defaultBots, defaultEvents, defaultMatchmakingModes, defaultServerLimits, defaultWarmupSeconds, maxAlwaysAllowed, maxArenaDivisionHype, isQueueMax, maxQueuePlayers, maxSidebarWidth, minSidebarWidth, sidebarWidthValue } from "../settings/store.js";
 import { calendarCacheMinutes } from "../services/fortnite/calendar.js";
 import { defaultBattlePass, enrichedMilestones } from "../battlepass/season1.js";
 import { bundleTiers, seasonPassConfig, seasonTiers, tierPrice } from "../battlepass/season2.js";
@@ -132,8 +132,8 @@ export const singleGrantConfirm = 10;
 const categoryOrder = (key) => categories.findIndex(([category]) => category === key);
 const invalid = (res, message) => sendError(res, 400, "errors.com.epicgames.common.invalid_parameter", message);
 
-// What is wrong with a sent maintenance or alwaysAllowed (settings/store.js), or null.
-function maintenanceProblem({ maintenance, alwaysAllowed } = {}) {
+// What is wrong with a sent maintenance, loginQueue or alwaysAllowed (settings/store.js), or null.
+function accessProblem({ maintenance, loginQueue, alwaysAllowed } = {}) {
   const isObject = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
   const notSwitch = (value) => value !== undefined && typeof value !== "boolean";
   if (maintenance !== undefined) {
@@ -141,6 +141,10 @@ function maintenanceProblem({ maintenance, alwaysAllowed } = {}) {
     const { message, until } = maintenance;
     if (message !== undefined && (typeof message !== "string" || message.trim().length > maxMaintenanceMessage)) return `The maintenance message must be text of at most ${maxMaintenanceMessage} characters`;
     if (until !== undefined && until !== null && (typeof until !== "string" || (until && !Number.isFinite(Date.parse(until))))) return "The end of the maintenance must be a date and time, or null";
+  }
+  if (loginQueue !== undefined) {
+    if (!isObject(loginQueue) || notSwitch(loginQueue.enabled)) return "loginQueue must be { enabled, maxPlayers }";
+    if (loginQueue.maxPlayers !== undefined && !isQueueMax(loginQueue.maxPlayers)) return `The most players online must be a whole number from 1 to ${maxQueuePlayers}`;
   }
   if (alwaysAllowed !== undefined) {
     const list = isObject(alwaysAllowed) ? alwaysAllowed.accounts ?? [] : null;
@@ -1692,6 +1696,9 @@ export function adminRoutes(context) {
     });
   });
 
+  // How many players are online and how many wait for a place (services/fortnite/loginqueue.js).
+  router.get("/admin/api/login-queue", (req, res) => res.json(context.loginQueue.status()));
+
   // What may play on Party Royale's screens: the build's programmes and the videos folder's files; and the car radio's stations and music.
   router.get("/admin/api/party-royale", (req, res) => {
     res.json({ screens: partyRoyaleScreens.map(({ id, name }) => ({ id, name })), shows: settings?.get?.().partyRoyaleShows ?? null, videos: partyRoyaleVideos(dataDir),
@@ -1799,7 +1806,7 @@ export function adminRoutes(context) {
         return invalid(res, "extraPacks must be null or { offerId: true or false } of the packs /admin/api/shop lists");
       }
     }
-    const problem = maintenanceProblem(req.body);
+    const problem = accessProblem(req.body);
     if (problem) return invalid(res, problem);
     const before = settings.get().maintenance;
     const updated = settings.update({
@@ -1819,6 +1826,7 @@ export function adminRoutes(context) {
       cheats: req.body?.cheats,
       cheatAccounts: req.body?.cheatAccounts,
       maintenance: req.body?.maintenance,
+      loginQueue: req.body?.loginQueue,
       alwaysAllowed: req.body?.alwaysAllowed,
       creatorNames: req.body?.creatorNames,
       creatorPayoutPercent: req.body?.creatorPayoutPercent,
