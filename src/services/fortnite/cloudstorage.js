@@ -15,7 +15,7 @@ import { venturesLookRows } from "../../events/ventures.js";
 import { birthday1420LootRows } from "../../events/birthday1420.js";
 import { legendaryQuestLootRows } from "../../events/legendaryquests.js";
 import { snowdownLootRows } from "../../events/snowdown.js";
-import { update1610Rows } from "../../events/update1610.js";
+import { update1610Rows, update1610Tables } from "../../events/update1610.js";
 import { budRows } from "../../events/bud.js";
 import { defaultReplacements, lastSelectedPlaylistOf, ltmEventLock, ltmForcedQueues, ltmFrontEndPlaylists, ltmNewMode, ltmPlaylistOverrides, modesArranged } from "../../events/ltms.js";
 import { arrangedDefaults, playlistRowsBuild } from "../../events/playlistorder.js";
@@ -429,7 +429,7 @@ function systemFiles(req, network = defaultNetwork, settings = null, vivox = nul
     + update1260PluginSection(build)
     + purchaseFlowSection(req, network, { build, enabled: settings?.get?.()?.vbuckPacks !== false })
     + (vivox?.gameSection?.(req, build) ?? "")
-    + lootHotfixSection(new Date(), null, [...shootingTestHotfixTables(build), ...creativeInventoryTables(build)], [...meteorStrikeRows(build), ...finalFightRows(build), ...siphonRows(build), ...unvaultingRows(unvaulting, build),
+    + lootHotfixSection(new Date(), null, [...shootingTestHotfixTables(build), ...creativeInventoryTables(build), ...update1610Tables(build)], [...meteorStrikeRows(build), ...finalFightRows(build), ...siphonRows(build), ...unvaultingRows(unvaulting, build),
       ...fortnitemares2019Rows(build), ...update1120Rows(build), ...galileoLootRows(build), ...theDeviceRows(build),
       ...livingWorldRows(build), ...budRows(build), ...birthday1420LootRows(build), ...snowdownLootRows(build), ...legendaryQuestLootRows(build), ...update1610Rows(build), ...arena1521Rows(build), ...rapidFireSmgRows(build), ...venturesLookRows(build)], build)
     + hotfixedLootWeightsSection(gameserver ? [...blackMondayLootWeights(build), ...starWarsDayLootWeights(build)] : [])

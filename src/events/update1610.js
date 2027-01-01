@@ -1,5 +1,6 @@
-import { currentBuild } from "../builds/context.js";
+import { currentBuild, inBuild } from "../builds/context.js";
 import { releasedOn } from "../builds/detect.js";
+import { perBuild } from "../gamedata/read.js";
 import { seasonMoment } from "../store/itemshop.js";
 import { datedEvent, datedParts, datedSettings, datedWindows, movingCirclesFlag, season16FirstDay, spireQuestsFlag, springBreakoutFlag } from "./datedflags.js";
 import { activeEventFlags, currentEventsConfig, seasonalEventsOn } from "./events.js";
@@ -16,6 +17,8 @@ import { activeEventFlags, currentEventsConfig, seasonalEventsOn } from "./event
 // - Moving storm circles for the last two zones, "for a week", in non-competitive modes (the notes): movingCirclesFlag, Core's own too.
 // - Sweaty Sands, Misty Meadows and Retail Row fortified: Apollo_POI_Foundations' BP_CalendarDynamicPOISelect actors (FTF01 Misty Meadows, FTF02 Sweaty Sands,
 //   FTF03 Retail Row).
+// Crafting (the notes, 30 March on, no event): Animal Bones and Mechanical Parts "as added floor loot", and costs by the Makeshift weapon's rarity: 2 from Common to
+// Uncommon, 4 to Rare, 6 to Epic (MobileSyrup of that day). The paks still have weight 0 and 4 throughout.
 export const update1610Build = 15913292;
 const spireEvent = datedEvent("spireQuests1610");
 const springEvent = datedEvent("springBreakout1610");
@@ -68,8 +71,30 @@ const gameData = "/Game/Athena/Balance/DataTables/AthenaGameData.AthenaGameData"
 const circleRows = [["Min", 7500], ["Max", 9500]].flatMap(([end, distance]) => [[7, 0], [8, distance], [9, distance]]
   .map(([circle, value]) => ({ table: gameData, row: `Default.SafeZone.ForceDistance${end}`, column: String(circle), value })));
 
+// 🟡 The weight isn't kept anywhere: each about one in fifteen of the floor's consumables, whose other weights come to 6.6.
+const primalPackages = "/PrimalGameplay/DataTables/AthenaLootPackages_Client.AthenaLootPackages_Client";
+const craftingLootRows = ["02", "04"].map((row) => ({ table: primalPackages, row: `WorldList.AthenaConsumables.${row}`, column: "Weight", value: 0.5, dataTable: true }));
+
+// A RowUpdate can't set an ingredient's count, in an array of structs (16.10 0x36ECA0C), so this is the paks' own table whole (craftingformulas.json), names in
+// English: no menu shows them, the crafted item's own is. CraftingFormulas_Showdown, Arena's, keeps its costs.
+const craftingTable = "/PrimalGameplay/DataTables/CraftingFormulas.CraftingFormulas";
+const craftingFormulas = perBuild((read) => read("craftingformulas", {}));
+const craftingCosts = { UC: 2, R: 4, VR: 6 };
+const craftingParts = ["Item.Ingredient.AnimalBones", "Item.Ingredient.MechanicalParts"];
+export function update1610Tables(changelist = currentBuild()) {
+  if (Number(changelist) !== update1610Build) return [];
+  const rows = Object.entries(inBuild(String(changelist), craftingFormulas)).map(([Name, formula]) => {
+    const cost = craftingCosts[/^(UC|VR|R)(?:Bone|Legacy)/.exec(Name)?.[1]];
+    const RequiredIngredients = formula.RequiredIngredients.map((ingredient) => (cost && ingredient.IngredientTags.GameplayTags.some(({ TagName }) => craftingParts.includes(TagName))
+      ? { ...ingredient, Count: cost } : ingredient));
+    return { Name, ...formula, RequiredIngredients };
+  });
+  return rows.length ? [{ table: craftingTable, tableUpdate: true, rows }] : [];
+}
+
 // A game server takes them when it starts.
 export const update1610Rows = (changelist = currentBuild(), now = new Date(), config = currentEventsConfig()) => [
+  ...(Number(changelist) === update1610Build ? craftingLootRows : []),
   ...(isOn(springBreakoutStates, springBreakoutFlag, now, changelist, config)
     ? [...[...bouncyEggWeights, ...eggLauncherWeights].map(([table, row, value]) => ({ table, row, column: "Weight", value, dataTable: true })),
       { table: lagerData, row: "Default.Lager.Event.Tandem.WickedDuck.Enabled", column: "0", value: 1 }] : []),

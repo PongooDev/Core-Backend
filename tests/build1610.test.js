@@ -3,11 +3,12 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import { inBuild } from "../src/builds/context.js";
 import { releasedOn, versionOf } from "../src/builds/detect.js";
+import { tableUpdateHotfixLine } from "../src/events/contentupdates.js";
 import { adventureVentureFlag, blockbuster2021, configureEvents, dungeonsSpring2021, isEventActive, yarrr2021 } from "../src/events/events.js";
 import { eventDaysOf } from "../src/events/fourteendays.js";
 import { legendaryQuestFlagsNow } from "../src/events/legendaryquests.js";
 import { hasLtm, ltmFrontEndPlaylists, ltmOn } from "../src/events/ltms.js";
-import { fortifiedStates, movingCirclesStates, springBreakoutStates, update1610Rows } from "../src/events/update1610.js";
+import { fortifiedStates, movingCirclesStates, springBreakoutStates, update1610Rows, update1610Tables } from "../src/events/update1610.js";
 import { zeroCrisisRuntimeOptions } from "../src/events/zerocrisis.js";
 import { athenaChallengeBundles, athenaCosmetics, athenaObjectiveStat, athenaSeason, getAthenaQuest } from "../src/gamedata/athena.js";
 import { dataBuild } from "../src/gamedata/read.js";
@@ -69,9 +70,19 @@ test("the rows those events need, on 16.10 alone", () => withEvents(season, () =
   assert.deepEqual(["Loot_ForagedItem_HopDrops_01", "Loot_ForagedItem_HopDrops_02", "Loot_GatheredItem_ShieldHops_01"].map((row) => both.get(`${row}:Weight`)), [0, 1, 1]);
   assert.deepEqual([7, 8, 9].map((circle) => both.get(`Default.SafeZone.ForceDistanceMin:${circle}`)), [0, 7500, 7500]);
   assert.ok(!rows("2021-03-31T12:00:00Z").has("Loot_AthenaFloorLoot_09:Weight"));
-  assert.equal(rows("2021-04-20T12:00:00Z").size, 0);
+  assert.deepEqual([...rows("2021-04-20T12:00:00Z").keys()], ["WorldList.AthenaConsumables.02:Weight", "WorldList.AthenaConsumables.04:Weight"]);
   assert.equal(rows("2021-04-03T20:00:00Z", v1600).size, 0);
 }));
+
+test("crafting costs go by the weapon's rarity on 16.10 alone, in a line the build reads", () => {
+  const [{ table, rows }] = update1610Tables(v1610);
+  const counts = (name) => rows.find(({ Name }) => Name === name).RequiredIngredients.map(({ Count }) => Count);
+  assert.equal(rows.length, 36);
+  assert.deepEqual(["UCBoneSMGFormula", "RLegacySMGFormula", "VRBoneShotgunFormula", "VRLegacyPistolFormula", "BoneBowFormula", "HuntersCloakFormula", "ClusterbombBowFormula"].map(counts),
+    [[2, 1], [4, 1], [6, 1], [6, 1], [4, 1], [1, 2], [6, 1]]);
+  assert.match(tableUpdateHotfixLine(table, rows), /^\+DataTable=\/PrimalGameplay\/DataTables\/CraftingFormulas\.CraftingFormulas;TableUpdate;"/);
+  assert.deepEqual([update1610Tables(v1600), update1610Tables("16042441")], [[], []]);
+});
 
 test("16.10's modes are off until a host turns them on, and have their tiles", () => {
   for (const [id, name] of [["bodyguardDuosSeason16", "Playlist_Bodyguard_Duos"], ["floorIsLavaSoloSeason16", "Playlist_Melt_Solo"], ["shockwaveTriosSeason16", "Playlist_PhosphorusWipeout_Trios"],
