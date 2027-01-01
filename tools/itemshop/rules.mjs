@@ -60,7 +60,33 @@ export const seasons = {
   15: { start: "2020-12-02", end: "2021-03-15", epicBundles: true, specialOffers: true, pricesLast: true },
   // 23 March sold "Wild", the Battle Pass's level 70 lobby track, for some hours; Epic took it down for Orbital Overload and gave the
   // V-Bucks back (PC Gamer, GamesRadar).
-  16: { start: "2021-03-16", end: "2021-06-07", epicBundles: true, specialOffers: true, pricesLast: true, corrected: ["2021-03-23"] }
+  16: { start: "2021-03-16", end: "2021-06-07", epicBundles: true, specialOffers: true, pricesLast: true, corrected: ["2021-03-23"],
+    // Its pages list what came with another item beside it, as an item of its own: what each came with, by the items' wiki pages.
+    gearOf: {
+      "AthenaDance:emoji_s14_elastic_disguise": ["AthenaCharacter:cid_864_athena_commando_f_elastic_e"],
+      "AthenaDance:emoji_s14_elastic_fly": ["AthenaCharacter:cid_860_athena_commando_f_elastic"],
+      "AthenaDance:emoji_s14_elastic_flask": ["AthenaCharacter:cid_862_athena_commando_f_elastic_c"],
+      "AthenaDance:emoji_s14_elastic_web": ["AthenaCharacter:cid_863_athena_commando_f_elastic_d"],
+      "AthenaDance:emoji_s14_elastic_greenskull": ["AthenaCharacter:cid_861_athena_commando_f_elastic_b"],
+      "AthenaDance:emoji_s14_elastic_fire": ["AthenaCharacter:cid_859_athena_commando_m_elastic_e"],
+      "AthenaDance:emoji_s14_elastic_spider": ["AthenaCharacter:cid_855_athena_commando_m_elastic"],
+      "AthenaDance:emoji_s14_elastic_molecule": ["AthenaCharacter:cid_857_athena_commando_m_elastic_c"],
+      "AthenaDance:emoji_s14_elastic_dogandbones": ["AthenaCharacter:cid_856_athena_commando_m_elastic_b"],
+      "AthenaDance:emoji_s14_elastic_ducky": ["AthenaCharacter:cid_858_athena_commando_m_elastic_d"],
+      "AthenaDance:eid_elastic": ["AthenaCharacter:cid_864_athena_commando_f_elastic_e", "AthenaCharacter:cid_860_athena_commando_f_elastic", "AthenaCharacter:cid_862_athena_commando_f_elastic_c", "AthenaCharacter:cid_863_athena_commando_f_elastic_d", "AthenaCharacter:cid_861_athena_commando_f_elastic_b", "AthenaCharacter:cid_859_athena_commando_m_elastic_e", "AthenaCharacter:cid_855_athena_commando_m_elastic", "AthenaCharacter:cid_857_athena_commando_m_elastic_c", "AthenaCharacter:cid_856_athena_commando_m_elastic_b", "AthenaCharacter:cid_858_athena_commando_m_elastic_d"],
+      "AthenaDance:emoji_s14_elastic_water": ["AthenaBackpack:bid_609_elasticcape"],
+      "AthenaDance:emoji_s14_elastic_cupcake": ["AthenaBackpack:bid_610_elastichologram"],
+      "AthenaDance:eid_skirmishmale_fgpj3": ["AthenaCharacter:cid_a_023_athena_commando_m_skirmish_w1n7h"],
+      "AthenaDance:eid_skirmishfemale_i5otj": ["AthenaCharacter:cid_a_024_athena_commando_f_skirmish_qw2bq"],
+      "AthenaPickaxe:pickaxe_id_533_wombatmale_l7qpq": ["AthenaCharacter:cid_977_athena_commando_m_wombat_r7q8k"],
+      "AthenaPickaxe:pickaxe_id_532_wombatfemale_cwe2d": ["AthenaCharacter:cid_976_athena_commando_f_wombat_0grtq"],
+      "AthenaDance:eid_keplermale_oqs83": ["AthenaCharacter:cid_a_025_athena_commando_m_kepler_uen6v"],
+      "AthenaPickaxe:pickaxe_id_542_typhoonfemale1h_ctevq": ["AthenaCharacter:cid_992_athena_commando_f_typhoon_lpfu6"],
+      "AthenaDance:eid_historian_2tef8": ["AthenaPickaxe:pickaxe_id_508_historianmale_6bqsw"],
+      "AthenaBackpack:bid_699_mainframemale_2w2m3": ["AthenaCharacter:cid_a_012_athena_commando_m_mainframe_v7q8r", "AthenaCharacter:cid_a_013_athena_commando_m_mainframe_b_70z5m", "AthenaCharacter:cid_a_014_athena_commando_m_mainframe_c_yvdol", "AthenaCharacter:cid_a_015_athena_commando_m_mainframe_d_s625d", "AthenaCharacter:cid_a_016_athena_commando_m_mainframe_e_kpzjl", "AthenaCharacter:cid_a_017_athena_commando_f_mainframe_cyl17", "AthenaCharacter:cid_a_018_athena_commando_f_mainframe_b_t6gy4", "AthenaCharacter:cid_a_019_athena_commando_f_mainframe_c_u5ri4", "AthenaCharacter:cid_a_020_athena_commando_f_mainframe_d_zhvem", "AthenaCharacter:cid_a_021_athena_commando_f_mainframe_e_l34e4"],
+      "AthenaPickaxe:pickaxe_id_546_mainframemale_xw9s6": ["AthenaCharacter:cid_a_012_athena_commando_m_mainframe_v7q8r", "AthenaCharacter:cid_a_013_athena_commando_m_mainframe_b_70z5m", "AthenaCharacter:cid_a_014_athena_commando_m_mainframe_c_yvdol", "AthenaCharacter:cid_a_015_athena_commando_m_mainframe_d_s625d", "AthenaCharacter:cid_a_016_athena_commando_m_mainframe_e_kpzjl", "AthenaCharacter:cid_a_017_athena_commando_f_mainframe_cyl17", "AthenaCharacter:cid_a_018_athena_commando_f_mainframe_b_t6gy4", "AthenaCharacter:cid_a_019_athena_commando_f_mainframe_c_u5ri4", "AthenaCharacter:cid_a_020_athena_commando_f_mainframe_d_zhvem", "AthenaCharacter:cid_a_021_athena_commando_f_mainframe_e_l34e4"]
+    },
+    ownBackBlings: ["AthenaBackpack:bid_609_elasticcape", "AthenaBackpack:bid_610_elastichologram", "AthenaBackpack:bid_289_banner", "AthenaBackpack:bid_334_bannermale"] }
 };
 
 // Cosmetics whose names in the build's data are placeholders (Set_0n_*) or another's, by the asset the item's wiki page
@@ -137,7 +163,11 @@ export const bundles = {
 export const prices = {
   "AthenaCharacter:cid_807_athena_commando_m_candyapple_b1u7x": 2000,
   "AthenaDance:eid_fireworks_wkx2w": 300,
-  "AthenaPickaxe:pickaxe_id_427_seaweed1h_cz9ha": 800
+  "AthenaPickaxe:pickaxe_id_427_seaweed1h_cz9ha": 800,
+  // Aloy's (their wiki pages).
+  "AthenaPickaxe:pickaxe_id_581_alchemy_hkas0": 800,
+  "AthenaDance:eid_alchemy_bzws8": 300,
+  "AthenaItemWrap:wrap_348_alchemy_fya4i": 500
 };
 // Items the pages list beside the outfit they came with, not sold on their own: Captain America's shield, his pickaxe too.
 export const comesWith = {
@@ -154,11 +184,17 @@ export const types = {
 
 // Sections of a page that sell for V-Bucks. The unnamed one is the featured items under the Star Wars Shop's. Special
 // sections' items go after the featured ones: the store has two storefronts. make reports a section in none of these lists.
-export const featuredSections = ["Featured Items", "Featured", "Weekly Items", "Star Wars Shop", "Star Wars", "Special Offers", "Love & War", ""];
+export const featuredSections = ["Featured Items", "Featured", "Weekly Items", "Star Wars Shop", "Star Wars", "Special Offers", "Love & War", "",
+  // Season 6's pages (16.00 on) name each row of the day, as the shop did.
+  "Lucky Offers", "Squatingdog's Locker", "Hunters", "Master Chief", "Street Fighter", "Kratos", "Future War", "John Wick", "Pulga's Locker",
+  "Spring Breakout", "Vaulted a Year or More", "Banner Brigade", "Customize Your Hero!", "Hero Gear", "Leleo's Locker", "Brie Larson's Locker",
+  "Horizon Zero Dawn", "Fishy Offers", "Major Lazer", "Turn The Music Up!", "In Space...", "Justin Jefferson's Locker Bundle", "Golden Week",
+  "Hamuppi's Locker Bundle", "Red Vs Blue", "BanderitaX's Locker", "Shadow Strike", "DC", "Rep Your Club", "Reverse2K's Locker", "Survivors In Arms",
+  "In The Paint", "Tron: Legacy", "Trae Young's Locker", "Donovan Mitchell's Locker", "Typical Gamer's Locker", "Marshmello", "Goalbound"];
 export const dailySections = ["Daily Items", "Daily"];
 
-// Real money, a vote, and the Battle Pass's own offers (store/seasonshop.js).
-export const unsoldSections = ["Battle Pass", "Limited Time Offers", "Limited Time Offer", "Community Choice"];
+// Real money, a vote, the Crew (store/crewsets.js) and the Battle Pass's own offers (store/seasonshop.js).
+export const unsoldSections = ["Battle Pass", "Limited Time Offers", "Limited Time Offer", "Community Choice", "Fortnite Crew"];
 
 // Callouts the store's tiles have a banner for.
 export const banners = { "Pick your Style!": "PickYourStyle", "Collect the Set!": "CollectTheSet", "It's Back!": "Back" };

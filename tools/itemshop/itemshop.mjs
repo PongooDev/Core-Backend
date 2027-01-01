@@ -220,7 +220,7 @@ const bundleKey = (name) => String(name).trim().toLowerCase().replace(/ bundle$/
 const epicBundleNamed = ([name, type]) => (type === "Item Shop Bundle" ? Object.entries(epicBundles).find(([, { title }]) => bundleKey(title) === bundleKey(name)) : undefined);
 
 export function makeSeason(raw, build) {
-  const { updates = {}, entries = {}, epicBundles: sellsBundles, specialOffers, outfitsWith = {}, pricesLast, sets: ownSets = {}, corrected = [] } = seasons[raw.season];
+  const { updates = {}, entries = {}, epicBundles: sellsBundles, specialOffers, outfitsWith = {}, gearOf = {}, ownBackBlings = [], pricesLast, sets: ownSets = {}, corrected = [] } = seasons[raw.season];
   // Newest first: the build's own names, then the earlier ones' back through the season before. Only the season's builds'
   // cosmetics can be sold.
   const own = {};
@@ -287,11 +287,18 @@ export function makeSeason(raw, build) {
           continue;
         }
         const id = match(item);
+        // What came with outfits (or back blings) of the day, which Season 6's pages list after them: each offer's, never one of its own.
+        const holders = (gearOf[id] ?? []).length ? out.filter(([holder, , extra]) => gearOf[id].includes(holder) && !extra?.bundle) : [];
+        if (holders.length) {
+          for (const holder of holders) holder[2] = { ...holder[2], with: [...(holder[2]?.with ?? []), id] };
+          previous = item;
+          continue;
+        }
         // A back bling the list pages name beside its outfit came with it; only one the season sold on its own is an offer.
         // The one right after an outfit is that outfit's (Tek, then its Teknical Glow): the offer grants it too, unless an
         // earlier season sold it on its own (Verge's neighbour Sun Sprout, Signature Sniper's Banner Shield): then it isn't
         // the outfit's, and src/store/itemshop.js would give it with the outfit on every season (listedBackBlings).
-        if (shop.list && types[typeNamed(item)] === "AthenaBackpack" && !seasonPrice[id] && !(cost > 0)) {
+        if (shop.list && types[typeNamed(item)] === "AthenaBackpack" && !seasonPrice[id] && !(cost > 0) && !ownBackBlings.includes(id)) {
           const outfit = out.at(-1);
           if (id && !earlierPrice[id] && outfit?.[0].startsWith("AthenaCharacter:") && pushed === previous && previous[1] === "Outfit" && !outfit[2]?.backBling) outfit[2] = { ...outfit[2], backBling: id };
           previous = item;
