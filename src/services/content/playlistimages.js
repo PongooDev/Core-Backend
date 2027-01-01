@@ -838,6 +838,22 @@ const epicPlaylistImagesFrom1600 = {
   Playlist_Creative_LTM_MIG8v8: `${tiles}/MIG8v8-1024x512-d23b68e295cf1bbad4095782e6c424ba4621d92c.png`
 };
 const playlistViolatorsFrom1600 = Object.fromEntries(["CM", "GVP", "MIG8v8"].map((suffix) => [`Playlist_Creative_LTM_${suffix}`, "COMMUNITY CREATION"]));
+// 16.10 (CL-15913292): its six Creative LTMs' tiles, as the same page names them (read 2027-01-01) and fetched from Epic's CDN the same day (200). Color
+// Switch's is 3840x2160 and the Survival Simulator's 1920x960 there: the middle of each, scaled to 1024x512. Each is kept under its file's SHA-1.
+const playlistImages1610Build = 15913292;
+const creativeTiles1610 = {
+  PiratesOF: `${tiles}/CommunityCLTM_Fortilla-1024x512-9568779f35b9e6d452808cc2dfc18b83a47f59a6.png`,
+  AdvancedRVB: `${tiles}/CommunityCLTM_RedVsBlue-1024x512-45d9345cbcae43ef26e50804dba6916677183a30.jpg`,
+  ColorSwitch: `${tiles}/CommunityCLTM_ColourSwitch-1024x512-3329c4e7f425f0673d87698989600d23b31b17ad.jpg`,
+  SurvivalSimDesert: `${tiles}/CommunityCLTM_SurvivalSimulatorDesert-1024x512-df18eb5b6608c7952e935ffa912a6f3c6a301f15.jpg`,
+  PRO2: `${tiles}/CommunityCLTM_Pro2-1024x512-1a308cbca1c4d5812380aa3bc3debe60f79d837d.png`,
+  ZWPlacement: `${tiles}/CommunityCLTM_ZoneWars-1024x512-9ac1750e22f254e87a2b038d167c886312ac8ebe.jpg`
+};
+const epicPlaylistImagesFrom1610 = {
+  ...Object.fromEntries(["PhosphorusWipeout_Trios", "Phosphorus_Solo", "Phosphorus_Duos", "Phosphorus_Squads"].map((name) => [`Playlist_${name}`, shockwaveTile])),
+  ...Object.fromEntries(Object.entries(creativeTiles1610).map(([suffix, tile]) => [`Playlist_Creative_LTM_${suffix}`, tile]))
+};
+const playlistViolatorsFrom1610 = Object.fromEntries(Object.keys(creativeTiles1610).map((suffix) => [`Playlist_Creative_LTM_${suffix}`, "COMMUNITY CREATION"]));
 // 9.40's and 9.41's Final Showdown (events/ltms.js finalShowdown): Epic's page of 29 October 2019 still names 09BR_RobotFight_ModeTile
 // and the violator "LIVE EVENT!" for Playlist_Music_Highest, _Higher, _Med and _Low. On Epic's CDN, checked 2026-12-26: 200, image/jpeg,
 // 100,867 bytes, the hash in its name the file's SHA-1.
@@ -849,7 +865,7 @@ const epicPlaylistImagesFrom940 = { Playlist_Music_Highest: `${tiles}/09BR_Robot
 // Playlist_Music_* are another event on each build.
 const laterPages = [epicPlaylistImagesFromLaterPage, epicPlaylistImagesFrom1200, epicPlaylistImagesFrom1250, epicPlaylistImagesFrom1260,
   epicPlaylistImagesFrom1300, epicPlaylistImagesFrom1320, epicPlaylistImagesFrom1330, epicPlaylistImagesFrom1340, epicPlaylistImagesFrom1410,
-  epicPlaylistImagesFrom1420, epicPlaylistImagesFrom1430, epicPlaylistImagesFrom1440, epicPlaylistImagesFrom1530, epicPlaylistImagesFrom1550, epicPlaylistImagesFrom1600];
+  epicPlaylistImagesFrom1420, epicPlaylistImagesFrom1430, epicPlaylistImagesFrom1440, epicPlaylistImagesFrom1530, epicPlaylistImagesFrom1550, epicPlaylistImagesFrom1600, epicPlaylistImagesFrom1610];
 // Nor on a build whose own asset of that name is another mode (12.50's Playlist_Infiltration is Operation: Grotto).
 const laterTileOf = (playlistName, changelist) => (ltms.some((ltm) => ltm.playlistName === playlistName && ltm.otherModeOn
   && changelistOf(changelist) >= ltm.otherModeOn[0] && changelistOf(changelist) <= ltm.otherModeOn[1]) ? undefined
@@ -878,7 +894,8 @@ const playlistTextsOf = (playlistName, changelist) =>
 // Epic's picture of a playlist on a build's page (any build's for none): its path on this backend (playlistImagePath). null only for
 // the tournaments' and the Arena's playlists, whose tile is tournamentinformation's, and The Device's before 12.61.
 export const epicPlaylistImageOf = (playlistName, changelist = undefined) =>
-  (changelistOf(changelist) >= playlistImages1600Build ? epicPlaylistImagesFrom1600[playlistName] : undefined)
+  (changelistOf(changelist) >= playlistImages1610Build ? epicPlaylistImagesFrom1610[playlistName] : undefined)
+  ?? (changelistOf(changelist) >= playlistImages1600Build ? epicPlaylistImagesFrom1600[playlistName] : undefined)
   ?? (changelistOf(changelist) >= playlistImages1550Build ? epicPlaylistImagesFrom1550[playlistName] : undefined)
   ?? (changelistOf(changelist) >= playlistImages1530Build ? epicPlaylistImagesFrom1530[playlistName] : undefined)
   ?? (changelistOf(changelist) >= playlistImages1520Build ? epicPlaylistImagesFrom1520[playlistName] : undefined)
@@ -925,7 +942,8 @@ export const playlistViolators = {
   Playlist_Creative_Hyena_G: "COMMUNITY CREATED"
 };
 const violatorOf = (playlistName, changelist) =>
-  (changelistOf(changelist) >= playlistImages1600Build ? playlistViolatorsFrom1600[playlistName] : undefined)
+  (changelistOf(changelist) >= playlistImages1610Build ? playlistViolatorsFrom1610[playlistName] : undefined)
+  ?? (changelistOf(changelist) >= playlistImages1600Build ? playlistViolatorsFrom1600[playlistName] : undefined)
   ?? (changelistOf(changelist) >= playlistImages1550Build ? playlistViolatorsFrom1550[playlistName] : undefined)
   ?? (changelistOf(changelist) >= playlistImages1530Build ? playlistViolatorsFrom1530[playlistName] : undefined)
   ?? (changelistOf(changelist) >= playlistImages1510Build ? playlistViolatorsFrom1510[playlistName] : undefined)

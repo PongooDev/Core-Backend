@@ -1380,10 +1380,16 @@ if (GameDataTable("AlterationSlotsLoadouts") is { } loadoutRows)
 // The Creative islands that are in the build but not in its Island Select (src/gamedata/creativeplots.js): the plots its
 // Creative_CreateIsland_UI doesn't name whose playset brings something, a level that is in the paks (PlaysetToSpawn) or
 // actors of its own record (ActorClassCount). Not the featured rifts' (bNeverPersisted). {} on a build without that list.
+// From 16.10 (CL-15913292) the list is a table beside it, DT_IslandTemplateDefinitions, by primary asset name. Its paks still have 16.00's
+// Thermometer 2.0 island, a player's type that is listed no more (Creative.Beta.EarlyAccess): left out.
 var creativePlots = new SortedDictionary<string, object>(StringComparer.Ordinal);
 if (provider.TryLoadPackage("FortniteGame/Content/Playgrounds/Items/Portals/UI/Creative_CreateIsland_UI.uasset", out var islandSelect))
 {
     var listed = JsonConvert.SerializeObject(islandSelect.GetExports());
+    const string islandTable = "/Game/Playgrounds/Items/Portals/UI/DT_IslandTemplateDefinitions";
+    if (provider.Files.ContainsKey(ContentPaths.ToFile(islandTable) + ".uasset"))
+        listed += string.Concat(LoadRows(provider, new JsonObject { ["AssetPathName"] = islandTable + ".DT_IslandTemplateDefinitions" })
+            .Where(row => row.Value?["bIncluded"]?.GetValue<bool>() == true).Select(row => $"/Plots/{row.Value!["RealEstatePlotItemId"]?["PrimaryAssetName"]}."));
     foreach (var file in provider.Files.Values.Where(f => f.Extension == "uasset" && f.Path.StartsWith("FortniteGame/Content/Playgrounds/Items/Plots/", StringComparison.OrdinalIgnoreCase)))
     {
         if (listed.Contains($"/Plots/{file.NameWithoutExtension}.", StringComparison.OrdinalIgnoreCase) || !provider.TryLoadPackage(file.Path, out var package)) continue;
@@ -1391,6 +1397,7 @@ if (provider.TryLoadPackage("FortniteGame/Content/Playgrounds/Items/Portals/UI/C
         {
             var plot = JsonNode.Parse(JsonConvert.SerializeObject(export))!["Properties"];
             if (plot?["BasePlayset"] is not JsonObject basePlayset || plot["bNeverPersisted"]?.GetValue<bool>() == true
+                || plot["GameplayTags"]?.ToJsonString().Contains("Creative.Beta.EarlyAccess", StringComparison.Ordinal) == true
                 || !provider.TryLoadPackage(PackageFile(basePlayset), out var playsetPackage)) continue;
             var playset = playsetPackage.GetExports().Where(e => e.ExportType == "FortPlaysetItemDefinition").Select(e => JsonNode.Parse(JsonConvert.SerializeObject(e))!["Properties"]).FirstOrDefault();
             var level = playset?["PlaysetToSpawn"]?["AssetPathName"]?.GetValue<string>() is { Length: > 0 } path and not "None" ? ContentPaths.ToFile(path.Split('.')[0]) + ".umap" : null;
