@@ -11,7 +11,7 @@ import { findItem, grantItem, lootEntry } from "./items.js";
 // TotalRequiredXP is the season's whole XP up to the level. What a level pays is the row's visible and hidden rewards: the hidden
 // ones hold the Stat:<fort>_phoenix and _team_phoenix items that are the player's power in a Venture zone. Past the last level every
 // PostMaxPhoenixLevelXpRequired XP pays the next of PostMaxPhoenixLevelRewardsTable's ten rows, over and over.
-// gamedata/ventures.json has those tables by season (RoadTrip's from 13.30's paks, Fortnitemares' from 14.10's, Winterfest's from 14.60's and NewBeginnings' from 15.50's, whose one table has all
+// gamedata/ventures.json has those tables by season (RoadTrip's from 13.30's paks, Fortnitemares' from 14.10's, Winterfest's from 14.60's and NewBeginnings' and Adventure's (16.10's is the same) from 15.50's, whose one table has all
 // their seasons' rows and whose PhoenixEventOverlevelXPPerLevel gives each the 200,000 past the last level); addedRewards are the hidden rewards a later build's table adds to a level's,
 // by the build: 13.40's (14.00's is the same) has the hero loadout's five tutorials and four team perks.
 const xpItem = "AccountResource:phoenixxp";

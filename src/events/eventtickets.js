@@ -1,7 +1,7 @@
 import { currentBuild } from "../builds/context.js";
 import { getItem } from "../gamedata/items.js";
 import { getQuest } from "../gamedata/quests.js";
-import { dungeonsAutumn2020, fortnitemares2020, frostnite2019, hollyJollyRansom, isEventActive, wargamesFlag } from "./events.js";
+import { dungeonsAutumn2020, dungeonsSpring2021, fortnitemares2020, frostnite2019, hollyJollyRansom, isEventActive, wargamesFlag } from "./events.js";
 import { candy } from "./fortnitemares.js";
 import { springTickets } from "./spring2019.js";
 import { snowflakeTickets } from "./winter2017.js";
@@ -22,9 +22,12 @@ const adventureTicketsBuild = 12493283; // 12.30's earlier CL (Core-Launcher #32
 // same quests: they buy its Holiday Llama (store/catalog.js).
 const winterTicketsBuild = 14786821;
 const winterRuns = () => Number(currentBuild()) >= winterTicketsBuild && (isEventActive(hollyJollyRansom) || isEventActive(frostnite2019));
+// 16.10's Dungeons, Blockbuster and Yarrr!: 🟡 Adventure Tickets, as 12.30's Dungeons and 12.40's Blockbuster, which buy the Pirate Llama Epic's report
+// of 30 March 2021 names beside Yarrr!.
+const springRuns = () => isEventActive(dungeonsSpring2021) && getItem(adventureTickets);
 const roadTicketsBuild = 13777676;
 const roadTickets = "AccountResource:eventcurrency_roadtrip";
-const campaignTickets = () => (winterRuns() && getItem(snowflakeTickets) ? snowflakeTickets : (isEventActive(dungeonsAutumn2020) || isEventActive(fortnitemares2020)) && getItem(candy) ? candy : Number(currentBuild()) >= roadTicketsBuild && getItem(roadTickets) ? roadTickets
+const campaignTickets = () => (springRuns() ? adventureTickets : winterRuns() && getItem(snowflakeTickets) ? snowflakeTickets : (isEventActive(dungeonsAutumn2020) || isEventActive(fortnitemares2020)) && getItem(candy) ? candy : Number(currentBuild()) >= roadTicketsBuild && getItem(roadTickets) ? roadTickets
   : Number(currentBuild()) >= adventureTicketsBuild && getItem(adventureTickets) ? adventureTickets
     : Number(currentBuild()) >= lunarTicketsBuild && getItem(lunarTickets) ? lunarTickets : null);
 

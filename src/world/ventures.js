@@ -144,6 +144,24 @@ const seasonTheaters = {
     solo: winterfestSolo,
     group: hexsylvaniaGroup,
     first: []
+  },
+  Adventure: {
+    tag: "Stat.Theater.Phoenix.Adventure",
+    title: "Scurvy Shoals",
+    // Phoenix_AdventureQuestData's callout.
+    description: "Batten down the hatches for Venture in the remote islands of Scurvy Shoals!",
+    pin: "/Game/Environments/WorldMap/Blueprints/WM_PinTropical.WM_PinTropical_C",
+    image: "/Game/UI/Foundation/Textures/LoadingScreens/Zones/Outpost/T_outpost_tropical.T_outpost_tropical",
+    // 🟡 The callout's arrow: the season has no PhoenixDisplayInfo.
+    color: { r: 0.158961, g: 1, b: 0.47932, a: 1 },
+    // 🟡 The callout's islands: the paks' one tropical theme that is no landmark's.
+    themes: ["/Game/World/ZoneThemes/ZT_TP/BP_ZT_TP_Island01.BP_ZT_TP_Island01_C"],
+    // "Super Husks" (the Homebase Status Report of 30 March 2021): one a husk family, and the players' side of them, all new in 16.10's paks.
+    modifiers: ["Melee", "Ranged", "Tank", "PlayerBenefits"].map((name) => `GameplayModifier:gm_phoenix_superhusks_${name.toLowerCase()}`),
+    // Adventure_Seasonal_Mission_01 to 12 ask for Mild Meadows' missions.
+    solo: winterfestSolo,
+    group: hexsylvaniaGroup,
+    first: []
   }
 };
 

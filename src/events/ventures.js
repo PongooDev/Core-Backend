@@ -1,9 +1,9 @@
 import { currentBuild } from "../builds/context.js";
 import { getQuest } from "../gamedata/quests.js";
 import { findQuestItem, isDone } from "../profiles/quests.js";
-import { hexsylvaniaVentureFlag, isEventActive, newBeginningsVentureFlag, redWillowsEveFlag, valorFlag, ventures, venturesFlag, winterfestVentureFlag } from "./events.js";
+import { adventureVentureFlag, hexsylvaniaVentureFlag, isEventActive, newBeginningsVentureFlag, redWillowsEveFlag, valorFlag, ventures, venturesFlag, winterfestVentureFlag } from "./events.js";
 
-export { hexsylvaniaVentureFlag, newBeginningsVentureFlag, ventures, venturesFlag, winterfestVentureFlag };
+export { adventureVentureFlag, hexsylvaniaVentureFlag, newBeginningsVentureFlag, ventures, venturesFlag, winterfestVentureFlag };
 
 // The theater's slot and so its world profile, the venture's own backpack (world/ventures.js).
 export const venturesTheaterSlot = 2;
@@ -27,6 +27,8 @@ export const venturesTheaterProfile = `theater${venturesTheaterSlot}`;
 // Beginnings_Seasonal quests).
 // That is Mild Meadows: 24 January 2021, 7 PM ET, to 3 April, 7 PM ET (Epic's Homebase Status Report of 21 January 2021), so 15.30 (CL-15341163, 2 February)
 // and 15.50 (CL-15526472, 2 March) are in it from their first day to their last. 15.21 (20 January) came out four days before it and stays in the winter.
+// 16.10 (CL-15913292, 30 March 2021) came out four days before the next, Scurvy Shoals (EventFlag.Phoenix.Adventure; Phoenix_AdventureQuestData's callout has
+// the name): 3 April 2021, 8 PM ET, to 19 June, 8 PM ET (Epic's Homebase Status Report of 30 March 2021), so it runs that for the whole build (events.js).
 // 13.00's and 13.20's paks have the difficulty rows and the XP packs already, but no quest, flag or level table: not on there.
 //
 // The theater is world/ventures.js, the level track and the season's start profiles/ventures.js.
@@ -71,6 +73,15 @@ export const newBeginningsVentureQuests = [
   "beginnings_seasonal_locating_01"
 ];
 
+// Scurvy Shoals': five of twelve.
+export const adventureVentureQuests = [
+  "adventure_seasonal_mission_01",
+  "adventure_seasonal_monster_01",
+  "adventure_seasonal_weapon_01",
+  "adventure_seasonal_destroy_01",
+  "adventure_seasonal_locating_01"
+];
+
 // 15.20's Red Willow's Eve, ten quests in the winter's Venture with Ray, each paying the next as a hidden reward: from Let It Slush
 // (Phoenix_Fetch_Quest_C1) to Silent Light, which pays the Legendary hero Red Willow. Its callout asks for the Ventures' unlock too
 // (Phoenix_Winter_QuestData). 🟡 It is on for the whole build, as Clip's Nightmare was (events/fortnitemares2020.js).
@@ -96,7 +107,8 @@ const seasons = [
   { name: "RoadTrip", flag: venturesFlag, quests: venturesQuests },
   { name: "Fortnitemares", flag: hexsylvaniaVentureFlag, quests: hexsylvaniaVentureQuests },
   { name: "Winterfest", flag: winterfestVentureFlag, quests: winterfestVentureQuests },
-  { name: "NewBeginnings", flag: newBeginningsVentureFlag, quests: newBeginningsVentureQuests }
+  { name: "NewBeginnings", flag: newBeginningsVentureFlag, quests: newBeginningsVentureQuests },
+  { name: "Adventure", flag: adventureVentureFlag, quests: adventureVentureQuests }
 ];
 export const venturesSeasonNow = () => seasons.find(({ flag }) => isEventActive(flag)) ?? null;
 

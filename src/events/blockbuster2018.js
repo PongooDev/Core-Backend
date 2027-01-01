@@ -1,6 +1,6 @@
 import { getItem } from "../gamedata/items.js";
 import { getQuest } from "../gamedata/quests.js";
-import { blockbuster2018, blockbuster2018Phase2, blockbuster2018Phase3, blockbuster2018Phase4, blockbuster2020, currentEventsConfig, hasEventEnded,
+import { blockbuster2018, blockbuster2018Phase2, blockbuster2018Phase3, blockbuster2018Phase4, blockbuster2020, blockbuster2021, currentEventsConfig, hasEventEnded,
   isEventActive } from "./events.js";
 
 export { blockbuster2018 };
@@ -60,10 +60,10 @@ export const perkQuests2018 = ["killfirehusks", "killnaturehusks", "killwaterhus
 
 // The requesting build's Blockbuster quests, when the event runs there: 4.0 to 4.5's run, or 12.40's (events/events.js
 // blockbuster2020: the same starting quests in 12.40's data; Hidden_WatchVideo and KillMiniBosses_Repeatable are still there), whose
-// one line needs no part's own start.
+// one line needs no part's own start. 16.10's (blockbuster2021, Epic's Homebase Status Report of 30 March 2021) is 12.40's again.
 export function blockbusterEventQuests() {
   const run2018 = isEventActive(blockbuster2018);
-  if (!run2018 && !isEventActive(blockbuster2020)) return [];
+  if (!run2018 && !isEventActive(blockbuster2020) && !isEventActive(blockbuster2021)) return [];
   const parts = run2018 ? blockbusterPartQuests.filter(({ flag }) => isEventActive(flag)).map(({ questId }) => questId).concat(perkQuests2018) : [];
   return [...blockbusterQuests, ...parts].filter((questId) => getQuest(questId));
 }

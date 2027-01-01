@@ -6,10 +6,10 @@ import { candy } from "./fortnitemares.js";
 import { currentBuild } from "../builds/context.js";
 import { outWithBuild } from "../builds/detect.js";
 import { seasonMoment, withoutSeasonStartRecording } from "../store/itemshop.js";
-import { dungeons2020, dungeonsAutumn2020, dungeonsFlag, isEventActive, scheduleEventFlags } from "./events.js";
+import { dungeons2020, dungeonsAutumn2020, dungeonsFlag, dungeonsSpring2021, isEventActive, scheduleEventFlags } from "./events.js";
 import { removeQuests } from "./quests.js";
 
-export { dungeons2020, dungeonsAutumn2020, dungeonsFlag };
+export { dungeons2020, dungeonsAutumn2020, dungeonsFlag, dungeonsSpring2021 };
 
 // Save the World's Dungeons (11.20, CL-10297577, Update v11.20, 20 November 2019), code name Starlight. 11.20 ships:
 // - the four dungeons, MissionGen_Starlight_D1 ("The Crypts"), _D2 ("Inferno"), _D3 ("The Grotto") and _D4 ("The Labyrinth"), in a
