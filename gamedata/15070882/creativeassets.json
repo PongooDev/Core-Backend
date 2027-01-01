@@ -1049,7 +1049,13 @@
   "PID_CP_WoodHouse_S_Stilt_b": "CP_PlaysetGrenade_Instance_CP_WoodHouse_S_Stilt_b",
   "PID_PG_WinterVillage_Gallery_c": "PG_PlaysetGrenade_Instance_WinterVillage_Gallery_c",
   "PID_PG_WinterVillage_Gallery_d": "PG_PlaysetGrenade_Instance_WinterVillage_Gallery_d",
-  "PID_PG_WinterVillage_Gallery_e": "PG_PlaysetGrenade_Instance_WinterVillage_Gallery_e"
+  "PID_PG_WinterVillage_Gallery_e": "PG_PlaysetGrenade_Instance_WinterVillage_Gallery_e",
+  "PID_CP_Devices_PlayerReference": "Creative_PlaysetGrenade_Instance_CP_Devices_PlayerRef",
+  "PID_CP_Devices_PlayerSpawner": "Creative_PlaysetGrenade_Instance_CP_Devices_PlayerSpawner",
+  "PID_CP_LazyLinks_Gallery_aa": "CP_PlaysetGrenade_Instance_LazyLinks_Gallery_aa",
+  "PID_CP_LazyLinks_L_Clubhouse_aa": "CP_PlaysetGrenade_Instance_LazyLinks_L_Clubhouse_aa",
+  "PID_CP_LazyLinks_S_Garage_aa": "CP_PlaysetGrenade_Instance_LazyLinks_S_Garage_aa",
+  "PID_CP_LazyLinks_S_ProShop_aa": "CP_PlaysetGrenade_Instance_LazyLinks_S_ProShop_aa"
  },
  "Unknown": [
   "agid_boostjumppack_shotguns",

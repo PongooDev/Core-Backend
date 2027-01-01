@@ -195,6 +195,23 @@ test("the panel says Creative has an item only where its menu shows it", async (
     { name: "TID_Floor_QuadSpawner", versions: "16.20", listed: "11.11, 11.40 – 16.10" }]);
 });
 
+test("the devices, galleries and prefabs of Creative's own plugins are added by the item's name and the playset's", async () => {
+  for (const name of ["GrenadeDevice_Inst_DamageVolume", "PID_Device_DamageVolume"]) {
+    for (const build of ["15685441", "15913292", "15987165"]) assert.deepEqual(added(build, [name]).map(shape), [["Consumable", "GrenadeDevice_Inst_DamageVolume", "Devices", 1, true]], build);
+    assert.deepEqual(await ownItemVersions([name]), [{ name, versions: "16.00 – 16.20", listed: "" }]);
+  }
+  assert.deepEqual(added("15987165", ["PID_Device_RaceManager", "PGID_CP_Devices_Mannequin"]).map(nameOf), ["PGID_Device_RaceManager", "PGID_CP_Devices_Mannequin"]);
+  assert.equal(shownRows("15341163", "CP_PlaysetGrenade_Instance_TRV_XL_Castle_a"), 0);
+  withItems(["PID_CP_TRV_XL_Castle_a"], () => assert.equal(shownRows("15341163", "CP_PlaysetGrenade_Instance_TRV_XL_Castle_a"), 1));
+  assert.deepEqual(await ownItemVersions(["PID_CP_Device_Barrier", "PID_CP_Devices_SavePoint"]), [
+    { name: "PID_CP_Device_Barrier", versions: "", listed: "16.00 – 16.20" }, { name: "PID_CP_Devices_SavePoint", versions: "16.10 – 16.20", listed: "" }]);
+  withItems(["PID_CP_Devices_Mannequin"], () => {
+    const lines = hiddenCreativeOptions("15987165");
+    const ini = '-CreativeBetaPermissions=(PrimaryAssetId="PlaylistUserOption:Device_Mannequin_ShowStore_UserOption",PermissionTagContainer=("Developer"))';
+    assert.ok(lines.length === 9 && lines.includes(ini));
+  });
+});
+
 test("the Zero Crisis Finale's portal device is for the host's list, not for More Weapons in Creative", async () => {
   const name = "WID_Yogurt_PortalDevice";
   for (const build of ["15685441", "15913292", "15987165"]) assert.deepEqual(added(build, [name]).map(shape), [["Weapon", name, "Weapons", 1, true]], build);

@@ -12,14 +12,18 @@ const tagLine = '+CreativeBetaStateOverrides=(Tag=(TagName="Creative.Beta.EarlyA
 
 // 16.20 (CL-15987165): the tags no longer count. UFortRuntimeOptions' CreativeBetaPermissions names each hidden thing and the
 // permissions that show it (0x480AC20); what isn't in it is everyone's. A "-" line takes a row out only when its text is the one of
-// the paks' DefaultRuntimeOptions.ini, so that is what these are. Not here: the rows of the islands and island settings, and the
-// devices without an item to list (Mannequin, which has no row, and Support-A-Creator, whose asset isn't in the paks).
+// the paks' DefaultRuntimeOptions.ini, so that is what these are. The Mannequin's item is called otherwise there, so only its options
+// are hidden. Not here: the rows of the islands and island settings, and Support-A-Creator, whose asset isn't in the paks.
 const permissionBuild = 15987165;
 const early = ["EarlyAccess", "Developer"];
 const llamaTron = ["DeviceLlamatron", ...early];
 const permissionRows = {
   creative_playsetgrenade_instance_cp_devices_tvscreen: [["Consumable:Creative_PlaysetGrenade_Instance_CP_Devices_TVScreen", llamaTron], ["Object:BP_Creative_TV_Stream_C", llamaTron]],
   pgid_cp_device_savepoint: [["Consumable:pgid_cp_device_savepoint", early], ["Object:Device_SavePoint_C", early]],
+  pgid_cp_devices_mannequin: ["Consumable:PGID_Mannequin", "PlaylistUserOption:Knob_Device_Common_CustomizationSlot",
+    ...["DevInteractType", "ShowStore", "StoreText", "TimeApplied"].map((option) => `PlaylistUserOption:Device_Mannequin_${option}_UserOption`),
+    ...["EquipPlayerwhenReceivingFrom", "RemoveAnyCustomizationWhenReceivingFrom", "RemoveCustomizationWhenReceivingFrom"].map((message) => `GameplayMessageComponent:Creative_Device_Mannequin_C_${message}`)]
+    .map((id) => [id, ["Developer"]]),
   pgid_device_boat_spawner: [["Consumable:PGID_Device_Boat_Spawner", ["Developer"]]],
   creative_playsetgrenade_instance_cp_devices_itemspawner: [["Consumable:Creative_PlaysetGrenade_Instance_CP_Devices_ItemSpawner", ["Deprecated"]]],
   ...Object.fromEntries(["ShoppingCartSpawner", "GolfCartSpawner", "QuadSpawner", "BiplaneSpawner", "HoverboardSpawner", "CannonSpawner", "BallerSpawner",

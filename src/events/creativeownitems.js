@@ -15,7 +15,9 @@ import { ammoRow, isCarried, pluginItems } from "./creativeweapons.js";
 // pickaxes held in both hands (dual wield) from 10.30 on, the Spiky Stadium grenade from 9.30 on, the context traps), and Unknown, what the files have but the
 // game can't find: items of items.json whose type isn't known, and items outside the scanned folders. 🟡 11.11 to 12.61 have only
 // the Consumable ones and Unknown (no file list of theirs was read), and theirs are typed as 15.21's to 16.00's assets are, as every row of the thirty tables is.
-// The game feature plugins' own are creativeweapons.js pluginItems. Single props (PPID_, FortPlaysetPropItemDefinition) are left out:
+// Creative's own game feature plugins (CRD_, CRG_, CRP_: single devices, galleries and prefabs, 15.10 on) have their playsets in
+// Playsets too: each plugin's GameFeatureData scans their items' folder (🟡 up to 15.50 by 16.00's pairs, whose files those builds have).
+// The other game feature plugins' own are creativeweapons.js pluginItems. Single props (PPID_, FortPlaysetPropItemDefinition) are left out:
 // they are no FortWorldItemDefinition, and the gameserver's ServerGiveCreativeItem gives nothing else.
 const itemKinds = ["Weapon", "Trap", "Ammo", "WorldItem"];
 const assets = perBuild((read) => {
@@ -28,6 +30,7 @@ const assets = perBuild((read) => {
     Consumable: named([...data.Consumable, ...ofPlugins("Consumable"), ...Object.values(data.Playsets ?? {})]),
     plugins: new Map(plugins.filter(({ type }) => itemKinds.includes(type)).map((item) => [item.name.toLowerCase(), item])),
     scanned: new Map(itemKinds.flatMap((type) => (data[type] ?? []).map((name) => [name.toLowerCase(), { type, name }]))),
+    placed: new Map(Object.entries(data.Playsets ?? {}).map(([playset, name]) => [name.toLowerCase(), playset])),
     playsets: new Map(Object.entries(data.Playsets ?? {}).map(([playset, name]) => [playset.toLowerCase(), name])),
     unknown: new Set(data.Unknown ?? [])
   };
@@ -58,7 +61,9 @@ export function ownItem(text, rows) {
   const id = text.toLowerCase();
   if (!known || known.unknown.has(id)) return undefined;
   const placed = known.playsets.get(id) ?? known.Consumable.get(id);
-  if (placed && /_PlaysetGrenade_Instance_/i.test(placed)) return { type: "Consumable", category: placedCategory(placed), name: placed, count: 1 };
+  // GrenadeDevice_Inst_DamageVolume and 16.00's PGID_ items have no PlaysetGrenade in their names, but a playset.
+  const playset = known.placed.get(placed?.toLowerCase());
+  if (placed && (playset || /_PlaysetGrenade_Instance_/i.test(placed))) return { type: "Consumable", category: placedCategory(/^CP_|_PlaysetGrenade_Instance_/i.test(placed) ? placed : playset), name: placed, count: 1 };
   if (placed) return { type: "Consumable", category: "Consumables", name: placed, count: 1 };
   if (known.AthenaGadget.has(id)) return { type: "AthenaGadget", category: "Consumables", name: known.AthenaGadget.get(id), count: 1 };
   if (known.plugins.has(id)) return known.plugins.get(id);
