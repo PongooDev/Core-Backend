@@ -194,6 +194,20 @@ export const eliminationsStat = "TEAM_ELIMS_STAT_INDEX";
 // history entry holds them), but have no alert of their own in the match. An event's elimination steps (#427) are a tier
 // each, at their own count.
 export const maxEliminationTiers = 20;
+// The first build served one tier for every elimination, {keyValue: 1, pointsEarned, multiplicative: true} (Core-Backend #622):
+// 12.00. What the exes do with a tier's multiplicative (image bases 8.51 0xffff8008a5240000, 11.31 0xffff8008900f0000,
+// 12.00 0xffff80088eba0000, 15.21 0xffff800901fe0000, 16.00 0x7ff7ac390000):
+// - 8.51's tier reader has it already (0xffff8008a561aebc; 16.00 0x7ff7ad8ae6e4: keyValue, pointsEarned, multiplicative).
+// - The rules screen makes a line of every tier. To 11.31 it takes 99 tiers as one "EachElimination" line and 49 as one every two,
+//   and never looks at the flag (8.51 0xffff8008a689abd1, 11.31 0xffff800891e5b532). From 12.00 that count is gone: a tier with the
+//   flag is "EachElimination", any other an "Eliminations" line of its own (12.00 0xffff800890c09fcc, 15.21 0xffff800904b21800,
+//   16.00 0x7ff7b0cbe580). 12.21, 12.40, 12.61, 13.40, 14.40 and 15.30 are as 12.00; 11.40 and 11.50 weren't read and stay with tiers.
+// - The points alert in a match: a tier with the flag earns pointsEarned x the eliminations since the last alert, whatever its
+//   keyValue; any other once, as its count is reached (12.00 0xffff800890bcee66, 15.21 0xffff800904b2cad0, 16.00 0x7ff7b0cc48e0).
+// - The results add up the pointBreakdown's pointsEarned by stat and read a tier's key and timesAchieved for the placement only
+//   (15.21 0xffff800907e9ca90, 16.00 0x7ff7b29e4878).
+export const multiplicativeTierBuild = 11556442;
+export const hasMultiplicativeTiers = (build) => Number(build) >= multiplicativeTierBuild;
 // How long an ended event stays in the Events tab, as a completed tournament.
 const listedAfterEndMs = 14 * 24 * 60 * 60 * 1000;
 // The end of an event without one: FDateTime's last day.
@@ -312,13 +326,18 @@ export function eventWindowsOf(event) {
 // bracket it is within; a tier is earned the moment the team is that high, so each bracket's tier holds what it adds to
 // the bracket below it (a team that ends in a bracket has passed every one below). Eliminations: a tier for each one
 // (points an elimination) and one for each step (eliminationPoints), a count that is both holding both's points (the
-// client's alert takes the first tier of a count).
-export function showdownTiers(event) {
+// client's alert takes the first tier of a count). For a build with multiplicative tiers (above) the points an elimination are
+// one tier, before the steps.
+export function showdownTiers(event, build = null) {
   const rules = scoringOf(event);
   const brackets = [...rules.placementPoints].sort((a, b) => a[0] - b[0]);
   const placement = brackets.map(([upTo, points], index) => ({ keyValue: upTo, pointsEarned: points - (brackets[index + 1]?.[1] ?? 0) }));
   const perElimination = rules.pointsPerElimination > 0 ? rules.pointsPerElimination : 0;
   const steps = new Map(rules.eliminationPoints ?? []);
+  if (hasMultiplicativeTiers(build)) {
+    return { placement, eliminations: [...(perElimination ? [{ keyValue: 1, pointsEarned: perElimination, multiplicative: true }] : []),
+      ...[...steps].sort((a, b) => a[0] - b[0]).map(([keyValue, pointsEarned]) => ({ keyValue, pointsEarned }))] };
+  }
   const counts = new Set([...(perElimination ? Array.from({ length: maxEliminationTiers }, (_, index) => index + 1) : []), ...steps.keys()]);
   const eliminations = [...counts].sort((a, b) => a - b)
     .map((keyValue) => ({ keyValue, pointsEarned: (keyValue <= maxEliminationTiers ? perElimination : 0) + (steps.get(keyValue) ?? 0) }));
@@ -364,12 +383,13 @@ export const teamOf = (accountId, match) => [...new Set([accountId, ...(Array.is
 
 // A player's histories in an event (FPlayerEventHistory), one for each window and team they played it with (alone:
 // themselves): the matches' ids, the team, and the points with what they were for, "<stat>:<tier's key>" by how often the
-// tier was earned. A window's histories hold only its own matches (#364): the game shows each window's score.
-export function historiesOf(event, accountId) {
+// tier was earned (a multiplicative one by each elimination). A window's histories hold only its own matches (#364): the game
+// shows each window's score.
+export function historiesOf(event, accountId, build = null) {
   const matches = event.players?.[accountId]?.matches ?? [];
   if (!matches.length) return [];
   const rules = scoringOf(event);
-  const { placement, eliminations } = showdownTiers(event);
+  const { placement, eliminations } = showdownTiers(event, build);
   const windowIds = new Set(eventWindowsOf(event).map(({ id }) => id));
   const teams = new Map();
   for (const match of matches) {
@@ -380,15 +400,19 @@ export function historiesOf(event, accountId) {
     const history = teams.get(key) ?? { windowId, team, matchIds: [], points: 0, breakdown: {} };
     teams.set(key, history);
     history.matchIds.push(match.matchId ?? `${event.id}-${history.matchIds.length + 1}`);
-    const add = (stat, tier, points) => {
+    const add = (stat, tier, points, times = 1) => {
       const entry = (history.breakdown[`${stat}:${tier.keyValue}`] ??= { timesAchieved: 0, pointsEarned: 0 });
-      entry.timesAchieved += 1;
+      entry.timesAchieved += times;
       entry.pointsEarned += points;
     };
     for (const tier of placement) if (match.place <= tier.keyValue) add(placementStat, tier, tier.pointsEarned);
     const earned = eliminations.filter((tier) => match.kills >= tier.keyValue);
-    earned.forEach((tier, index) => add(eliminationsStat, tier, tier.pointsEarned
-      + (index === earned.length - 1 ? rules.pointsPerElimination * Math.max(0, match.kills - maxEliminationTiers) : 0)));
+    if (hasMultiplicativeTiers(build)) {
+      for (const tier of earned) add(eliminationsStat, tier, tier.pointsEarned * (tier.multiplicative ? match.kills : 1), tier.multiplicative ? match.kills : 1);
+    } else {
+      earned.forEach((tier, index) => add(eliminationsStat, tier, tier.pointsEarned
+        + (index === earned.length - 1 ? rules.pointsPerElimination * Math.max(0, match.kills - maxEliminationTiers) : 0)));
+    }
     history.points += matchPoints(rules, match);
   }
   return [...teams.values()].map(({ windowId, team, matchIds, points, breakdown }) => ({

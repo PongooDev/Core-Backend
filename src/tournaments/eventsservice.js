@@ -200,9 +200,9 @@ function eventOf(event, gameId, { region, platform } = {}, build = null) {
 export const payoutTableBuild = 7315705;
 
 // An event's rules as FEventsServiceEventTemplate: 6.10's reward tiers (showdownTiers) on its Showdown playlist, and from
-// 9.40 its prizes.
+// 9.40 its prizes; from 12.00 the points an elimination are one tier (showdown.js multiplicativeTierBuild).
 function templateOf(event, gameId, build = null) {
-  const { placement, eliminations } = showdownTiers(event);
+  const { placement, eliminations } = showdownTiers(event, build);
   const counted = scoringOf(event).countedMatches;
   return {
     gameId,
@@ -222,9 +222,9 @@ const timeAliveStat = "TIME_ALIVE_STAT";
 
 // A player's teams in one window of an event: historiesOf's (the points, with what they were for), with each match of it
 // as a session (its id, when it was recorded, its placement and the team's eliminations).
-function teamScoresOf(event, accountId, windowId) {
+function teamScoresOf(event, accountId, windowId, build = null) {
   const matches = event.players?.[accountId]?.matches ?? [];
-  return historiesOf(event, accountId).filter((history) => history.eventWindowId === windowId).map((history) => {
+  return historiesOf(event, accountId, build).filter((history) => history.eventWindowId === windowId).map((history) => {
     const key = history.teammateIds.join(",");
     const played = matches.filter((match) => matchWindowOf(event, match) === windowId && teamOf(accountId, match).join(",") === key);
     return { history, played };
@@ -237,7 +237,7 @@ function teamScoresOf(event, accountId, windowId) {
 export function windowLeaderboardOf(event, windowId, gameId = eventsGameId, build = null) {
   const teams = new Map();
   for (const accountId of Object.keys(event.players ?? {})) {
-    for (const { history, played } of teamScoresOf(event, accountId, windowId)) {
+    for (const { history, played } of teamScoresOf(event, accountId, windowId, build)) {
       const key = history.teammateIds.join(",");
       if ((teams.get(key)?.played.length ?? -1) >= played.length) continue;
       teams.set(key, { history, played });

@@ -5,7 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import { eventsDownload, eventsLeaderboard, eventsPlayerOf, eventsWindowHistory, isEventsServiceBuild, leaderboardPageSize, pendingRewardsBuild,
   windowLeaderboardOf } from "../src/tournaments/eventsservice.js";
-import { eventsServiceBuild, historiesOf, showdownRuntimeOptions, showdownTiers, tournamentAndHistory } from "../src/tournaments/showdown.js";
+import { eventsServiceBuild, historiesOf, maxEliminationTiers, showdownRuntimeOptions, showdownTiers, tournamentAndHistory } from "../src/tournaments/showdown.js";
 import { createTournamentStore, leaderboardOf } from "../src/tournaments/store.js";
 import { dedicatedServerToken, send, startBackend, userLogin } from "./helpers.js";
 
@@ -266,3 +266,34 @@ test("the events service over HTTP: 7.40's download, players, leaderboards, hist
     backend.close();
   }
 });
+
+// Core-Backend #622: the rules screen of 12.00 and later has a line for every tier (showdown.js multiplicativeTierBuild).
+test("a tournament's points an elimination: a tier each to 11.50, one multiplicative tier from 12.00, its steps and points as before", () => withStore((store) => {
+  const event = store.create({ name: "Mixed", playlist: "showdownSolo", windows: [day1] }, created);
+  store.setScoring(event.id, { placementPoints: [[1, 10], [5, 4]], pointsPerElimination: 2, eliminationPoints: [[3, 5], [25, 10]] });
+  store.recordResult("ann", 58071, { place: 1, kills: 4, matchId: "m1", build: v740, team: ["ann"] }, during1);
+  store.recordResult("ann", 58071, { place: 9, kills: 0, matchId: "m2", build: v740, team: ["ann"] }, during1);
+  store.recordResult("bob", 58071, { place: 2, kills: 30, matchId: "m3", build: v740, team: ["bob"] }, during1);
+  const saved = store.get(event.id);
+  const sum = (breakdown) => Object.values(breakdown).reduce((total, { pointsEarned }) => total + pointsEarned, 0);
+  const v1131 = "10800459";
+  assert.equal(showdownTiers(saved, v1131).eliminations.length, maxEliminationTiers + 1);
+  assert.deepEqual(showdownTiers(saved, v1131), showdownTiers(saved));
+  for (const build of ["11556442", "12905909", "15341163", "15685441"]) {
+    const { placement, eliminations } = showdownTiers(saved, build);
+    assert.deepEqual(placement, showdownTiers(saved).placement);
+    assert.deepEqual(eliminations, [{ keyValue: 1, pointsEarned: 2, multiplicative: true }, { keyValue: 3, pointsEarned: 5 }, { keyValue: 25, pointsEarned: 10 }], build);
+    const [ann] = historiesOf(saved, "ann", build);
+    assert.deepEqual(ann.payload, { pointsEarned: 23, pointBreakdown: { "PLACEMENT_STAT_INDEX:1": { timesAchieved: 1, pointsEarned: 6 },
+      "PLACEMENT_STAT_INDEX:5": { timesAchieved: 1, pointsEarned: 4 }, "TEAM_ELIMS_STAT_INDEX:1": { timesAchieved: 4, pointsEarned: 8 },
+      "TEAM_ELIMS_STAT_INDEX:3": { timesAchieved: 1, pointsEarned: 5 } } });
+    const scores = windowLeaderboardOf(saved, event.id, "Fortnite", build);
+    const before = windowLeaderboardOf(saved, event.id, "Fortnite", v1131);
+    assert.deepEqual(scores.map(({ teamAccountIds, pointsEarned, rank }) => [teamAccountIds, pointsEarned, rank]),
+      before.map(({ teamAccountIds, pointsEarned, rank }) => [teamAccountIds, pointsEarned, rank]), "the points are the same");
+    for (const score of [...scores, ...before]) assert.equal(sum(score.pointBreakdown), score.pointsEarned, "the breakdown is the points");
+  }
+  // With steps alone there is no tier for each elimination.
+  store.setScoring(event.id, { placementPoints: [[1, 10]], pointsPerElimination: 0, eliminationPoints: [[3, 5]] });
+  assert.deepEqual(showdownTiers(store.get(event.id), "15341163").eliminations, [{ keyValue: 3, pointsEarned: 5 }]);
+}));

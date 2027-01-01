@@ -4,7 +4,7 @@ import { currentSettings, hasLtm, ltms } from "../events/ltms.js";
 import { readJsonOrSetAside, writeJson } from "../json-file.js";
 import { arenaDivisionHypeValue, arenaScoringValue, defaultArenaDivisionHype, defaultArenaScoring } from "../settings/store.js";
 import { inSlices } from "../slices.js";
-import { eliminationsStat, placementStat, showdownColors, showdownImagePath, showdownImageSlots } from "./showdown.js";
+import { eliminationsStat, hasMultiplicativeTiers, placementStat, showdownColors, showdownImagePath, showdownImageSlots } from "./showdown.js";
 
 // Season 8's and Season 9's Arena (Core-Backend #420, #442). Update v8.20 (27 March 2019): "New Feature: Arena Game Mode (Solo & Duos) ... Compete
 // any time and gain 'Hype' to advance to higher leagues ... Each League is broken up into several Divisions, with players
@@ -200,7 +200,8 @@ const defaultScoring = arenaScoringOf({ arenaScoring: defaultArenaScoring });
 export const divisionBusFares = defaultScoring.busFares;
 export const placementTiers = defaultScoring.placementTiers;
 export const matchPlayedStat = "MATCH_PLAYED_STAT";
-// The client shows 99 one-point elimination tiers as "each elimination" (0x1579620).
+// To 11.50 the client shows 99 one-point elimination tiers as "each elimination" (0x1579620); from 12.00 it lists every tier and
+// takes one multiplicative tier for that line (tournaments/showdown.js multiplicativeTierBuild, #622).
 const eliminationTiers = 99;
 const arenaBeginsOf = { 8: "2019-03-27T00:00:00.000Z", 9: "2019-05-09T00:00:00.000Z", 10: "2019-08-01T00:00:00.000Z", 11: "2019-10-15T00:00:00.000Z",
   12: "2020-02-20T00:00:00.000Z", 13: "2020-06-17T00:00:00.000Z", 14: "2020-08-27T00:00:00.000Z", 15: "2020-12-02T00:00:00.000Z", 16: "2021-03-16T00:00:00.000Z" };
@@ -308,18 +309,21 @@ export const arenaTokensOf = (record, season = arenaSeason) => Array.from({ leng
 // FEventsServicePlayer's Arena part: the season's division tokens and Hype.
 export const arenaPlayerOf = (record, season = arenaSeason) => ({ tokens: arenaTokensOf(record, season), persistentScores: { [hypeScoreId]: record?.hype ?? 0 } });
 
-function scoringRulesOf(mode, rank, scoring) {
+function scoringRulesOf(mode, rank, scoring, build) {
   const fare = scoring.busFares[rank];
+  const pointsEarned = eliminationPointsOf(scoring, mode);
+  const eliminations = hasMultiplicativeTiers(build) ? [{ keyValue: 1, pointsEarned, multiplicative: true }]
+    : Array.from({ length: eliminationTiers }, (_, index) => ({ keyValue: index + 1, pointsEarned }));
   return [
     { trackedStat: placementStat, matchRule: "lte", rewardTiers: scoring.placementTiers[mode].map(([keyValue, pointsEarned]) => ({ keyValue, pointsEarned })) },
-    { trackedStat: eliminationsStat, matchRule: "gte", rewardTiers: Array.from({ length: eliminationTiers }, (_, index) => ({ keyValue: index + 1, pointsEarned: eliminationPointsOf(scoring, mode) })) },
+    { trackedStat: eliminationsStat, matchRule: "gte", rewardTiers: eliminations },
     ...(fare ? [{ trackedStat: matchPlayedStat, matchRule: "gte", rewardTiers: [{ keyValue: 1, pointsEarned: -fare }] }] : [])
   ];
 }
 
 // A division's template (FEventsServiceEventTemplate): the mode's playlist, the Hype score, the division's rules and the
 // next division's token at its threshold (8.20's threshold, 0x14AEA40).
-function templateOf(ltm, rank, gameId, divisionThresholds, scoring, season) {
+function templateOf(ltm, rank, gameId, divisionThresholds, scoring, season, build) {
   const mode = modeOf(ltm);
   const next = rank + 1 < divisionThresholds.length;
   return {
@@ -329,7 +333,7 @@ function templateOf(ltm, rank, gameId, divisionThresholds, scoring, season) {
     persistentScoreId: hypeScoreId,
     matchCap: 0,
     useIndividualScores: false,
-    scoringRules: scoringRulesOf(mode, rank, scoring),
+    scoringRules: scoringRulesOf(mode, rank, scoring, build),
     payoutTable: next ? [{ scoringType: "value", rolling: false, ranks: [{ threshold: divisionThresholds[rank],
       payouts: [{ rewardType: "token", rewardMode: "standard", value: divisionToken(rank + 1, season), quantity: 1 }] }] }] : []
   };
@@ -375,7 +379,7 @@ export function arenaEvents(build, { gameId, regions = [], platforms = [] }, set
     events.push({ gameId, eventId: arenaEventId(mode, season), regions, regionMappings: {}, platforms, platformMappings: {},
       displayDataId: arenaEventId(mode, season), announcementTime: begins, beginTime: begins, endTime: noEnd,
       eventWindows: ranks.map((rank) => windowOf(ltm, rank, thresholds, season)), metadata: {} });
-    templates.push(...ranks.map((rank) => templateOf(ltm, rank, gameId, thresholds, scoring, season)));
+    templates.push(...ranks.map((rank) => templateOf(ltm, rank, gameId, thresholds, scoring, season, build)));
   }
   return { events, templates };
 }

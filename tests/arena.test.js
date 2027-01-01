@@ -165,3 +165,24 @@ test("8.30 over HTTP: the download, data and players routes, an Arena ticket, an
     backend.close();
   }
 });
+
+// Core-Backend #622: from 12.00 the rules screen lists every tier and takes a multiplicative one as "Each Elimination"
+// (tournaments/showdown.js multiplicativeTierBuild); to 11.50 it takes 99 tiers for that.
+test("the Arena's eliminations: 99 tiers to 11.50, one multiplicative tier from 12.00", () => {
+  const rulesOf = (build) => arenaEvents(build, { gameId: "Fortnite" }, {}).templates.map((template) => template.scoringRules);
+  for (const build of ["5793395", "9380822", "10800459", "11265652"]) {
+    for (const [, eliminations] of rulesOf(build)) {
+      assert.deepEqual(eliminations.rewardTiers, Array.from({ length: 99 }, (_, index) => ({ keyValue: index + 1, pointsEarned: eliminations.rewardTiers[0].pointsEarned })), build);
+    }
+  }
+  // 12.00, 12.41, 13.40, 14.40, 15.30 and 16.00.
+  for (const build of ["11556442", "12905909", "14113327", "14550713", "15341163", "15685441"]) {
+    for (const [placement, eliminations] of rulesOf(build)) {
+      assert.equal(eliminations.matchRule, "gte");
+      assert.equal(eliminations.rewardTiers.length, 1, build);
+      assert.deepEqual(eliminations.rewardTiers[0], { keyValue: 1, pointsEarned: eliminations.rewardTiers[0].pointsEarned, multiplicative: true }, build);
+      assert.ok(placement.rewardTiers.length > 1 && placement.rewardTiers.every((tier) => !("multiplicative" in tier)), "placement as before");
+    }
+    assert.equal(rulesOf(build)[0][1].rewardTiers[0].pointsEarned, 20, "Solo's points an elimination");
+  }
+});
