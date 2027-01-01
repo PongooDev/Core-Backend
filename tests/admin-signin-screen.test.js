@@ -47,3 +47,31 @@ test("a request from before a sign-in can't end it, one refused after it does", 
   await later;
   assert.equal(message(), "Session expired. Please sign in again.");
 });
+
+// What the panel asks for when it is opened with `hash`, and what it says; the server takes only the password "right".
+async function opened(hash) {
+  const html = fs.readFileSync(new URL("../src/admin/panel.html", import.meta.url), "utf8").replaceAll("\r\n", "\n");
+  const asked = [];
+  const page = vm.createContext({
+    location: { hash, pathname: "/admin", search: "?full" }, history: { replaceState: (a, b, address) => asked.push(address) }, atob, TextDecoder, Uint8Array,
+    fetch: async (path, { body }) => {
+      asked.push(path.split("/").at(-1));
+      const ok = path.endsWith("/logout") || JSON.parse(body).password === "right";
+      return { ok, json: async () => ({ errorMessage: "wrong password" }) };
+    }
+  });
+  const from = html.indexOf("    const signOutHere =");
+  vm.runInContext(html.slice(from, html.indexOf("    async function initAuthAndStart()", from)), page);
+  return { said: await vm.runInContext("useSavedSignIn()", page), asked };
+}
+const signIn = (password) => `#signin=${Buffer.from(JSON.stringify({ username: "sam", password })).toString("base64url")}`;
+
+test("Core's PlayStation app: signing in manually ends the browser's last sign-in, a saved login doesn't", async () => {
+  assert.deepEqual(await opened("#signout"), { said: "", asked: ["/admin?full", "logout"] });
+  assert.deepEqual(await opened(signIn("right")), { said: "", asked: ["/admin?full", "login"] });
+  assert.deepEqual(await opened(""), { said: "", asked: [] });
+});
+
+test("a saved login that fails doesn't leave the panel open as the last admin", async () => {
+  assert.deepEqual(await opened(signIn("old")), { said: "The saved login didn't work: wrong password", asked: ["/admin?full", "login", "logout"] });
+});

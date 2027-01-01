@@ -14047,8 +14047,15 @@ Each starts active; quests the account already has are left as they are.`, {
     }
 
     // Core's PlayStation app opens the panel with the sign-in its player saved, as /admin#signin=<base64url JSON>. What follows a
-    // # is never sent over the network, and it is taken out of the address at once.
+    // # is never sent over the network, and it is taken out of the address at once. Its "sign in manually" opens /admin#signout:
+    // the PlayStation's browser keeps the last sign-in, which would otherwise open the panel as that admin.
+    const signOutHere = () => fetch("/admin/api/auth/logout", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" }).catch(() => {});
     async function useSavedSignIn() {
+      if (location.hash === "#signout") {
+        history.replaceState(null, "", location.pathname + location.search);
+        await signOutHere();
+        return "";
+      }
       const found = /^#signin=([A-Za-z0-9_-]+)$/.exec(location.hash);
       if (!found) return "";
       history.replaceState(null, "", location.pathname + location.search);
@@ -14056,7 +14063,9 @@ Each starts active; quests the account already has are left as they are.`, {
         const bytes = Uint8Array.from(atob(found[1].replace(/-/g, "+").replace(/_/g, "/")), (letter) => letter.charCodeAt(0));
         const { username, password } = JSON.parse(new TextDecoder().decode(bytes));
         const res = await fetch("/admin/api/auth/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ username, password }) });
-        return res.ok ? "" : `The saved login didn't work: ${(await res.json().catch(() => ({}))).errorMessage || "wrong username or password"}`;
+        if (res.ok) return "";
+        await signOutHere(); // Or the panel would open as whoever was signed in before
+        return `The saved login didn't work: ${(await res.json().catch(() => ({}))).errorMessage || "wrong username or password"}`;
       } catch {
         return "The saved login could not be used. Sign in here.";
       }
