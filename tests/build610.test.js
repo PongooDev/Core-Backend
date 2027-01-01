@@ -479,7 +479,10 @@ test("the tournament playlists: 4.2's Solo Showdown and 6.10's three, the in-gam
       // 14.30's Marvel Knockout one (tests/build1430.test.js).
       ["tournamentS14KnockoutTrios", 1777, true], ["tournamentS14KnockoutDuos", 1778, true], ["tournamentS14PickaxeFrenzy", 1086, true],
       // 15.50's Super Knockback (tests/build1550.test.js).
-      ["tournamentSuperKnockbackDuos", 1275, true], ["tournamentSuperKnockbackSolo", 1277, true], ["tournamentSuperKnockbackSquads", 1279, true], ["tournamentSuperKnockbackTrios", 1281, true]]);
+      ["tournamentSuperKnockbackDuos", 1275, true], ["tournamentSuperKnockbackSolo", 1277, true], ["tournamentSuperKnockbackSquads", 1279, true], ["tournamentSuperKnockbackTrios", 1281, true],
+      // The Floor Is Lava's: 15.50's tournament playlists, and 15.20's mode for Grefg's cup (#625, tests/tournaments-floorislava.test.js).
+      ["tournamentFloorIsLavaSolo", 100911, true], ["tournamentFloorIsLavaDuos", 101911, true], ["tournamentFloorIsLavaSquads", 102911, true], ["tournamentFloorIsLavaTrios", 107911, true],
+      ["floorIsLavaSoloSeason15", 10091, false], ["floorIsLavaSquadsSeason15", 10291, false]]);
   const dir = tempDir();
   try {
     const store = createTournamentStore(dir);
@@ -863,7 +866,8 @@ test("a 6.10 client's Events tab end to end: the empty list, an admin's event li
           ["tournamentS11Solo", true], ["tournamentS11Duos", true], ["tournamentS11Squads", true], ["tournamentS11Trios", true],
           ["tournamentS12Solo", true], ["tournamentS12Duos", true], ["tournamentS12Squads", true], ["tournamentS12Trios", true],
           ["tournamentS13Solo", true], ["tournamentS13Duos", true], ["tournamentS13Squads", true], ["tournamentS13Trios", true],
-          ["tournamentS14Solo", true], ["tournamentS14Duos", true], ["tournamentS14Squads", true], ["tournamentS14Trios", true], ["tournamentS15Solo", true], ["tournamentS15Duos", true], ["tournamentS15Squads", true], ["tournamentS15Trios", true], ["tournamentS16Solo", true], ["tournamentS16Duos", true], ["tournamentS16Squads", true], ["tournamentS16Trios", true], ["tournamentS14KnockoutTrios", true], ["tournamentS14KnockoutDuos", true], ["tournamentS14PickaxeFrenzy", true], ["tournamentSuperKnockbackDuos", true], ["tournamentSuperKnockbackSolo", true], ["tournamentSuperKnockbackSquads", true], ["tournamentSuperKnockbackTrios", true]]);
+          ["tournamentS14Solo", true], ["tournamentS14Duos", true], ["tournamentS14Squads", true], ["tournamentS14Trios", true], ["tournamentS15Solo", true], ["tournamentS15Duos", true], ["tournamentS15Squads", true], ["tournamentS15Trios", true], ["tournamentS16Solo", true], ["tournamentS16Duos", true], ["tournamentS16Squads", true], ["tournamentS16Trios", true], ["tournamentS14KnockoutTrios", true], ["tournamentS14KnockoutDuos", true], ["tournamentS14PickaxeFrenzy", true], ["tournamentSuperKnockbackDuos", true], ["tournamentSuperKnockbackSolo", true], ["tournamentSuperKnockbackSquads", true], ["tournamentSuperKnockbackTrios", true],
+          ["tournamentFloorIsLavaSolo", true], ["tournamentFloorIsLavaDuos", true], ["tournamentFloorIsLavaSquads", true], ["tournamentFloorIsLavaTrios", true], ["floorIsLavaSoloSeason15", false], ["floorIsLavaSquadsSeason15", false]]);
       const listed = (await list()).body;
       assert.deepEqual(listed.eventTournaments.map(({ tournamentId, displayDataId }) => [tournamentId, displayDataId]), [[eventId, eventId]]);
       assert.equal(listed.eventTournaments[0].eventWindows[0].eventData.playlistId, "Playlist_Showdown_Solo");

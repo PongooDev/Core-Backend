@@ -1,6 +1,7 @@
 import { payPlayerOnSession } from "../../tournaments/payouts.js";
 import { arenaMatchPoints, arenaModeOf, arenaSeasonOf } from "../../tournaments/arena.js";
 import { isShowdownPlaylist, tournamentsCompleteMessage } from "../../tournaments/showdown.js";
+import { isTeamEventPlaylist } from "../../tournaments/store.js";
 import { epicSeasonEvents } from "../../tournaments/epicseason.js";
 import express from "express";
 import { requireAuth } from "../../accounts/auth.js";
@@ -458,10 +459,12 @@ export function battleRoyaleRoutes(context) {
       // from the player's own client after the server's ClientNotifyTournamentStatsFinal: that a service message is
       // taken the same way isn't seen in a running client).
       const showdown = isShowdownPlaylist(playlistId);
-      const team = showdown ? results.filter((other) => other?.place === result.place && typeof other?.accountId === "string" && accounts.get(other.accountId)) : [];
-      const teamKills = showdown ? team.reduce((total, other) => total + (count(other.kills, 1000) ?? 0), 0) : kills;
+      // A team event outside the Events tab (Core-Backend #625) scores the same way, without the message.
+      const asTeam = showdown || isTeamEventPlaylist(playlistId);
+      const team = asTeam ? results.filter((other) => other?.place === result.place && typeof other?.accountId === "string" && accounts.get(other.accountId)) : [];
+      const teamKills = asTeam ? team.reduce((total, other) => total + (count(other.kills, 1000) ?? 0), 0) : kills;
       // A team lasted until its last player was out.
-      const teamSeconds = showdown ? Math.max(secondsAlive, ...team.map((other) => count(other.secondsAlive, 24 * 60 * 60) ?? 0)) : secondsAlive;
+      const teamSeconds = asTeam ? Math.max(secondsAlive, ...team.map((other) => count(other.secondsAlive, 24 * 60 * 60) ?? 0)) : secondsAlive;
       // Epic's events of the build's season (Core-Backend #517, tournaments/epicseason.js) score the same way. A match scores in
       // the one event it was entered for (tournaments/entries.js).
       const scoredBuild = build ?? (Object.hasOwn(buildVersions, currentBuild()) ? currentBuild() : null);

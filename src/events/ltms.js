@@ -940,8 +940,8 @@ const build1500 = 14835335;
 const build1510First = 14937640;
 const build1510 = 15014719;
 // 15.20 (CL-15070882, Update v15.20, 13 January 2021): 15.10's but Operation: Snowdown's (WinterArena and the _SP copies) and Rally Royale (Argon), gone from its paks;
-// the shuffle's other modes are still there, each a host's switch. New: The Floor Is Lava (Playlist_Melt_*, named "[PH]Melt": 🟡 a later update's, as the notes
-// don't have it), Knockout: Shuffle's Trios and fourteen Creative LTMs.
+// the shuffle's other modes are still there, each a host's switch. New: The Floor Is Lava (Playlist_Melt_*, named "[PH]Melt": the notes don't have it, but Grefg's Floor is Lava,
+// Epic's cup of 14 and 15 January 2021, was the mode's: tournaments/store.js, #625), Knockout: Shuffle's Trios and fourteen Creative LTMs.
 const build1520 = 15070882;
 // 15.21 (CL-15083856, Update v15.21, 20 January 2021): 15.20's playlists, none new or gone.
 const build1521 = 15083856;
@@ -2615,7 +2615,7 @@ export const ltms = [
   ...[["Duos", 1275, 2], ["Solo", 1277, 1], ["Squads", 1279, 4], ["Trios", 1281, 3]].map(([size, playlistId, players]) => (
     { id: `tournamentSuperKnockback${size}`, name: `Tournament (Super Knockback, ${size})`, playlistId, playlistName: `Playlist_ShowdownTournament_Builder_${size}`, eventFlag: null, builds: [build1550, build1550], seasons: [15], tournament: true,
       teams: `100 Teams × ${players}`, description: `Lazar & Fresh's Super Knockback: impact-powered weapons and flight (Playlist_ShowdownTournament_Builder_${size}, 15.50's).` })),
-  // 🟡 No source has a cup on these in March 2021.
+  // 🟡 No source has a cup on these in March 2021: Grefg's was 15.20's, in January (tournaments/store.js, #625).
   ...[["Solo", 100911, 1], ["Duos", 101911, 2], ["Squads", 102911, 4], ["Trios", 107911, 3]].map(([size, playlistId, players]) => (
     { id: `tournamentFloorIsLava${size}`, name: `Tournament (The Floor Is Lava, ${size})`, playlistId, playlistName: `Playlist_ShowdownTournament_MeltBase_${size}`, eventFlag: null, builds: [build1550, build1550], seasons: [15], tournament: true,
       teams: `100 Teams × ${players}`, description: `The Floor Is Lava's in-game tournament playlist (Playlist_ShowdownTournament_MeltBase_${size}, 15.50's).` })),
@@ -2735,7 +2735,7 @@ export const ltms = [
   ...[["Solo", 10091, 1], ["Duos", 10191, 2], ["Squads", 10291, 4]].map(([size, playlistId, players]) => (
     { id: `floorIsLava${size}Season15`, name: `The Floor Is Lava (Chapter 2 Season 5, ${size})`, playlistId, playlistName: `Playlist_Melt_${size}`, eventFlag: null, builds: [build1520, build1550], seasons: [15],
       playlistTeams: { maxTeamCount: 100, maxTeamSize: players, maxSquadSize: players },
-      teams: `100 Teams × ${players}`, description: `Lava rises from the lowest parts of the island: loot, gather materials and build up to stay above it (Playlist_Melt_${size}, 15.20's; unfinished texts, so Epic very likely ran it later).` })),
+      teams: `100 Teams × ${players}`, description: `Lava rises from the lowest parts of the island: loot, gather materials and build up to stay above it (Playlist_Melt_${size}, 15.20's, the build of Grefg's Floor is Lava, Epic's cup of 14 and 15 January 2021; its texts are unfinished).` })),
   { id: "floorIsLavaTriosSeason15", name: "The Floor Is Lava (Chapter 2 Season 5, Trios)", playlistId: 10791, playlistName: "Playlist_Melt_Trios", eventFlag: null, builds: [build1530, build1550], seasons: [15],
     playlistTeams: { maxTeamCount: 100, maxTeamSize: 3, maxSquadSize: 3 },
     teams: "100 Teams × 3", description: "Lava rises from the lowest parts of the island: loot, gather materials and build up to stay above it (Playlist_Melt_Trios, 15.30's, whose texts are finished)." },

@@ -22,6 +22,13 @@ import { newsImageValue } from "../services/content/images.js";
 // (Playlist_Deimos_Solo_WinterShow, _Duo_ and _Squad_, 58288 to 58290: the Showdown playlists with the Ice Legion) are
 // in-game ones too, and so are Season 8's (Playlist_ShowdownTournament_Solo, _Duos and _Squads, 58082 to 58084, 8.20 to
 // 8.40, #421), Season 9's on the same three (9.00 to 9.10, #442), Season X's on them and 10.10's Trios (Playlist_ShowdownTournament_Trios, 58085, #465), and Chapter 2 Season 1's on the same four (11.00 to 11.20, #487: 11.20's paks' assets are 58082 to 58085). Chapter 2 Season 2's on them again (12.00 to 12.21, #517), and Season 3's (13.00 on). A later build's tournament playlist goes here.
+//
+// Grefg's Floor is Lava (#625): Epic's cup of 14 January 2021 (Squads) and 15 January (Solo), the two days after 15.20 came out, so it was 15.20's. That build
+// added the mode's three playlists (Playlist_Melt_Solo, _Duos and _Squads) and its infinite Harpoon Gun (WID_Athena_HappyGhost_Infinite_Melt, gamedata/index), the
+// cup's weapon. 15.20 also has a tournament mutator of the mode's own (Mutator_Melt_Tournament_GiveCosmeticsOnItemPickup_C, CoreV2 cb024cbe2), so its paks likely hold a
+// tournament playlist too. 🟡 Its name and id aren't recorded and 15.20's paks weren't at hand for #625: once read, it goes here as an inGame one. Until then an
+// event on floorIsLavaSquadsSeason15 or _Solo plays in the lobby's mode, which the host turns on, with its points in the panel (not inGame). 15.50 has the
+// mode's tournament playlists (tournamentFloorIsLava*), for the Compete tab, but came out after the cup: an event there is the host's.
 export const tournamentPlaylists = ["soloShowdown", "showdownSolo", "showdownDuos", "showdownSquads",
   "fortnitemaresShowSolo", "fortnitemaresShowDuos", "fortnitemaresShowSquads", "scavengerSolo", "scavengerDuos", "scavengerSquads",
   "iceStormShowSolo", "iceStormShowDuos", "iceStormShowSquads", "tournamentS8Solo", "tournamentS8Duos", "tournamentS8Squads",
@@ -33,10 +40,15 @@ export const tournamentPlaylists = ["soloShowdown", "showdownSolo", "showdownDuo
   "tournamentS15Solo", "tournamentS15Duos", "tournamentS15Squads", "tournamentS15Trios",
   "tournamentS16Solo", "tournamentS16Duos", "tournamentS16Squads", "tournamentS16Trios",
   "tournamentS14KnockoutTrios", "tournamentS14KnockoutDuos", "tournamentS14PickaxeFrenzy",
-  "tournamentSuperKnockbackDuos", "tournamentSuperKnockbackSolo", "tournamentSuperKnockbackSquads", "tournamentSuperKnockbackTrios"].map((id) => {
+  "tournamentSuperKnockbackDuos", "tournamentSuperKnockbackSolo", "tournamentSuperKnockbackSquads", "tournamentSuperKnockbackTrios",
+  "tournamentFloorIsLavaSolo", "tournamentFloorIsLavaDuos", "tournamentFloorIsLavaSquads", "tournamentFloorIsLavaTrios",
+  "floorIsLavaSoloSeason15", "floorIsLavaSquadsSeason15"].map((id) => {
   const ltm = ltms.find((entry) => entry.id === id);
   return { id, name: ltm.name, playlistId: ltm.playlistId, builds: ltm.builds, seasons: ltm.seasons, teams: ltm.teams, inGame: ltm.tournament === true };
 });
+// Whether a playlist outside the Events tab has events that score a team's eliminations together (#625): the in-game ones always do (tournaments/showdown.js).
+export const isTeamEventPlaylist = (playlistId) => tournamentPlaylists.some((entry) => !entry.inGame && entry.playlistId === Number(playlistId)
+  && ltms.find((ltm) => ltm.id === entry.id).playlistTeams?.maxTeamSize > 1);
 
 // Epic's Solo Showdown contest rules. Each match scores by its placement (the same table both times); only a player's
 // first countedMatches matches count, not their best; a player is ranked for prizes once they've played minimumMatches;
@@ -64,6 +76,8 @@ const placementTable = [[1, 100], [2, 94], [3, 91], [4, 88], [5, 85], [6, 80], [
 //   matches" in the heats (countedMatches 5), the top 100 going on to the Grand Finals, whose matches aren't recorded
 //   (🟡 every one counts, on the finals' points).
 const winterRoyaleFinalsSteps = [[5, 2], [7, 1], ...Array.from({ length: 93 }, (_, index) => [8 + index, 1])];
+// A point less for each place down to the last one's 1.
+const oneLessAPlace = (from, last) => Array.from({ length: last - from + 1 }, (_, index) => [from + index, last - from + 1 - index]);
 // countedMatches null: every match counts; minimumMatches 0: nobody waits to be ranked.
 export const rulesets = {
   soloShowdownMay2018: { name: "Solo Showdown, May 2018 (4.2)", placementPoints: placementTable, pointsPerElimination: 0, countedMatches: 50, minimumMatches: 50 },
@@ -78,7 +92,13 @@ export const rulesets = {
     eliminationPoints: winterRoyaleFinalsSteps, countedMatches: null, minimumMatches: 0 },
   // The Daredevil Cup, 14 October 2020 (14.30): its official rules' points a match, none for eliminations. 🟡 Every match counts: no limit was found.
   marvelKnockoutSeries2020: { name: "Marvel Knockout Super Series, October 2020 (14.30)", placementPoints: [[1, 25], [2, 10], [4, 5], [8, 3], [16, 1]],
-    pointsPerElimination: 0, countedMatches: null, minimumMatches: 0 }
+    pointsPerElimination: 0, countedMatches: null, minimumMatches: 0 },
+  // Grefg's Floor is Lava, 14 and 15 January 2021 (#625): the points of Epic's rules as the press of the day copied them (realgaming101.es and freegametips.com whole,
+  // ESTNN by steps, ginx.tv for Solo; Epic's own pages couldn't be read). One three-hour session a day, at most 12 matches in it.
+  grefgFloorIsLavaSquads2021: { name: "Grefg's Floor is Lava, Squads, 14 January 2021 (15.20; 12 matches)", placementPoints: [[1, 30], [2, 24], [3, 21], [4, 19], [5, 17], ...oneLessAPlace(6, 20)],
+    pointsPerElimination: 1, countedMatches: 12, minimumMatches: 0 },
+  grefgFloorIsLavaSolo2021: { name: "Grefg's Floor is Lava, Solo, 15 January 2021 (15.20; 12 matches)", placementPoints: [[1, 60], [2, 54], [3, 51], [4, 49], [5, 47], ...oneLessAPlace(6, 50)],
+    pointsPerElimination: 3, countedMatches: 12, minimumMatches: 0 }
 };
 export const defaultRuleset = "soloShowdownMay2018";
 // An event on an in-game tournament playlist (6.10+) made without a ruleset scores Epic's in-game way.
