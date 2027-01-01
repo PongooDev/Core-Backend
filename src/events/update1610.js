@@ -78,9 +78,10 @@ const gameData = "/Game/Athena/Balance/DataTables/AthenaGameData.AthenaGameData"
 const circleRows = [["Min", 7500], ["Max", 9500]].flatMap(([end, distance]) => [[7, 0], [8, distance], [9, distance]]
   .map(([circle, value]) => ({ table: gameData, row: `Default.SafeZone.ForceDistance${end}`, column: String(circle), value })));
 
-// 🟡 The weight isn't kept anywhere: each about one in fifteen of the floor's consumables, whose other weights come to 6.6.
+// The paks of 16.10 have both rows at weight 0 and count 5; 16.20's have what Epic's hotfix had set by then, as they have the crafting costs below (2, 4 and 6).
 const primalPackages = "/PrimalGameplay/DataTables/AthenaLootPackages_Client.AthenaLootPackages_Client";
-const craftingLootRows = ["02", "04"].map((row) => ({ table: primalPackages, row: `WorldList.AthenaConsumables.${row}`, column: "Weight", value: 0.5, dataTable: true }));
+const craftingLootRows = [["02", 0.11], ["04", 0.21]].flatMap(([row, weight]) => [["Weight", weight], ["Count", 2]]
+  .map(([column, value]) => ({ table: primalPackages, row: `WorldList.AthenaConsumables.${row}`, column, value, dataTable: true })));
 
 // A RowUpdate can't set an ingredient's count, in an array of structs (16.10 0x36ECA0C), so this is the paks' own table whole (craftingformulas.json), names in
 // English: no menu shows them, the crafted item's own is. CraftingFormulas_Showdown, Arena's, keeps its costs.
