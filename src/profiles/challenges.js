@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
 import { currentBuild, inBuild } from "../builds/context.js";
-import { athenaChallengeBundles, athenaChallengeSchedules, athenaSeason, getAthenaQuest } from "../gamedata/athena.js";
+import { athenaChallengeBundles, athenaChallengeSchedules, athenaSeason, athenaTransientQuests, getAthenaQuest } from "../gamedata/athena.js";
 import { log } from "../log.js";
 import { seasonHistoryStart, seasonMoment } from "../store/itemshop.js";
 import { eventDaysOf } from "../events/fourteendays.js";
@@ -375,7 +375,7 @@ function weeklyEntriesOf(schedule) {
 // 15.30 (CL-15341163) finishes Weeks 10 and 11 (Valentine's Day); Weeks 12 to 15 are stand-ins (one of Week 13's quests is real).
 // 15.50 (CL-15526472) finishes all fifteen.
 // 16.00 (CL-15685441) finishes Weeks 1 to 4; Weeks 5 to 15 are one stand-in quest each. 16.10 (CL-15913292) finishes none more: Weeks 5 and 6 have all
-// seven Epic and five Legendary quests, each "[PH]" still.
+// seven Epic and five Legendary quests, each "[PH]" still. 16.20 (CL-15987165) finishes both; Weeks 7 to 15 are "[PH]".
 // Chapter 2 Season 1 (Week 1 has two entries, 01a and 01b, so Week 2 is the third): 11.00's and 11.01's Weeks 3 to 8 are one quest each, which
 // wants a Token:wip_quest_token that nothing gives. 11.10 and 11.11 (29 October 2019) finish Weeks 3 to 5; their Weeks 7 and 8 want the token
 // still. Their Week 6 can't be finished either: eight of its eleven quests have no stat to count (the shotgun's, the pistol's and the hidden
@@ -384,7 +384,7 @@ function weeklyEntriesOf(schedule) {
 // Season 10: 10.30's and 10.31's Week 9 (MissionBundle_S10_09) lists fourteen quests the paks don't have; 10.40 has them, three days before its day.
 const lastFinishedWeek = { 8569414: 8, 8723043: 8, 9562734: 3, 9603448: 3, 9728272: 3, 9901083: 6, 10082788: 6,
   13649278: 2, 13777676: 5, 13884634: 7, 14211474: 2, 14312695: 5, 14354056: 7, 14456520: 8, 14550713: 10, 14643651: 12, 14786821: 14, 14835335: 2, 14937640: 6, 15014719: 6, 15070882: 7, 15083856: 9, 15341163: 11, 15526472: 15,
-  15685441: 4, 15913292: 4 };
+  15685441: 4, 15913292: 4, 15987165: 6 };
 const standInBundles = { 14312695: ["questbundle_s14_wasabi_05"] };
 // Season 12's stand-ins do show in the data: every quest of the week counts the stat "blank" (Athena.Quests.Blank). 12.00 (CL-11556442) has
 // them from Week 3 on, 12.10 (CL-11883027) from Week 5, 12.21 (CL-12353830) from Week 7, 12.30 (CL-12624643) Weeks 9 and 10; each time the
@@ -776,14 +776,18 @@ export function mergeDuplicateQuests(session) {
 
 // A Manually bundle held without the quest that gives it collected: the schedule gave it before Core knew the type (12.00's
 // bring-up, 5d324a8, gave every Deadpool week and every Ghost and Shadow bundle at once). It goes, with its quests no other
-// held bundle lists and that aren't done; the quest's reward gives it again (grantRewardBundle).
+// held bundle lists and that aren't done; the quest's reward gives it again (grantRewardBundle). A quest of a match is never held:
+// the mark it pays with the bundle is (16.10's Spire quest 10, athena.js giveTransientRewards).
 function settleUnearnedBundles(session) {
   const tracker = session.profile("athena");
   const { profile } = tracker;
   const schedules = athenaChallengeSchedules() ?? {};
   const isManually = (bundleId) => Object.values(schedules).some((schedule) => schedule.bundles.some((entry) => entry.bundle === bundleId && manually(entry)));
-  const earned = (bundleId) => heldOf(profile, "quest").some(([, item]) => item.attributes.quest_state === "Claimed"
-    && (getAthenaQuest(idOf(item.templateId))?.rewards ?? []).some(({ templateId }) => String(templateId).toLowerCase() === `challengebundle:${bundleId}`));
+  const gives = ({ rewards = [] }, bundleId) => rewards.some(({ templateId }) => String(templateId).toLowerCase() === `challengebundle:${bundleId}`);
+  const earnedInMatch = (bundleId) => athenaTransientQuests().some((quest) => gives(quest, bundleId)
+    && quest.rewards.some(({ templateId }) => /^Token:/i.test(templateId) && findItem(profile, templateId)));
+  const earned = (bundleId) => earnedInMatch(bundleId) || heldOf(profile, "quest").some(([, item]) => item.attributes.quest_state === "Claimed"
+    && gives(getAthenaQuest(idOf(item.templateId)) ?? {}, bundleId));
   for (const [bundleItemId, bundleItem] of heldOf(profile, "challengebundle")) {
     const bundleId = idOf(bundleItem.templateId);
     if (!isManually(bundleId) || earned(bundleId)) continue;

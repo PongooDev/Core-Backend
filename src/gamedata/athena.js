@@ -123,6 +123,7 @@ export const splitOffBackpacks = (outfitId) => [splitBackpacks()[String(outfitId
 export const athenaDisplayAssets = () => data().displayAssets;
 
 export const getAthenaQuest = (questId) => data().quests[String(questId).toLowerCase()];
+export const athenaTransientQuests = () => Object.values(data().quests).filter(({ type }) => type === "AthenaTransientQuest");
 
 export const athenaDailyIds = () => data().dailies;
 // 11.20's (Quest_S11_Daily_*): a daily of one season's own, that season's or any. 13.00's (CL-13649278) are its Quick
