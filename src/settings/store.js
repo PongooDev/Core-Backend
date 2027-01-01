@@ -185,6 +185,12 @@ const playlistAssetLtms = ["fiftyFiftyV2", "highExplosivesSolo", "highExplosives
   "creativeLtmJDuth100", "creativeLtmPararoyale", "creativeLtmSurvivalSim", "creativeLtmTycoon", "creativeLtmWallWars",
   // 16.00's (CL-15685441) Creative LTMs.
   "creativeLtmCM", "creativeLtmGVP", "creativeLtmMIG8v8",
+  // 16.10's (CL-15913292): Bodyguard, The Floor Is Lava and Shockwave again, and its Creative LTMs.
+  "bodyguardDuosSeason16", "bodyguardTriosSeason16", "bodyguardSquadsSeason16", "floorIsLavaSoloSeason16", "floorIsLavaDuosSeason16",
+  "floorIsLavaTriosSeason16", "floorIsLavaSquadsSeason16", "floorIsLavaDisarmedSoloSeason16", "floorIsLavaDisarmedDuosSeason16",
+  "floorIsLavaDisarmedTriosSeason16", "floorIsLavaDisarmedSquadsSeason16", "shockwaveSoloSeason16", "shockwaveDuosSeason16", "shockwaveTriosSeason16",
+  "shockwaveSquadsSeason16", "creativeLtmAdvancedRVB", "creativeLtmColorSwitch", "creativeLtmPRO2", "creativeLtmPiratesOF",
+  "creativeLtmSurvivalSimDesert", "creativeLtmZWPlacement",
   // 14.20's variants of Team Rumble.
   "teamRumbleOneShotSeason14", "teamRumbleSolidGoldSeason14", "teamRumbleUnvaultedSeason14", "teamRumbleSiphonSeason14",
   // 11.10's (CL-9901083) Storm King and Halloween Combine.

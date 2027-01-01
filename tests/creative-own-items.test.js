@@ -100,7 +100,7 @@ test("beside More Weapons in Creative an item is listed once", () => {
 
 test("an item of a class items.json leaves out is added, and one outside the scanned folders is not", async () => {
   const names = ["athena_spikearena_grenade", "WID_Harvest_Pickaxe_AgentAce1H", "AGID_Disguise_Donut"];
-  for (const build of ["13649278", "15083856", "15526472", "15685441"]) {
+  for (const build of ["13649278", "15083856", "15526472", "15685441", "15913292"]) {
     assert.deepEqual(added(build, names).map(shape), [
       ["Weapon", "Athena_SpikeArena_Grenade", "Consumables", 1, true],
       ["Weapon", "WID_Harvest_Pickaxe_AgentAce1H", "Weapons", 1, true]], build);
@@ -108,15 +108,15 @@ test("an item of a class items.json leaves out is added, and one outside the sca
   // 12.61's files weren't read.
   assert.deepEqual(added("13498980", names), []);
   assert.deepEqual(await ownItemVersions([names[0], names[2]]), [
-    { name: names[0], versions: "13.00 – 16.00", listed: "" },
+    { name: names[0], versions: "13.00 – 16.10", listed: "" },
     { name: names[2], versions: "", listed: "", reason: "unscanned" }]);
 });
 
 test("the panel is told the versions of each name", async () => {
   assert.deepEqual(await ownItemVersions(["WID_Athena_Galileo_Lobster_Limo", "AGID_SpookyMist", "AGID_Sword", "WID_Boss_Midass", "PPID_Prop_Fence"]), [
     { name: "WID_Athena_Galileo_Lobster_Limo", versions: "12.50", listed: "" },
-    { name: "AGID_SpookyMist", versions: "13.00 – 16.00", listed: "" },
-    { name: "AGID_Sword", versions: "", listed: "11.11, 11.40 – 16.00" },
+    { name: "AGID_SpookyMist", versions: "13.00 – 16.10", listed: "" },
+    { name: "AGID_Sword", versions: "", listed: "11.11, 11.40 – 16.10" },
     { name: "WID_Boss_Midass", versions: "", listed: "", reason: "unknown" },
     { name: "PPID_Prop_Fence", versions: "", listed: "", reason: "prop" }]);
   assert.deepEqual(await ownItemVersions(["WID_HighTower_Vertigo_Punch_CoreBR", "wid_hightower_wasabi_claws_corebr", "AGID_HighTower_Tapas_SkyStrike", "WID_UncleBrolly", "CID_028_Athena_Commando_F"]), [

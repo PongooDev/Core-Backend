@@ -22,6 +22,7 @@ import { birthday1420FlagsNow, giveBirthdayEmote } from "../events/birthday1420.
 import { legendaryQuestFlagsNow } from "../events/legendaryquests.js";
 import { midasRevengeFlagsNow } from "../events/midasrevenge.js";
 import { events1510FlagsNow } from "../events/snowdown.js";
+import { spireQuestFlagsNow } from "../events/update1610.js";
 import { fortnitemares2019FlagsNow } from "../events/fortnitemares2019.js";
 import { galileoChallengesFlagsNow } from "../events/galileo2019.js";
 import { winterfestFlagsNow } from "../events/winterfest2019.js";
@@ -1480,7 +1481,7 @@ function completeQuest(session, itemId) {
   // their bundle's progress token, which takes them once done (profiles/challenges.js recordCareerQuest).
   // 12.00's season grants (AthenaSeason12 SeasonGrantsToEveryone: Quest_AB_*_Grant, type Athena, shown nowhere) the same:
   // Brutus's gives his Ghost and Shadow bundle once his 18 tokens are in, which no button collects.
-  if (quest.type === "AthenaChallengeBundleQuest" || quest.hidden || quest.feat || isSeasonGrant(questIdOf(item))) {
+  if (["AthenaChallengeBundleQuest", "AthenaTransientQuest"].includes(quest.type) || quest.hidden || quest.feat || isSeasonGrant(questIdOf(item))) {
     log("Battle Royale", `${session.accountId} completed the challenge ${questIdOf(item)}`);
     claimAthenaQuest(session, itemId);
     giveQuestGiftBox(session, itemId);
@@ -1644,11 +1645,14 @@ function giveHiddenTokens(session, quest) {
 // The Battle Pass tab's Epic Quest Rewards (Quest_S15_Style_AlternateStyles_00 to _11, 5 to 80 "Complete Epic Quests", CoreV2 #1245) count the Epic token
 // held instead (HasAccumulatedItem), so it goes to athena.
 const rarityQuestTypes = ["AthenaChallengeBundleQuest", "AthenaDailyQuest", "AthenaTransientQuest"];
-const rarityTokenSeason = 15;
+// Season 16's (16.00, CL-15685441) are Token:Athena_Quest_Completed_<rarity>, counted as acquired (Quest_S16_Milestone_Complete_*, and 16.10's Spire quests,
+// whose one row takes Uncommon to Legendary) or held (Quest_S16_Style_AlternateStyles_*).
+const rarityTokens = { 15: "Token:Athena_S15_Quest_Completed_", 16: "Token:Athena_Quest_Completed_" };
 function rarityTokenOf(quest, questId) {
-  if (athenaSeason()?.seasonNumber !== rarityTokenSeason || quest.feat || quest.hidden || !rarityQuestTypes.includes(quest.type)) return null;
+  const token = rarityTokens[athenaSeason()?.seasonNumber];
+  if (!token || quest.feat || quest.hidden || !rarityQuestTypes.includes(quest.type)) return null;
   if (!quest.rarity && isStyleQuest(questId)) return null;
-  return `Token:Athena_S15_Quest_Completed_${questRarityOf(quest)}`;
+  return `${token}${questRarityOf(quest)}`;
 }
 function giveRarityToken(session, quest, questId) {
   const token = rarityTokenOf(quest, questId);
@@ -1664,6 +1668,7 @@ function giveRarityToken(session, quest, questId) {
   }
   for (const itemId of moved) completeIfDone(session, itemId);
   if (isHeldCountedItem(token)) acquireAthenaToken(session, token, 1);
+  else itemObjectives(session, "Acquire", token, 1);
 }
 
 // The Epic tokens of quests done before athena held them, topped up at the quest login: as many as the season's Milestone counted, which saw a
@@ -1671,18 +1676,19 @@ function giveRarityToken(session, quest, questId) {
 function settleRarityTokens(session) {
   const tracker = session.profile("athena");
   const { profile } = tracker;
-  if (athenaSeason()?.seasonNumber !== rarityTokenSeason || profileSeason(profile) !== rarityTokenSeason) return;
+  const season = athenaSeason()?.seasonNumber;
+  if (!rarityTokens[season] || profileSeason(profile) !== season) return;
   const claimed = new Map();
   const counted = new Map();
   for (const item of Object.values(profile.items)) {
     const quest = typeOf(item.templateId) === "quest" && athenaQuestOf(item);
-    if (!quest || itemSeason(profile, item) !== rarityTokenSeason) continue;
+    if (!quest || itemSeason(profile, item) !== season) continue;
     const isDone = ["Completed", "Claimed"].includes(item.attributes?.quest_state);
     const token = isDone && rarityTokenOf(quest, questIdOf(item));
     if (token && isHeldCountedItem(token)) claimed.set(token, (claimed.get(token) ?? 0) + 1);
     for (const { name, stat, count } of quest.objectives) {
       const row = athenaObjectiveStat(stat ?? "");
-      if (row?.type !== "NumGameplayEvents" || !row.templateId || !isHeldCountedItem(row.templateId)) continue;
+      if (!["NumGameplayEvents", "Acquire"].includes(row?.type) || !row.templateId || !isHeldCountedItem(row.templateId)) continue;
       counted.set(row.templateId, Math.max(counted.get(row.templateId) ?? 0, isDone ? count : item.attributes?.[`completion_${name}`] ?? 0));
     }
   }
@@ -2240,6 +2246,17 @@ export function advanceAthenaObjectives(session, updates) {
 // from the gameserver: UFortMcpProfileAthena::EndBattleRoyaleGameV2's grantedTransientQuests [{templateId, objectives: [{statName, count}],
 // expirationTime, creationTime}]. They never are profile items and the server pays their bars; one done counts here for what its hidden token
 // counts (Token:athena_s15_transientchallenge_token) and for its rarity. The same quest can be done more than once in a match (a bounty).
+// 16.10's (CL-15913292) Spire quests 4 to 10 pay XP, a mark (Token:Athena_S16_Tower_Token_Q<n>, by which the characters know what to give next) and the next bundle:
+// account things, which come from here, once. 7pre and 9pre, "Complete Uncommon or Rarer Quests", can't be done in a match: 🟡 they become profile items.
+const isMark = ({ templateId }) => typeOf(templateId) === "token";
+const isProfileCounted = (quest) => quest.objectives.every(({ stat }) => athenaObjectiveStat(stat ?? "")?.type === "Acquire");
+function giveTransientRewards(session, quest) {
+  for (const { templateId, quantity } of quest.rewards) {
+    if (isMark({ templateId })) acquireAthenaToken(session, templateId, quantity);
+    else if (templateId.toLowerCase() === "accountresource:athenaseasonalxp") addSeasonXp(session, quantity);
+    else if (typeOf(templateId) === "challengebundle") grantRewardBundle(session, templateId, seasonFunctions);
+  }
+}
 const maxTransientQuests = 100;
 export function countTransientQuests(session, granted) {
   for (const { templateId, objectives } of (Array.isArray(granted) ? granted : []).slice(0, maxTransientQuests).filter(Boolean)) {
@@ -2249,9 +2266,16 @@ export function countTransientQuests(session, granted) {
       log("Battle Royale", `${session.accountId}: ${templateId}, given in a match, is no quest of the build's matches`);
       continue;
     }
+    const marks = (quest.rewards ?? []).filter(isMark);
+    if (marks.length && marks.every(({ templateId: mark }) => findItem(session.profile("athena").profile, mark))) continue;
+    if (marks.length && isProfileCounted(quest)) {
+      if (!findItem(session.profile("athena").profile, `Quest:${questId}`)) grantAthenaQuest(session.profile("athena"), questId);
+      continue;
+    }
     const counts = new Map((Array.isArray(objectives) ? objectives : []).map((entry) => [String(entry?.statName).toLowerCase(), entry?.count]));
     if (quest.objectives.filter(({ name, count }) => counts.get(name) >= count).length < objectivesNeeded(quest)) continue;
     log("Battle Royale", `${session.accountId} completed ${questId} in a match`);
+    if (marks.length) giveTransientRewards(session, quest);
     giveHiddenTokens(session, quest);
     giveRarityToken(session, quest, questId);
     settleHeldObjectives(session);
@@ -2561,7 +2585,7 @@ const discoverableQuests = ["athenaquest_cb_wood_1", "athenaquest_cb_stone_1", "
 // 14.50 (CL-14643651) has taken all of them away and has one new: Grave mistake (AthenaQuestActor_DF_DbGF_Statue, on Apollo_Terrain_Sub_C6), as has 14.60 (CL-14786821). 15.00 (CL-14835335) has none.
 const discoverableQuestsOn = { 14312695: ["athenaquest_df_bb2"], 14456520: ["athenaquest_df_gl1"],
   14550713: ["athenaquest_df_gl1", "athenaquest_df_gl2", "athenaquest_df_gl3"], 14643651: ["athenaquest_df_gbgf1"], 14786821: ["athenaquest_df_gbgf1"] };
-const downfallGoneBuilds = new Set([14456520, 14550713, 14643651, 14786821, 14835335, 14937640, 15014719, 15070882, 15083856, 15341163, 15526472, 15685441]);
+const downfallGoneBuilds = new Set([14456520, 14550713, 14643651, 14786821, 14835335, 14937640, 15014719, 15070882, 15083856, 15341163, 15526472, 15685441, 15913292]);
 const discoverableQuestsOf = (build) => (downfallGoneBuilds.has(build) ? discoverableQuests.filter((id) => !id.startsWith("athenaquest_df_")) : discoverableQuests);
 function settleDiscoverableQuests(session) {
   const tracker = session.profile("athena");
@@ -2684,7 +2708,7 @@ function settleEventSchedules(session) {
   const fromBattlePass = battlePassSchedules();
   const event = Object.keys(schedules).filter((id) => schedules[id].eventName && !fromBattlePass.has(id.toLowerCase()) && !ownedStyleSchedule(id));
   if (!event.length) return;
-  const flags = [...activeEventFlags(), ...highStakesFlagsNow(), ...birthdayChallengeFlagsNow(), ...fourteenDaysFlagsNow(), ...iceStormFlagsNow(), ...showtimeFlagsNow(), ...overtimeFlagsNow(), ...highStakes2019FlagsNow(), ...buccaneersBountyFlagsNow(), ...airRoyaleFlagsNow(), ...endgameFlagsNow(), ...extraCreditFlagsNow(), ...wicksBountyFlagsNow(), ...downtownDropFlagsNow(), ...hordeRushFlagsNow(), ...fourteenDaysSummerFlagsNow(), ...overtime941FlagsNow(), ...birthday941FlagsNow(), ...urgentMissionsFlagsNow(), ...pandora1020FlagsNow(), ...mystery1030FlagsNow(), ...blackMonday1031FlagsNow(), ...overtime1040FlagsNow(), ...zoneWars1040FlagsNow(), ...fortnitemares2019FlagsNow(), ...galileoChallengesFlagsNow(), ...Object.keys(winterfestFlagsNow()), ...loveAndWarFlagsNow(), ...spyGamesFlagsNow(), ...oroFlagsNow(), ...astronomicalChallengesFlagsNow(), ...stormTheAgencyFlagsNow(), ...birthday1420FlagsNow(), ...midasRevengeFlagsNow(), ...legendaryQuestFlagsNow(), ...events1510FlagsNow()].map((flag) => flag.toLowerCase());
+  const flags = [...activeEventFlags(), ...highStakesFlagsNow(), ...birthdayChallengeFlagsNow(), ...fourteenDaysFlagsNow(), ...iceStormFlagsNow(), ...showtimeFlagsNow(), ...overtimeFlagsNow(), ...highStakes2019FlagsNow(), ...buccaneersBountyFlagsNow(), ...airRoyaleFlagsNow(), ...endgameFlagsNow(), ...extraCreditFlagsNow(), ...wicksBountyFlagsNow(), ...downtownDropFlagsNow(), ...hordeRushFlagsNow(), ...fourteenDaysSummerFlagsNow(), ...overtime941FlagsNow(), ...birthday941FlagsNow(), ...urgentMissionsFlagsNow(), ...pandora1020FlagsNow(), ...mystery1030FlagsNow(), ...blackMonday1031FlagsNow(), ...overtime1040FlagsNow(), ...zoneWars1040FlagsNow(), ...fortnitemares2019FlagsNow(), ...galileoChallengesFlagsNow(), ...Object.keys(winterfestFlagsNow()), ...loveAndWarFlagsNow(), ...spyGamesFlagsNow(), ...oroFlagsNow(), ...astronomicalChallengesFlagsNow(), ...stormTheAgencyFlagsNow(), ...birthday1420FlagsNow(), ...midasRevengeFlagsNow(), ...legendaryQuestFlagsNow(), ...events1510FlagsNow(), ...spireQuestFlagsNow()].map((flag) => flag.toLowerCase());
   const { profile } = session.profile("athena");
   for (const id of event) {
     // One completed and cleaned up (profiles/challenges.js settleCompletedSchedules) doesn't start over while its event runs.
@@ -2721,6 +2745,15 @@ function settleFinishedChallenges(session) {
   }
 }
 
+// A quest that only waits for its day (16.10's Quest_S16_Tower_Q01, "Unlocks 3/30": its stat's source is Athena.Quests.Blank, which nothing sends) and leads to
+// another is done as its bundle gives it.
+function settleDayQuests(session) {
+  for (const { itemId, quest } of activeQuests(session.profile("athena"))) {
+    if (quest.objectives.length && quest.objectives.every(({ stat }) => athenaObjectiveStat(stat ?? "")?.sourceTags === "Athena.Quests.Blank")
+      && (quest.rewards ?? []).some(({ templateId }) => typeOf(templateId) === "quest")) completeQuest(session, itemId);
+  }
+}
+
 // An open single-match challenge holds no progress (incompleteSingleMatch): what one holds was kept short of completing
 // it, and its objectives are cleared at the quest login so the next match can count them all (CoreV2 #1114).
 function settleSingleMatchChallenges(session) {
@@ -2753,6 +2786,7 @@ export function athenaQuestLogin(session) {
   settleStyleSchedules(session, seasonFunctions);
   settleChallengeSchedules(session, seasonFunctions);
   settleMapDiscoveryQuests(session);
+  settleDayQuests(session);
   settleFinishedChallenges(session);
   settleSingleMatchChallenges(session);
   settleBrokenChallenges(session);

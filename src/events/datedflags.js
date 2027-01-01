@@ -209,6 +209,10 @@ export const season16FirstDay = Date.parse("2021-03-16T00:00:00.000Z");
 export const season16EndDay = Date.parse("2021-06-08T00:00:00.000Z");
 const legendaryWeekMs = 7 * 24 * 60 * 60 * 1000;
 const legendaryQuestsAt = Date.parse("2020-12-03T00:00:00.000Z");
+// 16.10's events (events/update1610.js). The last two are Core's own names: the build has none.
+export const spireQuestsFlag = "EventFlag.Event_Spire_Challenges";
+export const springBreakoutFlag = "SpringBreakout2021";
+export const movingCirclesFlag = "MovingStormCircles2021";
 const season16LegendaryQuestsAt = Date.parse("2021-03-18T00:00:00.000Z");
 // Season 15's portals to the hunters' worlds (events/hunterportals.js): each one's two calendar names, its place, and the day it was first seen, by the
 // Fortnite Wiki's map log of the season. 🟡 The hours are Core's, and so is that a portal takes a day to open; the log has them all closed with the season.
@@ -1349,6 +1353,22 @@ export const datedEvents = [
   { id: "legendaryQuests1600", name: "the Legendary Quests (16.00)", season: 16, flag: season16LegendaryFlag(1), anchor: "week1", parts: 3,
     steps: [1, 2, 4].map((week) => step(`week${week}`, `Week ${week}'s Legendary Quests`, [season16LegendaryFlag(week), `CalendarEvent_Season16_Legendary_Week_0${week}`],
       season16LegendaryQuestsAt + (week - 1) * legendaryWeekMs, season16LegendaryQuestsAt + week * legendaryWeekMs)) },
+  // 16.10's (CL-15913292): still the first four, now with Week 3's Bouncy Eggs; Weeks 5 to 12 are "[PH]".
+  { id: "legendaryQuests1610", name: "the Legendary Quests (16.10)", season: 16, flag: season16LegendaryFlag(1), anchor: "week1", parts: 3,
+    steps: [1, 2, 3, 4].map((week) => step(`week${week}`, `Week ${week}'s Legendary Quests`, [season16LegendaryFlag(week), `CalendarEvent_Season16_Legendary_Week_0${week}`],
+      season16LegendaryQuestsAt + (week - 1) * legendaryWeekMs, season16LegendaryQuestsAt + week * legendaryWeekMs)) },
+  // From the season's first day, as its quests' days say; the first opens on 30 March.
+  { id: "spireQuests1610", name: "the Spire quests (16.10)", season: 16, flag: spireQuestsFlag, anchor: "quests", parts: 2,
+    steps: [step("quests", "The Spire quests", [spireQuestsFlag, "CalendarEvent_Season16_Spire_Challenge"], season16FirstDay, season16EndDay)] },
+  // With Week 3's Legendary Quests, which ask for Bouncy Eggs: 1 April, the notes' day, to the 8th.
+  { id: "springBreakout1610", name: "Spring Breakout (16.10)", season: 16, flag: springBreakoutFlag, anchor: "eggs", parts: 2,
+    steps: [step("eggs", "Bouncy Eggs, the Egg Launcher and Webster", [springBreakoutFlag], season16LegendaryQuestsAt + 2 * legendaryWeekMs, season16LegendaryQuestsAt + 3 * legendaryWeekMs)] },
+  { id: "movingCircles1610", name: "Moving storm circles (16.10)", season: 16, flag: movingCirclesFlag, anchor: "week", parts: 2,
+    steps: [step("week", "The last two storm circles move", [movingCirclesFlag], Date.parse("2021-03-30T00:00:00.000Z"), Date.parse("2021-04-06T00:00:00.000Z"))] },
+  // 🟡 In the order the press has (Sportskeeda, April 2021: Misty Meadows, Sweaty Sands, Retail Row, all before the next update, 13 April); the days are Core's.
+  { id: "fortified1610", name: "the fortified towns (16.10)", season: 16, flag: "FTF01", anchor: "misty", parts: 3,
+    steps: [["misty", "Misty Meadows", 1, 3], ["sweaty", "Sweaty Sands", 2, 6], ["retail", "Retail Row", 3, 9]].map(([id, town, number, day]) =>
+      step(id, `${town} is fortified`, [`FTF0${number}`], Date.parse(`2021-04-0${day}T14:00:00.000Z`), season16EndDay)) },
   // The hunters' portals (events/hunterportals.js), those each build's island has.
   ...[["hunterPortals1520", "15.20, 15.21", []], ["hunterPortals1530", "15.30", ["mainframe"]], ["hunterPortals1550", "15.50", ["mainframe", "skirmish", "kepler", "smallFry"]]]
     .map(([id, versions, more]) => ({ id, name: `the hunters' portals (${versions})`, season: 15, flag: "WPICK01", anchor: "wombatOpening", parts: 3,

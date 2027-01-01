@@ -61,6 +61,7 @@ import { birthday941States } from "../../events/birthday941.js";
 import { birthday1420States } from "../../events/birthday1420.js";
 import { midasRevengeStates } from "../../events/midasrevenge.js";
 import { newYear2021States, snowdownStates, spyWithinStates, wakandaForeverStates } from "../../events/snowdown.js";
+import { fortifiedStates, movingCirclesStates, spireQuestStates, springBreakoutStates } from "../../events/update1610.js";
 import { battleBusEvents } from "../../events/battlebus.js";
 import { creativeCurse2019States, fortnitemares2019States } from "../../events/fortnitemares2019.js";
 import { blackMonday1031States, mystery1030States, overtime1040States, pandora1020States, riftZonesStates, urgentMissionsStates,
@@ -197,7 +198,8 @@ export function calendarRoutes({ tokens, settings }) {
       winterfestStates(now), loveAndWarStates(now), goldLodge1150States(now), spyGamesStates(now), oroStates(now), deadpoolTakeoverStates(now), astronomicalStates(now), astronomicalChallengesStates(now), theDeviceStates(now), stormTheAgencyStates(now),
       floodWaterStates(now), giantWhirlpoolStates(now), nexusWarTeaserStates(now), marvelLandmarkStates(now), starkBeaconStates(now), starkWhiteboardStates(now), starkHangarStates(now), turboStates(now), galactusSkyStates(now), galactusCountdownStates(now), galactusEventStates(now), starkBusStates(now), birthday1420States(now), midasRevengeStates(now),
       earthquakesStates(now), s8HeatStates(now), legendaryQuestStates(now),
-      snowdownStates(now), wakandaForeverStates(now), spyWithinStates(now), newYear2021States(now), hunterPortalStates(now));
+      snowdownStates(now), wakandaForeverStates(now), spyWithinStates(now), newYear2021States(now), hunterPortalStates(now),
+      spireQuestStates(now), springBreakoutStates(now), movingCirclesStates(now), fortifiedStates(now));
     const rocketChange = rocket[1]?.validFrom ?? null;
     const cacheExpire = new Date(Math.min(now.getTime() + cacheMinutes * 60000, weeklyEnd?.getTime() ?? Infinity, dailyEnd?.getTime() ?? Infinity, rocketChange ?? Infinity,
       seasonEnds?.getTime() ?? Infinity, ltmChange?.getTime() ?? Infinity, challengeChange?.getTime() ?? Infinity, ...Object.values(stwEnds).map((end) => end.getTime()))).toISOString();

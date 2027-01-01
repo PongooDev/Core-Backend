@@ -303,7 +303,7 @@ export const eventCards = [
     flags: ["CDTime", "CVD1", "CVDL", "CVD0", "PCVD"] },
   // Save the World's mission alerts from 8.00 (events/events.js mutantStormSeason and miniBossSeason).
   { id: "missionAlertSeasons", kind: "build", seasons: [8, 9, 11, 12, 13, 14, 15, 16], name: "Mutant Storm and Mini-Boss alerts (Save the World)", builds: "8.00 – 16.00",
-    ranges: [[5203069, 7609292], [9562734, 15685441]],
+    ranges: [[5203069, 7609292], [9562734, 15913292]],
     about: "Save the World's timed mission alerts: in Seasons 8 and 13 the Mutant Storms are numerous and give the season's event tickets beside a few Mini-Bosses, in Seasons 9, 11, 12 and 14 to 16 the Mini-Bosses do beside a few storms. Mini-Boss alerts are the ones that pay V-Bucks. Season X's are Hit the Road's. Epic's notes and reports name Seasons 8, 9 and 12; 🟡 the other seasons and every ticket amount are Core's choice.",
     flags: ["EventFlag.ActiveStorms", "EventFlag.PassiveMiniBosses", "EventFlag.ActiveMiniBosses", "EventFlag.PassiveStorms"] },
   // 9.00's Save the World Wargames (events/wargames.js, PongooDev/CoreV2#655).
@@ -371,7 +371,7 @@ export const eventCards = [
   { id: "mandalorian", kind: "choice", choice: "mandalorian", seasons: [15], name: "The Mandalorian (Battle Royale)", builds: "15.00 – 15.50", ranges: [[14835335, 15526472]],
     about: "The Mandalorian on the island, on by default: he walks around his ship, the Razor Crest, and drops the Amban Sniper Rifle and his Jetpack when he is eliminated. 15.00's map also has four later camps for him, with his campfire; he is only ever at one place, and the camps he left stay behind burnt out. Off takes him off the island. Restart the game server after a change.",
     flags: ["NewFire1", "NewFire2", "NewFire3", "NewFire4", "NewFire5", "OldFire1", "OldFire2", "OldFire3", "OldFire4"] },
-  { id: "battleBus1500", kind: "choice", choice: "battleBus", group: "build1500", seasons: [15, 16], name: "Battle Bus", builds: "15.00 – 16.00", ranges: [[14835335, 15685441]],
+  { id: "battleBus1500", kind: "choice", choice: "battleBus", group: "build1500", seasons: [15, 16], name: "Battle Bus", builds: "15.00 – 16.10", ranges: [[14835335, 15913292]],
     about: "The Battle Bus Battle Royale matches fly. Epic's dates: the standard one. Season 4's three stages by Tony Stark, the 3rd Birthday's and the Halloween Battle Bus are in the build too, but no date serves them: they fly only when chosen here. Restart the game server after a change.",
     flags: ["EventFlag.BusUpgrade1", "EventFlag.BusUpgrade2", "EventFlag.BusUpgrade3", "EventFlag.BirthdayBattleBus3rd", "EventFlag.HalloweenBattleBus"] },
   // 10.00's Season X lobby (events/events.js).
@@ -390,7 +390,7 @@ export const eventCards = [
   { id: "doorToDarkness2020", kind: "build", seasons: [14], name: "The Door to Darkness (Save the World, 14.20 – 14.50)", builds: "14.20 – 14.50", ranges: [[14354056, 14643651]],
     about: "The Haunted Hotel quest line of 2019 again, on the quest map's The Door to Darkness pages: eight quests from Night 1 to The Door To Darkness, paying Candy, Gold and at the end the Legendary Outlander Willow. Its three missions are in the lowest zone of the Hexsylvania Venture, so it opens with the Ventures (Stonewood's third Storm Shield Defense). Whoever finished it on 11.01 to 11.21 keeps it finished. Off, unfinished quests go and the missions close.",
     flags: ["EventFlag.Season11.Fortnitemares.Quests.Phase1"] },
-  { id: "yarrrsReturn", kind: "build", seasons: [13, 14, 15, 16], name: "Yarrr's Return (Save the World)", builds: "13.20 – 16.00", ranges: [[13777676, 15685441]],
+  { id: "yarrrsReturn", kind: "build", seasons: [13, 14, 15, 16], name: "Yarrr's Return (Save the World)", builds: "13.20 – 16.10", ranges: [[13777676, 15913292]],
     about: "Update v13.20's Save the World questline: Blakebeard's ghost haunts Homebase. Eleven quests on the quest map's Yarrr's Return pages, from a landmark mission on the tropical island, each opening the next, paying Hit the Road Tickets and Gold, with the Legendary hero Director Riggs on the tenth. 🟡 Epic's last day isn't recorded: on from 13.20 on; the landmark's place on the map is Core's.",
     flags: ["EventFlag.YarrrTwo"] },
   // 13.30's to 14.00's Save the World Ventures (events/ventures.js).
@@ -420,6 +420,13 @@ export const eventCards = [
   { id: "venturesNewBeginnings", kind: "build", seasons: [15, 16], name: "Ventures: Mild Meadows (Save the World)", builds: "15.30 – 16.00", ranges: [[15341163, 15685441]],
     about: "Ventures' fourth season, Mild Meadows: green zones from 3 to 140 power with the Escalation modifier, more damage with every elimination of a streak, up to double. A new season starts at venture level 1 with an empty backpack and the starter weapons; the last season's level, power and backpack are kept and come back on its builds. Five season chains of twelve quests and 50 venture levels, as the winter's. It opens with Stonewood's third Storm Shield Defense. Epic ran it from 24 January to 3 April 2021, 7 PM ET. 🟡 The zones' map, missions, alerts and the XP a mission pays are Core's.",
     flags: ["EventFlag.Phoenix.NewBeginnings"] },
+  // 16.10's (events/ventures.js).
+  { id: "venturesAdventure", kind: "build", seasons: [16], name: "Ventures: Scurvy Shoals (Save the World)", builds: "16.10", ranges: [[15913292, 15913292]],
+    about: "Ventures' fifth season, Scurvy Shoals: tropical islands from 3 to 140 power with the Super Husks modifiers (faster melee husks that slow players, more projectiles from the ranged ones, tougher Husky Husks and Smashers). A new season starts at venture level 1 with an empty backpack and the starter weapons; the last season's level, power and backpack are kept and come back on its builds. Five season chains of twelve quests and 50 venture levels. It opens with Stonewood's third Storm Shield Defense. Epic ran it from 3 April to 19 June 2021, 8 PM ET; 🟡 here it is on for all of 16.10.",
+    flags: ["EventFlag.Phoenix.Adventure"] },
+  { id: "pirates2021", kind: "build", seasons: [16], name: "Yarrr!, Blockbuster and the Dungeons (Save the World)", builds: "16.10", ranges: [[15913292, 15913292]],
+    about: "The quest lines beside Scurvy Shoals: 2019's Yarrr! (the Pirate Cove and Walk the Plank landmarks, Blakebeard the Blackhearted), Blockbuster (Carbide and The Cloaked Star) and the Dungeons (Swamp Knight, Mermonster Ken). Yarrr! and Blockbuster start over once for an account that played an earlier run. 🟡 They pay Adventure Tickets, and the Pirate Llama costs 500 of them. Epic had them to 19 June 2021; 🟡 here they are on for all of 16.10.",
+    flags: ["EventFlag.Spring2019.Phase2", "EventFlag.Starlight", "EventFlag.Blockbuster2018", "EventFlag.Blockbuster2018Phase1", "EventFlag.Blockbuster2018Phase2", "EventFlag.Blockbuster2018Phase3", "EventFlag.Blockbuster2018Phase4"] },
   // 15.50's (events/ventures.js valor).
   { id: "valor", kind: "build", seasons: [15], name: "Valor (Save the World)", builds: "15.50", ranges: [[15526472, 15526472]],
     about: "Major Oswald has lost his cool; help him rediscover his inner soldier: seven quests in the Mild Meadows Venture on the quest map's Valor page, each opening the next, paying event tickets and Gold and at the end the Legendary Soldier Major Oswald. It opens with the Ventures (Stonewood's third Storm Shield Defense). It was live from 27 February 2021, so it is on for all of 15.50. Off, unfinished quests go.",
@@ -533,7 +540,7 @@ export const eventCards = [
       "EventFlag.Season10_UrgentMission_7", "CalendarEvent_Season10_UrgentMission_7", "EventFlag.Season10_UrgentMission_8", "CalendarEvent_Season10_UrgentMission_8",
       "EventFlag.Season10_UrgentMission_9", "CalendarEvent_Season10_UrgentMission_9", "EventFlag.Season10_UrgentMission_10", "CalendarEvent_Season10_UrgentMission_10"] },
   // 11.00's Chapter 2 Season 1 lobby (events/events.js).
-  { id: "season11Lobby", kind: "build", seasons: [11, 12, 13, 14, 15, 16], name: "Chapter 2 Season 1 lobby", builds: "11.00 (both CLs) – 16.00", ranges: [[9562734, 15685441]],
+  { id: "season11Lobby", kind: "build", seasons: [11, 12, 13, 14, 15, 16], name: "Chapter 2 Season 1 lobby", builds: "11.00 (both CLs) – 16.10", ranges: [[9562734, 15913292]],
     about: "Battle Royale's Chapter 2 Season 1 lobby: EventFlag.LobbySeason11 turns on the lobby background takeover (Items/Events/Shared/LobbyBG_Season11), Battle Royale's on Maps/UI/Frontend_Lobby_Background and Save the World's on Frontend_Lobby_StW_Season11. 12.00 to 14.00 keep it for Battle Royale (their lobby has no backplate of its own; 13.00's shows Chapter 2 Season 3's through the content pages' season13 stage). The Chapter 2 intro (a new account's first launch) is the Gameplay settings' Chapter 2 Intro, not an event.",
     flags: ["EventFlag.LobbySeason11"] },
   // 12.00's Chapter 2 Season 2 (events/events.js lobbySeason12, season12).
@@ -553,7 +560,7 @@ export const eventCards = [
     about: "Save the World keeps Chapter 2 Season 2's lobby (EventFlag.LobbyStW.Season12, LobbyBG_Season12_STW), the newest 15.00's paks have. Battle Royale's is the season's own picture, sent with the content pages.",
     flags: ["EventFlag.LobbyStW.Season12"] },
   // 16.00's Chapter 2 Season 6.
-  { id: "season16", kind: "build", seasons: [16], name: "Chapter 2 Season 6 (Save the World's lobby)", builds: "16.00", ranges: [[15685441, 15685441]],
+  { id: "season16", kind: "build", seasons: [16], name: "Chapter 2 Season 6 (Save the World's lobby)", builds: "16.00 – 16.10", ranges: [[15685441, 15913292]],
     about: "Save the World keeps Chapter 2 Season 2's lobby (EventFlag.LobbyStW.Season12, LobbyBG_Season12_STW). Battle Royale's is the season's own picture, sent with the content pages.",
     flags: ["EventFlag.LobbyStW.Season12"] },
   // 11.01's Save the World The Door to Darkness (events/doortodarkness.js).
@@ -596,7 +603,7 @@ export const eventCards = [
     about: "Update v12.30's change to the henchmen: Deadpool and his henchmen hold The Yacht (Apollo_POI_MANG_HDP) and Meowscles' henchmen the Box Factory (Apollo_POI_MANG_HMW), as Epic had it from 12.30 to the season's end. Off, Meowscles stays on The Yacht as in 12.21 and the Box Factory has no henchmen.",
     flags: ["DPY01"] },
   // 12.50's Party Royale main stage (events/events.js partyRoyaleStage1250).
-  { id: "partyRoyaleStage1250", kind: "build", seasons: [12, 13, 14, 15, 16], name: "Party Royale main stage video", builds: "12.50 – 16.00", ranges: [[13137020, 15685441]],
+  { id: "partyRoyaleStage1250", kind: "build", seasons: [12, 13, 14, 15, 16], name: "Party Royale main stage video", builds: "12.50 – 16.10", ranges: [[13137020, 15913292]],
     about: "The calendar event the Party Royale main stage's screen waits for: while it is on, the screen plays the build's own stream (with its sound) for everyone on the island. 🟡 Epic's days for it in 12.50 and 12.60 aren't recorded, so it is on for all of both; Epic's live shows sent from their own servers can't be played. Off, the stage screen stays dark.",
     flags: ["GalPromo"] },
   // 12.30's Deadpool shop takeover (events/donutshop.js, Core-Backend #572): the content page's vault background.
@@ -767,6 +774,27 @@ export const eventCards = [
     key: "week1", startLabel: "Week 1's quests start",
     about: "Season 6's Legendary Quests, a set of five a week that lasts that week only: items crafted from 18 March 2021, damage with bows from the 25th, colored eggs foraged from 1 April and damage with Primal weapons from the 8th (35,000 XP for the first stage). A player gets the week's quests at their next login.",
     flags: [1, 2, 3, 4].map((week) => `EventFlag.LTQ_S16_Legendary_Week_0${week}`) },
+  { id: "legendaryQuests1610", kind: "dated", dated: "legendaryQuests1610", seasons: [16], name: "Legendary Quests", builds: "16.10", ranges: [[15913292, 15913292]],
+    key: "week1", startLabel: "Week 1's quests start",
+    about: "Season 6's Legendary Quests, a set of five a week that lasts that week only: items crafted from 18 March 2021, damage with bows from the 25th, Bouncy Eggs foraged from 1 April (the first also gives Webster's pickaxe, Tactical Quaxes) and damage with Primal weapons from the 8th (35,000 XP for the first stage). A player gets the week's quests at their next login.",
+    flags: [1, 2, 3, 4].map((week) => `EventFlag.LTQ_S16_Legendary_Week_0${week}`) },
+  // 16.10's events (events/update1610.js).
+  { id: "spireQuests1610", kind: "dated", dated: "spireQuests1610", seasons: [16], name: "The Spire quests (Battle Royale)", builds: "16.10", ranges: [[15913292, 15913292]],
+    key: "quests", startLabel: "The Spire quests start",
+    about: "The quest line about the Spire from 30 March 2021, to the season's end: complete Uncommon or rarer quests, find Tarana and do what she, the thief and Raz ask for. Characters give the next quest in the match. 16.10 has it up to the crystals at the Spire; the part after it unlocks with the next update.",
+    flags: ["EventFlag.Event_Spire_Challenges", "CalendarEvent_Season16_Spire_Challenge"] },
+  { id: "springBreakout1610", kind: "dated", dated: "springBreakout1610", seasons: [16], name: "Spring Breakout (Battle Royale)", builds: "16.10", ranges: [[15913292, 15913292]],
+    key: "eggs", endOfKey: true, startLabel: "Spring Breakout starts", endLabel: "Spring Breakout ends",
+    about: "The Bouncy Eggs on the island, the Egg Launcher in the loot and Webster at Gas N' Grub, from 1 to 8 April 2021. 🟡 How often the Egg Launcher comes, and the hours, are Core's. A game server takes it when it starts.",
+    flags: ["SpringBreakout2021"] },
+  { id: "movingCircles1610", kind: "dated", dated: "movingCircles1610", seasons: [16], name: "Moving storm circles (Battle Royale)", builds: "16.10", ranges: [[15913292, 15913292]],
+    key: "week", endOfKey: true, startLabel: "The circles start to move", endLabel: "The circles stop moving",
+    about: "The last two storm circles move away from the one before, for a week from 30 March 2021, in non-competitive modes. 🟡 How far they move is Core's, from 5.0's data. A game server takes it when it starts.",
+    flags: ["MovingStormCircles2021"] },
+  { id: "fortified1610", kind: "dated", dated: "fortified1610", seasons: [16], name: "The fortified towns (Battle Royale)", builds: "16.10", ranges: [[15913292, 15913292]],
+    key: "misty", startLabel: "Misty Meadows is fortified",
+    about: "Misty Meadows, Sweaty Sands and Retail Row get wooden fortifications one after the other in the first weeks of April 2021, to the season's end. 🟡 The days are Core's.",
+    flags: ["FTF01", "FTF02", "FTF03"] },
   { id: "hunterPortals1550", kind: "dated", dated: "hunterPortals1550", seasons: [15], name: "The hunters' portals (Battle Royale)", builds: "15.50", ranges: [[15526472, 15526472]],
     key: "wombatOpening", startLabel: "The first portal starts to open",
     about: "Portals to the hunters' worlds stand on the island: The Walking Dead's from 12 December 2020, Captain Marvel's from the 19th, the Predator's from 19 January 2021, the Terminator's from the 20th, Tron's from 10 February, Street Fighter's from the 17th, Alien's from the 24th and Ant-Man's from 5 March. Each opens over a day and stays to the season's end. The days are the Fortnite Wiki's map log's; 🟡 the hours, and how long a portal takes to open, are Core's. A match shows a portal as far open as it was when the match's server started.",

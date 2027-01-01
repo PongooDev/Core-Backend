@@ -13,7 +13,9 @@ import { currentBuild } from "../builds/context.js";
 //   sends UFortMcpProfileCommonCore::SetForcedIntroPlayed {ForcedIntroName} (0x4DC2D88), which 16.00 is the first to have.
 // The admin panel's Zero Crisis Finale (settings zeroCrisisIntro): "once" per account (Epic's), "always" (🟡 Core's: the stat is never served or set) or
 // "off". Whichever it is, a player only gets the finale while a gameserver for it runs (zeroCrisisRuntimeOptions).
-export const zeroCrisisBuild = 15685441;
+// 16.10 (CL-15913292) has it all too: the map, the playlist, the widget and its ini are 16.00's, and its exe has the same three functions (the lobby
+// layout's check 0x49C3EF0, its options now +0xE21 and +0xE24; the mark as seen 0x452B4DC). So whoever starts the season on 16.10 gets it as well.
+export const zeroCrisisBuilds = new Set([15685441, 15913292]);
 export const zeroCrisisIntroName = "Yogurt";
 export const zeroCrisisModes = ["once", "always", "off"];
 export const defaultZeroCrisisIntro = "once";
@@ -26,16 +28,16 @@ export function configureZeroCrisis(provider) {
 
 export const zeroCrisisModeValue = (value) => (zeroCrisisModes.includes(value) ? value : undefined);
 export const zeroCrisisMode = (settingsValue = settingsProvider()) => zeroCrisisModeValue(settingsValue?.zeroCrisisIntro) ?? defaultZeroCrisisIntro;
-export const zeroCrisisOn = (build = currentBuild(), settingsValue = settingsProvider()) => Number(build) === zeroCrisisBuild && zeroCrisisMode(settingsValue) !== "off";
+export const zeroCrisisOn = (build = currentBuild(), settingsValue = settingsProvider()) => zeroCrisisBuilds.has(Number(build)) && zeroCrisisMode(settingsValue) !== "off";
 
-// The match needs a gameserver started on its map: every other 16.00 server excludes the playlist (CoreV2's AFortGameMode::SetPlaylistsToServe).
+// The match needs a gameserver started on its map: every other server of these builds excludes the playlist (CoreV2's AFortGameMode::SetPlaylistsToServe).
 export const zeroCrisisPlaylist = "Playlist_Yogurt";
 
 // The DefaultRuntimeOptions hotfix's lines ([/Script/FortniteGame.FortRuntimeOptions]).
 // 🟡 hasServer: whether such a server runs (matchmaker.servesPlaylist). Without one the client gets the lobby: the widget has no way out, and its
 // matchmaking no time limit (0x64A50E8: Fort.Event.MMTimeoutTime, 0 as shipped), so a player would stay on "Matchmaking...".
 export function zeroCrisisRuntimeOptions(build, settingsValue = settingsProvider(), hasServer = true) {
-  if (Number(build) !== zeroCrisisBuild) return [];
+  if (!zeroCrisisBuilds.has(Number(build))) return [];
   // The films before and after the match, whole: with bSkipToEndGameplayIntroOutroVideos (+0xE47), on in 16.00 and in no file of its paks,
   // GameplayIntroPanel seeks its film (WyM15tAodecGdZJrJj, 185 s) to its last five seconds as it opens. So Epic's hotfix turned it off.
   const films = "bSkipToEndGameplayIntroOutroVideos=false";

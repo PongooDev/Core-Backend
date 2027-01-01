@@ -255,7 +255,9 @@ export const playerPlotTypes = [
   { templateId: "CreativePlot:thehub_floatingisland_02", count: 0, firstBuild: 15526472, name: "Floating Island Hub V2" },
   // 16.00's Island Select (CL-15685441's paks) has FlatGrid_Giant_BetaThermometerV2 ("BETA - Thermometer 2.0 - Large Grid Island {islandIndex}",
   // 151 x 151) in place of the XL one, whose item definition is gone from its paks (lastBuild, above); its other 30 are 15.50's.
-  { templateId: "CreativePlot:flatgrid_giant_betathermometerv2", count: 0, firstBuild: 15685441, name: "BETA - Thermometer 2.0 - Large Grid Island" }
+  // 16.10's (CL-15913292) list is a table, DT_IslandTemplateDefinitions: the other 30, without the Thermometer 2.0 island, whose item its paks keep. Its
+  // rows FlatGrid_XL, Mountain_XL and Mountain_XL_02 name items its paks don't have.
+  { templateId: "CreativePlot:flatgrid_giant_betathermometerv2", count: 0, firstBuild: 15685441, lastBuild: 15685441, name: "BETA - Thermometer 2.0 - Large Grid Island" }
 ];
 // The island type of a plot template id (any case), or null.
 export const playerPlotType = (templateId) => playerPlotTypes.find((type) => type.templateId.toLowerCase() === String(templateId ?? "").toLowerCase()) ?? null;

@@ -418,3 +418,11 @@ buildPlaylists[15526472] = { ...Object.fromEntries(Object.entries(buildPlaylists
 const goneFrom1600 = new Set(["Nitrogen_Solo", "Nitrogen12_Duos", "Nitrogen12_Trios", "Nitrogen14_Duos", "Vendetta_Solo", "Vendetta_Duos", "Vendetta_Trios", "Vendetta_Squads",
   "Goose_Solo_16", "Goose_Duos_16", "Goose_Squads_16"].map((name) => `Playlist_${name}`));
 buildPlaylists[15685441] = Object.fromEntries(Object.entries(buildPlaylists[15526472]).filter(([name]) => !goneFrom1600.has(name)));
+// 16.10 (CL-15913292): 16.00's, with the same ids and sizes (both builds' assets compared); Bodyguard, The Floor Is Lava and Shockwave are back.
+buildPlaylists[15913292] = { ...buildPlaylists[15685441],
+  Playlist_Bodyguard_Duos: [1179, 100, 2, 2], Playlist_Bodyguard_Trios: [1179, 100, 3, 3], Playlist_Bodyguard_Squads: [1177, 100, 4, 4],
+  Playlist_Melt_Solo: [10091, 100, 1, 1], Playlist_Melt_Duos: [10191, 100, 2, 2], Playlist_Melt_Squads: [10291, 100, 4, 4], Playlist_Melt_Trios: [10791, 100, 3, 3],
+  Playlist_MeltDisarmed_Solo: [10092, 100, 1, 1], Playlist_MeltDisarmed_Duos: [10192, 100, 2, 2], Playlist_MeltDisarmed_Squads: [10292, 100, 4, 4],
+  Playlist_MeltDisarmed_Trios: [10792, 100, 3, 3],
+  Playlist_PhosphorusWipeout_Solo: [10026, 5, 1, 1], Playlist_PhosphorusWipeout_Duos: [10027, 5, 2, 2], Playlist_PhosphorusWipeout_Trios: [10027, 5, 3, 3],
+  Playlist_PhosphorusWipeout_Squads: [10028, 5, 4, 4] };

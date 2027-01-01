@@ -2800,7 +2800,7 @@
       { id: "13", label: "Chapter 2 Season 3 (13.00 – 13.40)", from: "13.00+", days: 71 },
       { id: "14", label: "Chapter 2 Season 4 (14.00 – 14.60)", from: "14.00+", days: 97 },
       { id: "15", label: "Chapter 2 Season 5 (15.00 – 15.50)", from: "15.00+", days: 104 },
-      { id: "16", label: "Chapter 2 Season 6 (16.00)", from: "16.00+", days: 84 }
+      { id: "16", label: "Chapter 2 Season 6 (16.00 – 16.10)", from: "16.00+", days: 84 }
     ];
     // The season as players name it: Season X for 10, Chapter 2 Season 1 to 5 for 11 to 15 (builds/detect.js seasonName).
     const seasonTitle = (id) => (String(id) === "10" ? "Season X" : String(id) === "11" ? "Chapter 2 Season 1"
@@ -3887,7 +3887,7 @@
       { ...setPlay, title: "Built-in cosmetics with any outfit", text: "Built-in Cosmetics with Any Outfit", keys: "built-in builtin exclusive emote dance glider pickaxe skin outfit locker original" },
       { ...setPlay, title: "Chapter 2 intro (11.00 – 11.50)", text: "Chapter 2 Intro (11.00 – 11.50)", keys: "chapter 2 intro trailer movie" },
       { ...setPlay, title: "Supercharged XP (11.00+)", text: "Supercharged XP (11.00+)", keys: "xp supercharged level boost" },
-      { ...setPlay, title: "Car radio (13.40 - 16.00)", text: "Car radio (13.40 - 16.00)", keys: "radio stations use epic's older streams car vehicle music yonder power play beat box party royale own custom song songs mp3 m4a audio playlist" },
+      { ...setPlay, title: "Car radio (13.40 - 16.10)", text: "Car radio (13.40 - 16.10)", keys: "radio stations use epic's older streams car vehicle music yonder power play beat box party royale own custom song songs mp3 m4a audio playlist" },
       { ...setPlay, title: "Voice chat (Vivox)", text: "Voice chat (Vivox)", keys: "voice chat vivox mic microphone" },
       { ...playersPage, title: "Players: find a player", focus: 'input[aria-label="Search players"]', top: true, keys: "players player account accounts user search", desc: "Then their page: items, V-Bucks, level, ban." },
       { ...playersPage, title: "Ban, kick, reset or delete a player", focus: 'input[aria-label="Search players"]', keys: "ban kick unban reset delete punish block", desc: "Pick the player, then their Manage tab." },
@@ -5706,8 +5706,8 @@
     function zeroCrisisReset(a) {
       return btn(a.zeroCrisisPlayed ? "Replay Zero Crisis Finale" : "Zero Crisis Finale not seen yet",
         () => act(api(`/admin/api/accounts/${a.id}/zero-crisis/reset`, {})).then((account) =>
-          setAccount(account, account && `${a.displayName} gets the Zero Crisis Finale at their next 16.00 launch`)),
-        "ghost small", { disabled: !a.zeroCrisisPlayed, title: "16.00's story mission before the first lobby" });
+          setAccount(account, account && `${a.displayName} gets the Zero Crisis Finale at their next launch of 16.00 or 16.10`)),
+        "ghost small", { disabled: !a.zeroCrisisPlayed, title: "The story mission before the first lobby of 16.00 and 16.10" });
     }
 
     // A season's Battle Pass back to before the player bought it (Core-Backend #201): the season picker lists the seasons
@@ -13562,13 +13562,13 @@ Each starts active; quests the account already has are left as they are.`, {
             const labelOf = (wanted) => modes.find(([value]) => value === wanted)?.[1] ?? wanted;
             return el("div", { class: "panel-head", style: "margin-bottom:8px" },
               el("div", { class: "actions" },
-                el("h2", { text: "Zero Crisis Finale (16.00)" }),
+                el("h2", { text: "Zero Crisis Finale (16.00, 16.10)" }),
                 mode === "off" ? chip("Off") : chip(labelOf(mode), "good")),
               el("select", { class: "field", "aria-label": "When the Zero Crisis Finale plays", style: "min-width:200px;",
                 onchange: (e) => save({ zeroCrisisIntro: e.target.value }, `Zero Crisis Finale: ${labelOf(e.target.value)}`) },
                 modes.map(([value, label]) => el("option", { value, text: label, selected: value === mode }))));
           })(),
-          el("p", { class: "note", text: "On Fortnite 16.00 a player's first launch plays the Zero Crisis Finale, the story mission that opens Chapter 2 Season 6, as a match of its own before the lobby. Once per account is Epic's: the game marks it as seen, and Replay Zero Crisis Finale on an account plays it again. It needs a game server of its own, started on the Finale's map: a normal Battle Royale server never takes it. In the launcher that is the Zero Crisis Finale server on the Servers page. While no such server is running, players skip the Finale and go straight to the lobby, and get it at a later launch. If the server goes away while a player is already waiting, they stay on Matchmaking... until one is back: switch this off and have them restart the game." }));
+          el("p", { class: "note", text: "On Fortnite 16.00 and 16.10 a player's first launch plays the Zero Crisis Finale, the story mission that opens Chapter 2 Season 6, as a match of its own before the lobby. Once per account is Epic's: the game marks it as seen, and Replay Zero Crisis Finale on an account plays it again. It needs a game server of its own, started on the Finale's map: a normal Battle Royale server never takes it. In the launcher that is the Zero Crisis Finale server on the Servers page. While no such server is running, players skip the Finale and go straight to the lobby, and get it at a later launch. If the server goes away while a player is already waiting, they stay on Matchmaking... until one is back: switch this off and have them restart the game." }));
       const panelSuperchargedXp = el("section", { class: "panel", style: "margin-top:16px" },
           (() => {
             const own = settings.superchargedXp ?? {};
@@ -13612,7 +13612,7 @@ Each starts active; quests the account already has are left as they are.`, {
       const panelRadio = el("section", { class: "panel", style: "margin-top:16px" },
           el("div", { class: "panel-head", style: "margin-bottom:8px" },
             el("div", { class: "actions" },
-              el("h2", { text: "Car radio (13.40 - 16.00)" }),
+              el("h2", { text: "Car radio (13.40 - 16.10)" }),
               settings.radioOlderStreams !== false ? chip("On", "good") : chip("Off")),
             toggleSwitch(settings.radioOlderStreams !== false, (checked) =>
               save({ radioOlderStreams: checked }, checked ? "Radio stations use Epic's older streams" : "Radio stations no longer use Epic's older streams"))),
@@ -13742,13 +13742,13 @@ Each starts active; quests the account already has are left as they are.`, {
       loadPartyRoyale();
       const panelCreativeVideos = el("section", { class: "panel", style: "margin-top:16px" },
           el("div", { class: "panel-head", style: "margin-bottom:8px" },
-            el("h2", { text: "Creative TV videos (12.41 - 16.00)" }),
+            el("h2", { text: "Creative TV videos (12.41 - 16.10)" }),
             btn("Reload files", loadPartyRoyale, "ghost small")),
           el("p", { class: "note", text: "Your own videos for Creative's TV device. Add a video with an ID, and players type that ID into the TV's Custom Video ID option (capital and small letters matter). For one of Epic's own videos, paste its ID or its link as the address. Files come from the folder party-royale-videos of this backend's data folder: .mp4, H.264 video, AAC sound, saved for streaming. An address must end in .mp4 or .m3u8, be on the internet and have all of its parts on the same site; players' games load it, and an old game may refuse a site's https certificate. IDs that aren't in this list are asked for at Epic, as before. A TV that already plays, or tried to, changes when it is turned off and on again, or when you walk out of its view distance and back. Only add videos you have the right to show." }),
           creativeVideosBox);
       const panelPartyRoyale = el("section", { class: "panel", style: "margin-top:16px" },
           el("div", { class: "panel-head", style: "margin-bottom:8px" },
-            el("h2", { text: "Party Royale screens (12.50 - 16.00)" }),
+            el("h2", { text: "Party Royale screens (12.50 - 16.10)" }),
             btn("Reload files", loadPartyRoyale, "ghost small")),
           el("p", { class: "note", text: "What plays on Party Royale's main stage and in its theatre, for everyone in the match. The builds have one programme for each screen; Epic's concerts aren't in them. For a video of your own, put an .mp4 file (H.264 video, AAC sound, saved for streaming) in the folder party-royale-videos of this backend's data folder and press Reload files, or give an address ending in .mp4 or .m3u8 that players can reach over the internet. A file in the folder is the safest choice: nothing has to be uploaded anywhere. Players' games fetch an address themselves; many file-sharing sites don't work, because the game needs a site that sends a video in parts (this is checked when you save), and an old game may refuse a site's https certificate. Before 14.10 a video starts from its beginning for each player who walks up; from 14.10 on everyone sees the same moment of a file. Only show videos you have the right to show." }),
           partyRoyaleBox);

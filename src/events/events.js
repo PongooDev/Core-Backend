@@ -717,6 +717,10 @@ export const blockbuster2018Phase4 = "EventFlag.Blockbuster2018Phase4";
 // blockbuster2018) stay 2018's; events/quests.js still counts it as Blockbuster's second run.
 export const blockbuster2020 = "Blockbuster2020";
 export const blockbuster2018Callout = "EventFlag.Blockbuster2018";
+// 16.10's run of both pirates' and Blockbuster's lines and the Dungeons beside Scurvy Shoals (events/spring2019.js, events/dungeons.js).
+export const blockbuster2021 = "Blockbuster2021";
+export const yarrr2021 = "Yarrr2021";
+export const dungeonsSpring2021 = "DungeonsSpring2021";
 export const lobbyStwBlockbuster = "EventFlag.LobbyStW.Blockbuster";
 export const lobbySeason4 = "EventFlag.LobbySeason4";
 export const lobbySeason5 = "EventFlag.LobbySeason5";
@@ -814,6 +818,8 @@ export const redWillowsEve = "RedWillowsEve";
 export const redWillowsEveFlag = "EventFlag.Phoenix.Winterfest.GhostOfChristmas";
 // 15.50's Valor (events/ventures.js): Phoenix_Spring_QuestData's callout.
 export const valor = "Valor";
+// 16.10's, the fifth (Scurvy Shoals).
+export const adventureVentureFlag = "EventFlag.Phoenix.Adventure";
 export const valorFlag = "EventFlag.Phoenix.NewBeginnings.SpringTraining";
 export const yarrrsReturn = "YarrrsReturn";
 export const yarrrsReturnFlag = "EventFlag.YarrrTwo";
@@ -1312,6 +1318,10 @@ const build1550 = 15526472;
 // Cram Session, both to 3 April 2021 (🟡 so 16.00 has them for the whole build), and with Wargames: Double Trouble from 20 March, 8 PM ET. It names no
 // winter questline and no Valor, so those end with Season 15.
 const build1600 = 15685441;
+// 16.10 (CL-15913292, Update v16.10, 30 March 2021). Epic's Homebase Status Report of that day: Scurvy Shoals opens on 3 April, 8 PM ET, and ends on 19 June,
+// as do the Dungeons', Blockbuster's and Yarrr's quests. 🟡 So 16.10, four days older, has them for the whole build: a Venture season that changed within
+// a build would start every account's level over each time the replay comes round. Mild Meadows, Wargames and the Cram Session end with 16.00.
+const build1610 = 15913292;
 export const theMandalorian = "theMandalorian";
 const mandalorianFlags = ["NewFire1", "NewFire2", "NewFire3", "NewFire4", "NewFire5", "OldFire1", "OldFire2", "OldFire3", "OldFire4"];
 
@@ -1413,7 +1423,7 @@ const events = [
   // schedule or quest in its extraction.
   // 12.30 (CL-12624643) and 12.40 (CL-12837456) too: their paks keep LobbyBG_Season11. 13.00 (CL-13649278) too: its paks keep
   // LobbyBG_Season11 (EventPriority 15, Frontend_Lobby_Background) and have no other Battle Royale lobby.
-  { name: lobbySeason11, flag: lobbySeason11, firstBuild: build11000, lastBuild: build1600 },
+  { name: lobbySeason11, flag: lobbySeason11, firstBuild: build11000, lastBuild: build1610 },
   // 12.00's (above): Chapter 2 Season 2's Save the World lobby and the season's tag. Season 11's Dungeons, Holly Jolly
   // Ransom, Misfit Toys and XP coins (the coins' Season11_Schedule_Event_CoinCollect; 12.00's are Season12_Schedule_Event_
   // CoinCollect, weekly by the season's days, no flag) end with 11.50, and 12.00's paks drop EventFlag.Season11.Frostnite.
@@ -1424,7 +1434,7 @@ const events = [
   { name: lobbySeason13, flag: lobbySeason13, firstBuild: build1300, lastBuild: build1340 },
   // 12.30's Save the World lobby (above), on 12.40 too (Blockbuster's, EventPriority 90, shows over it there). 🟡 On 13.00 too:
   // its paks have no Season 13 Save the World lobby, LobbyBG_Season12_STW is their newest.
-  { name: lobbyStwSeason12, flag: lobbyStwSeason12, firstBuild: build1230Earlier, lastBuild: build1600 },
+  { name: lobbyStwSeason12, flag: lobbyStwSeason12, firstBuild: build1230Earlier, lastBuild: build1610 },
   // 12.21's faction level cap (above): on from Update v12.20's hotfix, so on all of 12.21; both the flag and its calendar event.
   { name: techRelease1220, flag: lteTechRelease1220HF, firstBuild: build1221, lastBuild: build1221 },
   { name: techRelease1220, flag: factionLtmMaxLevelCalendarEvent, firstBuild: build1221, lastBuild: build1221 },
@@ -1436,7 +1446,7 @@ const events = [
   { name: deadpoolYacht1230, flag: deadpoolYachtCalendarEvent, firstBuild: build1230Earlier, lastBuild: build1261 },
   // 12.50's Party Royale main stage (above), on 12.60 too (its screen asks for the same GalPromo), and on 13.00 (its paks keep
   // BP_VideoMeshTrigger and AthenaGameData's Risky.ShouldPlayCalendarVideo at 1; Party Royale stayed in Chapter 2 Season 3).
-  { name: partyRoyaleStage1250, flag: partyRoyaleStageCalendarEvent, firstBuild: build1250, lastBuild: build1600 },
+  { name: partyRoyaleStage1250, flag: partyRoyaleStageCalendarEvent, firstBuild: build1250, lastBuild: build1610 },
   { name: season12, flag: season12, firstBuild: build1200, lastBuild: build1210 },
   // 11.01's The Door to Darkness (above), on 11.10 to 11.20 too (it left in v11.30).
   { name: doorToDarkness, flag: season11Fortnitemares1, firstBuild: build1101, lastBuild: build1121 },
@@ -1480,12 +1490,18 @@ const events = [
   // 13.20's Hit the Road of 2020 (events/hittheroad.js), each flag from its evening of Season 13's replay, and Yarrr's Return.
   { name: hitTheRoad2020, flag: hitTheRoadFlag, firstBuild: build1320, lastBuild: build1400 },
   ...Array.from({ length: 10 }, (_, index) => ({ name: hitTheRoad2020, flag: hitTheRoadPhase(index + 1), firstBuild: build1320, lastBuild: build1400 })),
-  { name: yarrrsReturn, flag: yarrrsReturnFlag, firstBuild: build1320, lastBuild: build1600 },
+  { name: yarrrsReturn, flag: yarrrsReturnFlag, firstBuild: build1320, lastBuild: build1610 },
   { name: ventures, flag: venturesFlag, firstBuild: build1330, lastBuild: build1400 },
   // 14.10 came out as the season changed, and Hit the Road's last week ended (events/ventures.js, events/fortnitemares2020.js).
   { name: ventures, flag: hexsylvaniaVentureFlag, firstBuild: build1410, lastBuild: build1450 },
   { name: ventures, flag: winterfestVentureFlag, firstBuild: build1460, lastBuild: build1521 },
   { name: ventures, flag: newBeginningsVentureFlag, firstBuild: build1530, lastBuild: build1600 },
+  { name: ventures, flag: adventureVentureFlag, firstBuild: build1610, lastBuild: build1610 },
+  { name: yarrr2021, flag: spring2019Phase2, firstBuild: build1610, lastBuild: build1610 },
+  { name: dungeonsSpring2021, flag: dungeonsFlag, firstBuild: build1610, lastBuild: build1610 },
+  // 🟡 Without EventFlag.LobbyStW.Blockbuster: the line is one of three here.
+  ...[blockbuster2018Phase1, blockbuster2018Phase2, blockbuster2018Phase3, blockbuster2018Phase4, blockbuster2018Callout]
+    .map((flag) => ({ name: blockbuster2021, flag, firstBuild: build1610, lastBuild: build1610 })),
   { name: redWillowsEve, flag: redWillowsEveFlag, firstBuild: build1520, lastBuild: build1521 },
   { name: valor, flag: valorFlag, firstBuild: build1550, lastBuild: build1550 },
   ...[fortnitemares, fortnitemaresPhase1, fortnitemaresPhase2].map((flag) => ({ name: fortnitemares2020, flag, firstBuild: build1410, lastBuild: build1450 })),
@@ -1510,7 +1526,7 @@ const events = [
   // Tickets and are less numerous") and Season 12 (Epic's Homebase Status Report of 17 March 2020: they "continue to drop Tickets"). 🟡 No
   // source names the others: Seasons 11 and 14 have the Mini-Bosses, as 2018's Fortnitemares, and 13 the storms, as Season X's Hit the Road.
   ...[[mutantStormSeason, build800, build851], [miniBossSeason, build900, build941], [miniBossSeason, build11000, build1261],
-    [mutantStormSeason, build1300, build1340], [miniBossSeason, build1400, build1600]].flatMap(([name, firstBuild, lastBuild]) =>
+    [mutantStormSeason, build1300, build1340], [miniBossSeason, build1400, build1610]].flatMap(([name, firstBuild, lastBuild]) =>
     (name === miniBossSeason ? [activeMiniBosses, passiveStorms] : [activeStorms, passiveMiniBosses]).map((flag) => ({ name, flag, firstBuild, lastBuild }))),
   { name: spring2019, flag: spring2019Flag, firstBuild: build800, lastBuild: build851 },
   { name: spring2019, flag: spring2019Phase1, firstBuild: build800, lastBuild: build851 },

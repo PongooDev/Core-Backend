@@ -15,6 +15,7 @@ import { venturesLookRows } from "../../events/ventures.js";
 import { birthday1420LootRows } from "../../events/birthday1420.js";
 import { legendaryQuestLootRows } from "../../events/legendaryquests.js";
 import { snowdownLootRows } from "../../events/snowdown.js";
+import { update1610Rows } from "../../events/update1610.js";
 import { budRows } from "../../events/bud.js";
 import { defaultReplacements, lastSelectedPlaylistOf, ltmEventLock, ltmForcedQueues, ltmFrontEndPlaylists, ltmNewMode, ltmPlaylistOverrides, modesArranged } from "../../events/ltms.js";
 import { arrangedDefaults, playlistRowsBuild } from "../../events/playlistorder.js";
@@ -430,7 +431,7 @@ function systemFiles(req, network = defaultNetwork, settings = null, vivox = nul
     + (vivox?.gameSection?.(req, build) ?? "")
     + lootHotfixSection(new Date(), null, [...shootingTestHotfixTables(build), ...creativeInventoryTables(build)], [...meteorStrikeRows(build), ...finalFightRows(build), ...siphonRows(build), ...unvaultingRows(unvaulting, build),
       ...fortnitemares2019Rows(build), ...update1120Rows(build), ...galileoLootRows(build), ...theDeviceRows(build),
-      ...livingWorldRows(build), ...budRows(build), ...birthday1420LootRows(build), ...snowdownLootRows(build), ...legendaryQuestLootRows(build), ...arena1521Rows(build), ...rapidFireSmgRows(build), ...venturesLookRows(build)], build)
+      ...livingWorldRows(build), ...budRows(build), ...birthday1420LootRows(build), ...snowdownLootRows(build), ...legendaryQuestLootRows(build), ...update1610Rows(build), ...arena1521Rows(build), ...rapidFireSmgRows(build), ...venturesLookRows(build)], build)
     + hotfixedLootWeightsSection(gameserver ? [...blackMondayLootWeights(build), ...starWarsDayLootWeights(build)] : [])
     + hotfixedKeysSection(build, gameserver);
   // 5.40's and 5.41's Storm Destruction switch, Athena.bMegaStormEnabled (events/stormdestruction.js, PongooDev/CoreV2#395).
@@ -484,7 +485,7 @@ export function cloudStorageRoutes({ tokens, accounts, network, settings, vivox,
 
   const hasFriends = ({ accountId } = {}) => Boolean(accountId && friends?.accepted(accountId).length);
 
-  // A player only gets 16.00's Zero Crisis Finale while a gameserver for it runs (events/zerocrisis.js); a gameserver gets the setting as it is.
+  // A player only gets the Zero Crisis Finale (16.00, 16.10) while a gameserver for it runs (events/zerocrisis.js); a gameserver gets the setting as it is.
   const hasFinaleServer = (req) => isGameserver(req.session) || !zeroCrisisOn(getBuild(req), settings?.get?.())
     || Boolean(matchmaker?.servesPlaylist(zeroCrisisPlaylist, getBuild(req)));
   const filesOf = (req) => systemFiles(req, network, settings, vivox, islandLinks, isGameserver(req.session), unvaulting, hasFriends(req.session), hasFinaleServer(req));

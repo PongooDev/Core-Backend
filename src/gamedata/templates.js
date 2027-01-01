@@ -17,7 +17,8 @@ import { activeBuild, buildGameData, dataBuilds, overlay } from "./read.js";
 // TheHub_FloatingIsland, and from 13.30 (CL-13884634) Arena_Large_01 and from 13.40 (CL-14113327) Arena_Large_02, and from 15.50
 // (CL-15526472) FlatGrid_Giant, Oasis_Giant, FlatGridBetaThermometer_XL, TheHub_FlatGrid_02 and TheHub_FloatingIsland_02, so an
 // earlier client isn't sent the islands an account was given on a later build. 16.00's (CL-15685441) paks have
-// FlatGrid_Giant_BetaThermometerV2 in place of FlatGridBetaThermometer_XL: an island of that type stays the account's, unsent there.
+// FlatGrid_Giant_BetaThermometerV2 in place of FlatGridBetaThermometer_XL: an island of that type stays the account's, unsent there. 16.10's (CL-15913292)
+// have the same, with the Thermometer 2.0 island off the list.
 const creativePlotTemplates = (build) => [...(Number(build) >= 4629139 ? ["CreativePlot:temperate_medium"] : []),
   ...(Number(build) >= 4667333 ? ["CreativePlot:arctic_medium", "CreativePlot:theblock_season7"] : []),
   ...(Number(build) >= 4727874 ? ["CreativePlot:arctic_competitive_medium1"] : []),

@@ -1,6 +1,6 @@
 import { currentBuild } from "../builds/context.js";
 import { seasonMoment } from "../store/itemshop.js";
-import { datedEvent, datedParts, datedSettings, datedWindows, fourteenDaysCalendarEvent, operationSnowdownFlag } from "./datedflags.js";
+import { datedEvent, datedParts, datedSettings, datedWindows, fourteenDaysCalendarEvent, operationSnowdownFlag, spireQuestsFlag } from "./datedflags.js";
 import { currentEventsConfig, fortnitemares2020BR, lobbySeason9, ltmHyena, ltm14DaysOfSummer, lteBootyBay, lteFestivus, lteS7Overtime, lteS8ExtraCredit, lteS9Overtime, ltm14DaysOfFortnite, ltmAshton, ltmGoose, ltmWinterDeimos, seasonalEventsOn, urgentMission1, urgentMission2, urgentMission3, urgentMission4, urgentMission5, urgentMission6, urgentMission7, urgentMission8, urgentMission9, urgentMission10, lteS10Overtime, lobbySeason12, lobbySeason13, season12 } from "./events.js";
 import { showtimeDay } from "./festivus.js";
 import { overtimeDay } from "./overtime.js";
@@ -15,6 +15,7 @@ import { overtime1040Day, urgentMissionDay } from "./seasonx.js";
 import { fortbytesDay } from "./fortbytes.js";
 import { midasRevengeDay } from "./midasrevenge.js";
 import { snowdownDay } from "./snowdown.js";
+import { spireQuestDay } from "./update1610.js";
 import { fourteenDaysSummerDay } from "./fourteendayssummer.js";
 import { season12Day } from "./season12.js";
 import { season13Day } from "./season13.js";
@@ -88,7 +89,7 @@ export function fourteenDaysDay(now = new Date(), changelist = currentBuild(), c
 // (events/seasonx.js overtime1040Day), 11.10's Creative Curse (events/fortnitemares2019.js creativeCurseDay) and 11.50's Love and
 // War (events/loveandwar.js loveAndWarDay) and 12.00's Deadpool and Maya challenges (events/season12.js season12Day; 12.21's by
 // LobbySeason12) and 13.00's Build-A-Brella challenges (events/season13.js season13Day) and 14.40's Fortnitemares challenges (events/midasrevenge.js midasRevengeDay) and
-// 15.10's Operation: Snowdown (events/snowdown.js snowdownDay) count days; no other event's does.
+// 15.10's Operation: Snowdown (events/snowdown.js snowdownDay) and 16.10's Spire quests (events/update1610.js spireQuestDay) count days; no other event's does.
 const eventDays = { [ltm14DaysOfFortnite.toLowerCase()]: fourteenDaysDay, [ltmWinterDeimos.toLowerCase()]: iceStormDay,
   [lteFestivus.toLowerCase()]: showtimeDay, [lteS7Overtime.toLowerCase()]: overtimeDay,
   [lteBootyBay.toLowerCase()]: buccaneersBountyDay, [ltmGoose.toLowerCase()]: airRoyaleDay,
@@ -110,7 +111,8 @@ const eventDays = { [ltm14DaysOfFortnite.toLowerCase()]: fourteenDaysDay, [ltmWi
   [lobbySeason12.toLowerCase()]: (now) => season12Day(now, undefined, lobbySeason12),
   [lobbySeason13.toLowerCase()]: (now) => season13Day(now),
   [fortnitemares2020BR.toLowerCase()]: (now) => midasRevengeDay(now),
-  [operationSnowdownFlag.toLowerCase()]: (now) => snowdownDay(now) };
+  [operationSnowdownFlag.toLowerCase()]: (now) => snowdownDay(now),
+  [spireQuestsFlag.toLowerCase()]: (now) => spireQuestDay(now) };
 export const eventDaysOf = (eventName, now = new Date()) => eventDays[String(eventName ?? "").toLowerCase()]?.(now) ?? null;
 
 export { fourteenDaysCalendarEvent };
