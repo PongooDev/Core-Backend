@@ -24,5 +24,6 @@ function builtIn() {
 
 // A cosmetic's built-in emotes as lower-cased template ids, [] for one without.
 export const builtInEmotesOf = (templateId) => builtIn().get(String(templateId).toLowerCase()) ?? [];
-export const isBuiltInEmote = (templateId) => [...builtIn().values()].flat().includes(String(templateId).toLowerCase());
+let emotes;
+export const isBuiltInEmote = (templateId) => (emotes ??= new Set([...builtIn().values()].flat())).has(String(templateId).toLowerCase());
 export const buildHasEmote = (templateId) => Object.keys(athenaCosmetics()).some((id) => id.toLowerCase() === String(templateId).toLowerCase());

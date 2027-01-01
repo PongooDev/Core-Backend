@@ -23,7 +23,7 @@ import { maxServerModeRules, serverModeLabel, serverModeOptions, serverModeRuleP
 import { invalidPingServers, maxPingServers } from "../matchmaking/qos.js";
 import { regionLabels, regionList, serverRegionCodes } from "../matchmaking/regions.js";
 import { alertsRemaining, clearedAlertRecord, emptyAlertRecord, withQuotaSlots } from "../profiles/alerts.js";
-import { fullLockerState, grantCosmetic, grantFullLocker, grantLockerStyles, grantShopCosmetics, isStockCosmetic, lockerCosmeticId, lockerCosmetics, maxSeasonLevel, ownsCosmetic, removeFullLocker,
+import { fullLockerState, giveableCosmeticId, giveableCosmetics, grantCosmetic, grantFullLocker, grantLockerStyles, grantShopCosmetics, holdsOnBuild, isStockCosmetic, lockerCosmeticId, lockerCosmetics, maxSeasonLevel, ownsCosmetic, removeFullLocker,
   removeLockerCosmetic, removeLockerStyles, setSeasonLevel, settleOriginalOwnerMark } from "../profiles/athena.js";
 import { levelRest, restBalance, restValue } from "../profiles/boosts.js";
 import { hasOriginalOwnerStyles, originalOwnerStyles, originalOwnerTokens } from "../profiles/challenges.js";
@@ -830,7 +830,7 @@ export function adminRoutes(context) {
   const isCosmeticType = (type) => type.toLowerCase().startsWith("athena");
   // The newest build with Battle Royale whose locker has the cosmetic, and its id as that build spells it.
   const lockerCosmeticOf = (templateId) => [...battleRoyaleBuilds].reverse()
-    .map((build) => ({ build, templateId: inBuild(build, () => lockerCosmeticId(templateId)) })).find((found) => found.templateId);
+    .map((build) => ({ build, templateId: inBuild(build, () => giveableCosmeticId(templateId)) })).find((found) => found.templateId);
   const anyCosmetic = (templateId) => battleRoyaleBuilds.some((build) => inBuild(build, () => Object.keys(athenaCosmetics())
     .some((id) => id.toLowerCase() === templateId.toLowerCase())));
   const forcedProfileId = (type) => (isCosmeticType(type) ? "athena" : isWorldType(type) ? "theater0" : "profile0");
@@ -849,7 +849,7 @@ export function adminRoutes(context) {
       const cosmetic = lockerCosmeticOf(templateId);
       if (cosmetic) {
         const [described] = inBuild(cosmetic.build, () => describeCosmetics([cosmetic.templateId]));
-        const first = battleRoyaleBuilds.find((build) => inBuild(build, () => lockerCosmeticId(templateId)));
+        const first = battleRoyaleBuilds.find((build) => inBuild(build, () => giveableCosmeticId(templateId)));
         return other({ templateId: cosmetic.templateId, name: described.name, builds: `${versionOf(first)}+` });
       }
       if (anyCosmetic(templateId)) return other({});
@@ -883,7 +883,7 @@ export function adminRoutes(context) {
       const cosmetic = lockerCosmeticOf(templateId);
       if (!cosmetic && anyCosmetic(templateId)) return invalid(res, `${templateId} is never a locker item`);
       if (!cosmetic && !force) return unknown();
-      const given = inBuild(cosmetic?.build ?? battleRoyaleBuilds.at(-1), () => grantCosmetic(session, cosmetic?.templateId ?? templateId, { force: !cosmetic }));
+      const given = inBuild(cosmetic?.build ?? battleRoyaleBuilds.at(-1), () => grantCosmetic(session, cosmetic?.templateId ?? templateId, { force: !cosmetic, builtIn: true }));
       return { granted: given ? 1 : 0 };
     }
     // The Battle Pass's XP boost tokens add to the athena stats the game reads, as a Battle Pass tier gives them (#567).
@@ -1193,8 +1193,8 @@ export function adminRoutes(context) {
     if (!build) return notBattleRoyaleBuild(res, req.query.build);
     const athena = loadIfExists(account.id, "athena");
     const held = new Set(Object.values(athena?.items ?? {}).map((item) => item.templateId.toLowerCase()));
-    const all = inBuild(build, () => describeCosmetics(lockerCosmetics()))
-      .map((cosmetic) => ({ ...cosmetic, owned: held.has(cosmetic.templateId.toLowerCase()) }));
+    const all = inBuild(build, () => describeCosmetics(giveableCosmetics())
+      .map((cosmetic) => ({ ...cosmetic, owned: held.has(cosmetic.templateId.toLowerCase()) && holdsOnBuild(athena, cosmetic.templateId) })));
     const type = String(req.query.type ?? "");
     const words = String(req.query.search ?? "").toLowerCase().split(/\s+/).filter(Boolean);
     // owned=true (the locker's Owned only, #283): only the cosmetics the account owns, so none past the limit are missed.
@@ -1219,14 +1219,14 @@ export function adminRoutes(context) {
     const requested = (Array.isArray(req.body?.templateIds) ? req.body.templateIds : [req.body?.templateId])
       .map((templateId) => (typeof templateId === "string" ? templateId.trim() : "")).filter(Boolean);
     if (!requested.length || requested.length > 1000) return invalid(res, "Pick 1 to 1000 cosmetics to give");
-    const unknown = requested.filter((templateId) => !inBuild(build, () => lockerCosmeticId(templateId)));
+    const unknown = requested.filter((templateId) => !inBuild(build, () => giveableCosmeticId(templateId)));
     if (unknown.length) return invalid(res, `${version} has no locker cosmetic ${unknown.join(", ")}: give only cosmetics that build has`);
     return inBuild(build, () => {
       const granted = [];
       const alreadyOwned = [];
-      for (const templateId of new Set(requested.map(lockerCosmeticId))) {
+      for (const templateId of new Set(requested.map(giveableCosmeticId))) {
         if (ownsCosmetic(session, templateId)) alreadyOwned.push(templateId);
-        else if (grantCosmetic(session, templateId)) granted.push(templateId);
+        else if (grantCosmetic(session, templateId, { builtIn: true })) granted.push(templateId);
       }
       return { cosmeticGrant: { build, version, granted, alreadyOwned } };
     });
@@ -1253,7 +1253,7 @@ export function adminRoutes(context) {
     const requested = (Array.isArray(req.body?.templateIds) ? req.body.templateIds : [req.body?.templateId])
       .map((templateId) => (typeof templateId === "string" ? templateId.trim() : "")).filter(Boolean);
     if (!requested.length || requested.length > 1000) return invalid(res, "Pick 1 to 1000 cosmetics to remove");
-    const unknown = requested.filter((templateId) => !inBuild(build, () => lockerCosmeticId(templateId)));
+    const unknown = requested.filter((templateId) => !inBuild(build, () => giveableCosmeticId(templateId)));
     if (unknown.length) return invalid(res, `${version} has no locker cosmetic ${unknown.join(", ")}: remove only cosmetics that build has`);
     if (!session.hasProfile("athena")) return invalid(res, "The account has no Battle Royale profile yet, so it owns no cosmetics to remove");
     if (session.settings?.giveAllCosmetics) {
@@ -1263,7 +1263,7 @@ export function adminRoutes(context) {
       const removed = [];
       const notOwned = [];
       const kept = [];
-      for (const templateId of new Set(requested.map(lockerCosmeticId))) {
+      for (const templateId of new Set(requested.map(giveableCosmeticId))) {
         const result = removeLockerCosmetic(session, templateId);
         if (result.removed) removed.push(templateId);
         else if (result.kept) kept.push({ templateId, reason: result.kept });
@@ -1280,7 +1280,7 @@ export function adminRoutes(context) {
   // styles (4.0 on); the newest build that names them is used when the chosen build doesn't, and any other is typed in.
   const styledCosmetic = (build, value) => {
     const typed = String(value ?? "").trim();
-    return { typed, templateId: (typed && inBuild(build, () => lockerCosmeticId(typed))) || typed };
+    return { typed, templateId: (typed && inBuild(build, () => giveableCosmeticId(typed))) || typed };
   };
   const styleChannelsOf = (build, templateId) => {
     for (const candidate of [build, ...[...battleRoyaleBuilds].reverse().filter((other) => other !== build)]) {

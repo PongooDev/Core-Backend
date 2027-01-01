@@ -42,7 +42,7 @@ import { currentBuild } from "../builds/context.js";
 import { athenaBattlePassDailyIds, athenaChallengeBundles, athenaChallengeSchedules, athenaCosmetics, athenaCreativePlaytimeIds, athenaDailyIds, athenaObjectiveStat, athenaSeason, athenaVariantTokens, dailyWeight,
   getAthenaQuest, heldItemsOf, isHeldCountedItem, isSeasonDaily, isStyleQuest, seasonDailyIds, seasonLevels, splitOffBackpacks } from "../gamedata/athena.js";
 import { bannerIds, bannerTemplateId } from "../gamedata/banners.js";
-import { builtInEmotesOf } from "../gamedata/builtinemotes.js";
+import { builtInEmotesOf, isBuiltInEmote } from "../gamedata/builtinemotes.js";
 import { getQuest, objectivesNeeded } from "../gamedata/quests.js";
 import { dataBuilds } from "../gamedata/read.js";
 import { isRedirectTarget } from "../gamedata/templates.js";
@@ -213,7 +213,7 @@ const isRandomSelectorId = (templateId) => /^athena[a-z]+:[a-z]+_random$/i.test(
 const isLockerItem = (templateId) => !notLockerItems.some((id) => id.toLowerCase() === String(templateId).toLowerCase())
   && !neverGivenTemplate(templateId) && !isRandomSelectorId(templateId);
 const heldNonLockerItems = (profile) => Object.entries(profile.items)
-  .filter(([, item]) => !isLockerItem(item.templateId) && !lentBuiltInEmotes(profile).includes(item.templateId.toLowerCase())).map(([itemId]) => itemId);
+  .filter(([, item]) => !isLockerItem(item.templateId) && !builtInEmotes(profile)[item.templateId.toLowerCase()]).map(([itemId]) => itemId);
 // The build's locker cosmetics, as its game data spells them.
 // A redirect's new id (gamedata/templates.js assetIdRedirects: 7.30's Jumpshot and Triple Threat) isn't one of them: the
 // old id, which the earlier builds' data has, is the same outfit there.
@@ -230,6 +230,15 @@ function cosmeticId(templateId) {
 export function lockerCosmeticId(templateId) {
   const id = cosmeticId(templateId);
   return id && isLockerItem(id) && !athenaCosmetics()[id]?.neverPersisted ? id : undefined;
+}
+
+// What the admin panel gives by hand (Core-Backend #624): the locker cosmetics and the built-in emotes, which no shop, pass or full
+// locker has. The list is the switch's (gamedata/builtinemotes.js).
+const isGivenBuiltInEmote = (id) => Boolean(athenaCosmetics()[id]?.neverPersisted) && isBuiltInEmote(id);
+export const giveableCosmetics = () => [...lockerCosmetics(), ...Object.keys(athenaCosmetics()).filter(isGivenBuiltInEmote)];
+export function giveableCosmeticId(templateId) {
+  const id = cosmeticId(templateId);
+  return id && isGivenBuiltInEmote(id) ? id : lockerCosmeticId(templateId);
 }
 
 // The account's starters; without an account, everyone's and the founders' alike.
@@ -392,14 +401,15 @@ function settlePonyUp(session) {
 // bNeverPersisted (15.30 0x28FBDE0). Not seen in a client yet: that its locker lists one.
 // profile.coreBuiltInEmotes (Core's, never sent): {<emote, lower-cased>: whether the locker got it from here}; false is one the
 // account holds anyway, as a locker item of the builds before 11.11, which from 11.11 on is only sent while it is listed here
-// (profiles/changes.js). They leave with the switch or the outfit, and are the builds' whose data has them.
+// (profiles/changes.js). They leave with the switch or the outfit, and are the builds' whose data has them. "given" is one the admin
+// panel gave by itself (grantCosmetic's builtIn): it needs neither the switch nor the outfit, and stays until it is removed.
 const builtInEmotes = (profile) => profile.coreBuiltInEmotes ?? {};
-const lentBuiltInEmotes = (profile) => Object.keys(builtInEmotes(profile)).filter((id) => builtInEmotes(profile)[id]);
+const lentBuiltInEmotes = (profile) => Object.keys(builtInEmotes(profile)).filter((id) => builtInEmotes(profile)[id] === true);
 const ownedBuiltInEmotes = (profile, settings) => (settings.builtInEmotes?.() === true
   ? [...new Set(Object.values(profile.items).flatMap(({ templateId }) => builtInEmotesOf(templateId)))] : []);
 const comingBuiltInEmotes = (profile, settings) => ownedBuiltInEmotes(profile, settings).filter((id) => !(Object.hasOwn(builtInEmotes(profile), id) && findItem(profile, id)) && cosmeticId(id));
 function leavingBuiltInEmotes(profile, settings) {
-  const listed = Object.keys(builtInEmotes(profile));
+  const listed = Object.keys(builtInEmotes(profile)).filter((id) => builtInEmotes(profile)[id] !== "given");
   if (!listed.length) return listed;
   const owned = ownedBuiltInEmotes(profile, settings);
   return listed.filter((id) => !owned.includes(id));
@@ -454,9 +464,10 @@ function addCosmetic(tracker, templateId, seen) {
 // A cosmetic the player now owns for good (bought or earned): added if the locker lacks it, and no longer the blanket
 // grant's if that gave it. Returns the grant ({profileId, itemId, templateId, quantity}), or null when the player
 // already had it or the build has no such locker cosmetic. force (the admin panel's give by id, Core-Backend #109) gives
-// a template no build's data has as it is spelled.
-export function grantCosmetic(session, templateId, { force = false } = {}) {
+// a template no build's data has as it is spelled; builtIn (the panel's too) gives a built-in emote by itself.
+export function grantCosmetic(session, templateId, { force = false, builtIn = false } = {}) {
   const id = cosmeticId(templateId) ?? (force ? String(templateId) : undefined);
+  if (builtIn && id && isGivenBuiltInEmote(id)) return grantBuiltInEmote(session, id);
   if (!id || !isLockerItem(id)) return null;
   const tracker = session.profile("athena");
   const { profile } = tracker;
@@ -476,7 +487,21 @@ export function grantCosmetic(session, templateId, { force = false } = {}) {
   return { profileId: "athena", itemId: id, templateId: id, quantity: 1 };
 }
 
-export const ownsCosmetic = (session, templateId) => Boolean(findItem(session.profile("athena").profile, templateId));
+function grantBuiltInEmote(session, id) {
+  const tracker = session.profile("athena");
+  const { profile } = tracker;
+  const had = builtInEmotes(profile)[id.toLowerCase()] === "given" && findItem(profile, id);
+  profile.coreBuiltInEmotes = { ...profile.coreBuiltInEmotes, [id.toLowerCase()]: "given" };
+  tracker.noted = true;
+  if (had) return null;
+  if (!findItem(profile, id)) addCosmetic(tracker, id, false);
+  log("Battle Royale", `${session.accountId} got ${id} from the admin panel`);
+  return { profileId: "athena", itemId: id, templateId: id, quantity: 1 };
+}
+
+// An emote the player holds from a build that keeps it in the locker isn't theirs on one where it is built in, until it is listed.
+export const holdsOnBuild = (profile, templateId) => !isGivenBuiltInEmote(cosmeticId(templateId)) || Boolean(profile && Object.hasOwn(builtInEmotes(profile), templateId.toLowerCase()));
+export const ownsCosmetic = (session, templateId) => Boolean(findItem(session.profile("athena").profile, templateId)) && holdsOnBuild(session.profile("athena").profile, templateId);
 // Whether the player's copy is only lent: giveAllCosmetics' or the admin panel's full locker's, which goes when they do.
 export const isLentCosmetic = (profile, templateId) => [...blanket(profile), ...adminGranted(profile), ...lentBuiltInEmotes(profile)].some((held) => sameId(held, templateId));
 
@@ -554,6 +579,7 @@ export function removeLockerCosmetic(session, templateId) {
   removeCosmetic(tracker, itemId);
   profile.coreBlanketCosmetics = blanket(profile).filter((held) => !sameId(held, templateId));
   profile.coreGrantedCosmetics = adminGranted(profile).filter((held) => !sameId(held, templateId));
+  if (profile.coreBuiltInEmotes) delete profile.coreBuiltInEmotes[templateId.toLowerCase()];
   log("Battle Royale", `${session.accountId} lost ${templateId} from the admin panel`);
   return { removed: true };
 }
