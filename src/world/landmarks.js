@@ -1,5 +1,5 @@
 import { currentBuild } from "../builds/context.js";
-import { spring2019Landmarks } from "../events/spring2019.js";
+import { spring2019Landmarks, yarrr2021Landmarks } from "../events/spring2019.js";
 import { yarrrsReturnLandmarks } from "../events/yarrrsreturn.js";
 import { difficultyOf, missionMeets, missionObjectives, questPath } from "./quests.js";
 
@@ -148,7 +148,16 @@ const landmarksByTheater = { 1: stonewoodLandmarks, 2: plankertonLandmarks, 3: l
 // They never take a tile with a fixed mission: Stonewood's first zones are its story's fixed tiles (the onboarding
 // missions), so there they go in zones 3 to 5.
 // 13.20's Yarrr's Return landmark (events/yarrrsreturn.js) goes as they do.
-const eventLandmarks = [...spring2019Landmarks, ...yarrrsReturnLandmarks].map((landmark) => ({ ...landmark, randomTileOnly: true }));
+// Blockbuster's three (events/blockbuster2018.js): no theater's layout lists their generators, so the line stopped at its second quest. 🟡 The Suburbs are
+// Core's choice: neither the generators nor the missions name a zone, and what they place finds its own spot. 🟡 From 16.10 (CL-15913292) on, whose run of the
+// line (events/events.js blockbuster2021) found it; the missions haven't been played on an earlier build.
+const blockbusterLandmarks = [["comet", "StC"], ["suit", "TestTheSuit"], ["meteor", "DtM"]].map(([id, mission]) => ({
+  questId: `blockbusterquest_2018_landmark_${id}`,
+  missionGenerator: `/Game/World/MissionGens/Plankerton/ParentMissionGens/MissionGen_${mission}_BlockBuster_Landmark.MissionGen_${mission}_BlockBuster_Landmark_C`,
+  zoneTheme: "/Game/World/ZoneThemes/ZT_TheSuburbs/BP_ZT_TheSuburbs.BP_ZT_TheSuburbs_C",
+  firstBuild: 15913292
+}));
+const eventLandmarks = [...blockbusterLandmarks, ...spring2019Landmarks, ...yarrr2021Landmarks, ...yarrrsReturnLandmarks].map((landmark) => ({ ...landmark, randomTileOnly: true }));
 // A main theater's number (Stat.Theater.PvE0<n>), 0 for the others.
 const theaterOf = (data) => (data.runtimeInfo.theaterType === "Standard" ? Number((data.runtimeInfo.theaterTags?.gameplayTags ?? [])
   .map(({ tagName }) => /^Stat\.Theater\.PvE0(\d)$/.exec(tagName)?.[1]).find(Boolean) ?? 0) : 0);

@@ -82,3 +82,16 @@ export const spring2019Landmarks = [
     zoneTheme: "/Game/World/ZoneThemes/Landmarks/ZT_WalkthePlank/BP_ZT_TheLakeside_WalkthePlank.BP_ZT_TheLakeside_WalkthePlank_C"
   }
 ];
+// 16.10 (CL-15913292) has neither of Yarrr!'s two: both missions moved to islands of their own, by new generators.
+export const yarrr2021Landmarks = [
+  {
+    questId: "piratequest_2019_landmark_island",
+    missionGenerator: "/Game/World/MissionGens/EventPrimaryMissions/MissionGen_Yarrr_Island.MissionGen_Yarrr_Island_C",
+    zoneTheme: "/Game/World/ZoneThemes/ZT_TP/BP_ZT_TP_Yarrr_Island.BP_ZT_TP_Yarrr_Island_C"
+  },
+  {
+    questId: "piratequest_2019_landmark_walktheplank",
+    missionGenerator: "/Game/World/MissionGens/EventPrimaryMissions/MissionGen_Yarrr_WalkthePlank.MissionGen_Yarrr_WalkthePlank_C",
+    zoneTheme: "/Game/World/ZoneThemes/ZT_TP/BP_ZT_TP_Plank_Island.BP_ZT_TP_Plank_Island_C"
+  }
+];
