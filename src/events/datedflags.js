@@ -227,6 +227,9 @@ const hunterPortals = {
   kepler: ["KPICK", "Alien", "by Slurpy Swamp", "2021-02-24T14:00:00.000Z"],
   smallFry: ["SFPICK", "Ant-Man", "at Gorgeous Gorge", "2021-03-05T14:00:00.000Z"]
 };
+// 15.50's last stage of the Zero Point (events/zeropoint.js), from Update v15.50's day; 🟡 the hour is Core's.
+export const destabilizingZeroPointFlag = "DZP";
+const destabilizingZeroPointAt = Date.parse("2021-03-02T14:00:00.000Z");
 const hunterPortalOpeningMs = 24 * 60 * 60 * 1000;
 const hunterPortalSteps = (ids) => ids.flatMap((id) => {
   const [code, world, place, day] = hunterPortals[id];
@@ -1373,6 +1376,9 @@ export const datedEvents = [
   ...[["hunterPortals1520", "15.20, 15.21", []], ["hunterPortals1530", "15.30", ["mainframe"]], ["hunterPortals1550", "15.50", ["mainframe", "skirmish", "kepler", "smallFry"]]]
     .map(([id, versions, more]) => ({ id, name: `the hunters' portals (${versions})`, season: 15, flag: "WPICK01", anchor: "wombatOpening", parts: 3,
       steps: hunterPortalSteps(["wombat", "cherry", "nightmare", "typhoon", ...more]) })),
+  // 15.50's Zero Point (events/zeropoint.js). Its end is the season's, written out: times an admin sets then keep an end the event can run to.
+  { id: "zeroPoint1550", name: "the Zero Point destabilizing (15.50)", season: 15, flag: destabilizingZeroPointFlag, anchor: "destabilizing", parts: 2,
+    steps: [step("destabilizing", "The Zero Point destabilizes and pulses", [destabilizingZeroPointFlag], destabilizingZeroPointAt, season15EndDay)] },
   // 15.10's Operation: Snowdown, Wakanda Forever and New Year's Eve (events/snowdown.js).
   { id: "operationSnowdown1510", name: "Operation: Snowdown (15.10)", season: 15, flag: operationSnowdownFlag, anchor: "snowdown", parts: 4,
     challenges: "Season15_Schedule_Event_OperationSnowdown", steps: [

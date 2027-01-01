@@ -802,6 +802,10 @@ export const eventCards = [
     key: "wombatOpening", startLabel: "The first portal starts to open",
     about: "Portals to the hunters' worlds stand on the island: The Walking Dead's from 12 December 2020, Captain Marvel's from the 19th, the Predator's from 19 January 2021, the Terminator's from the 20th, Tron's from 10 February, Street Fighter's from the 17th, Alien's from the 24th and Ant-Man's from 5 March. Each opens over a day and stays to the season's end. The days are the Fortnite Wiki's map log's; 🟡 the hours, and how long a portal takes to open, are Core's. A match shows a portal as far open as it was when the match's server started.",
     flags: ["WPICK01", "WPICK02", "CPICK01", "CPICK02", "NPICK01", "NPICK02", "TPICK01", "TPICK02", "MPICK01", "MPICK02", "SKPICK01", "SKPICK02", "KPICK01", "KPICK02", "SFPICK01", "SFPICK02"] },
+  { id: "zeroPoint1550", kind: "dated", dated: "zeroPoint1550", seasons: [15], name: "The Zero Point destabilizing (Battle Royale)", builds: "15.50", ranges: [[15526472, 15526472]],
+    key: "destabilizing", endOfKey: true, startLabel: "The Zero Point starts to destabilize", endLabel: "The event ends",
+    about: "The Zero Point's last stage, purple, sending out a pulse every so often, from Update v15.50 on 2 March 2021 to the season's end. 🟡 The event's name isn't read from the game's files, only from two other lists of its events, so a player has to confirm the look and the pulses in a match. The pulses came faster towards the end (every two minutes, every minute by 12 March); the game may take that from how far the event has gone, so keep the real start and end. 🟡 The hours are Core's.",
+    flags: ["DZP"] },
   // 15.10's events (events/snowdown.js).
   { id: "operationSnowdown1510", kind: "dated", dated: "operationSnowdown1510", seasons: [15], name: "Operation: Snowdown (Battle Royale)", builds: "15.10", ranges: [[14937640, 15014719]],
     key: "snowdown", startLabel: "Operation: Snowdown starts",

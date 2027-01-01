@@ -29,6 +29,7 @@ import { iceKingStates, iceStormMeltStates, iceStormStates } from "../../events/
 import { festivusStates, showtimeStates } from "../../events/festivus.js";
 import { overtimeStates } from "../../events/overtime.js";
 import { hunterPortalStates } from "../../events/hunterportals.js";
+import { zeroPointStates } from "../../events/zeropoint.js";
 import { legendaryQuestStates } from "../../events/legendaryquests.js";
 import { highStakes2019States } from "../../events/highstakes2019.js";
 import { buccaneersBountyStates } from "../../events/buccaneersbounty.js";
@@ -198,7 +199,7 @@ export function calendarRoutes({ tokens, settings }) {
       winterfestStates(now), loveAndWarStates(now), goldLodge1150States(now), spyGamesStates(now), oroStates(now), deadpoolTakeoverStates(now), astronomicalStates(now), astronomicalChallengesStates(now), theDeviceStates(now), stormTheAgencyStates(now),
       floodWaterStates(now), giantWhirlpoolStates(now), nexusWarTeaserStates(now), marvelLandmarkStates(now), starkBeaconStates(now), starkWhiteboardStates(now), starkHangarStates(now), turboStates(now), galactusSkyStates(now), galactusCountdownStates(now), galactusEventStates(now), starkBusStates(now), birthday1420States(now), midasRevengeStates(now),
       earthquakesStates(now), s8HeatStates(now), legendaryQuestStates(now),
-      snowdownStates(now), wakandaForeverStates(now), spyWithinStates(now), newYear2021States(now), hunterPortalStates(now),
+      snowdownStates(now), wakandaForeverStates(now), spyWithinStates(now), newYear2021States(now), hunterPortalStates(now), zeroPointStates(now),
       spireQuestStates(now), springBreakoutStates(now), movingCirclesStates(now), fortifiedStates(now));
     const rocketChange = rocket[1]?.validFrom ?? null;
     const cacheExpire = new Date(Math.min(now.getTime() + cacheMinutes * 60000, weeklyEnd?.getTime() ?? Infinity, dailyEnd?.getTime() ?? Infinity, rocketChange ?? Infinity,

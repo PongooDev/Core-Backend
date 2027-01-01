@@ -5,6 +5,7 @@ import { inBuild } from "../src/builds/context.js";
 import { getBuild, releasedOn, versionOf } from "../src/builds/detect.js";
 import { battleBusGroupOf } from "../src/events/battlebus.js";
 import { configureEvents, isEventActive, newBeginningsVentureFlag, redWillowsEveFlag, valorFlag, winterfestVentureFlag } from "../src/events/events.js";
+import { shiftedDatedSchedule, datedEvent } from "../src/events/datedflags.js";
 import { hunterPortalStates } from "../src/events/hunterportals.js";
 import { legendaryQuestFlagsNow } from "../src/events/legendaryquests.js";
 import { livingWorldRows } from "../src/events/livingworld.js";
@@ -22,6 +23,7 @@ import { epicPlaylistImageOf } from "../src/services/content/playlistimages.js";
 import { crewSets } from "../src/store/crewsets.js";
 import { findRealMoneyOffer } from "../src/store/currency.js";
 import { season15EventItems } from "../src/store/eventstore.js";
+import { zeroPointStates } from "../src/events/zeropoint.js";
 import { send, startBackend, userLogin } from "./helpers.js";
 
 // Fortnite 15.50 (CL-15526472, Update v15.50, 2 March 2021).
@@ -42,7 +44,7 @@ test("15.50 is known, with its own game data and the season's cards", () => {
   assert.equal(getBuild({ get: () => userAgent }), v1550);
   assert.equal(battleBusGroupOf(v1550).id, "build1500");
   inBuild(v1550, () => assert.equal(dataBuild(v1550), v1550));
-  for (const card of ["season15", "mandalorian", "season11Lobby", "partyRoyaleStage1250", "legendaryQuests1550", "hunterPortals1550", "venturesNewBeginnings", "valor"]) assert.equal(eventCard(card).ranges.at(-1)[1], ({ season11Lobby: 15913292, partyRoyaleStage1250: 15913292, venturesNewBeginnings: 15685441 })[card] ?? Number(v1550), card);
+  for (const card of ["season15", "mandalorian", "season11Lobby", "partyRoyaleStage1250", "legendaryQuests1550", "hunterPortals1550", "zeroPoint1550", "venturesNewBeginnings", "valor"]) assert.equal(eventCard(card).ranges.at(-1)[1], ({ season11Lobby: 15913292, partyRoyaleStage1250: 15913292, venturesNewBeginnings: 15685441 })[card] ?? Number(v1550), card);
   assert.ok(asyncInterpolationBuilds.includes(Number(v1550)));
   assert.equal(livingWorldRows(v1550).length, 1);
 });
@@ -65,6 +67,27 @@ test("the hunters' portals open on their days, those each build's island has", (
   const [{ events: [opening] }] = hunterPortalStates(at("2020-12-12T20:00:00Z"), v1550);
   assert.deepEqual([opening.eventType, opening.activeSince, opening.activeUntil], ["WPICK01", "2020-12-12T14:00:00.000Z", "2020-12-13T14:00:00.000Z"]);
 }));
+
+test("the Zero Point destabilizes from 15.50's day to the season's end, on 15.50 alone, with its real start and end", () => {
+  const events = (iso, build = v1550) => zeroPointStates(at(iso), build)[0]?.events ?? [];
+  const whole = [{ eventType: "DZP", activeSince: "2021-03-02T14:00:00.000Z", activeUntil: "2021-03-16T00:00:00.000Z" }];
+  withEvents(season, () => {
+    assert.deepEqual(events("2021-03-02T13:59:00Z"), []);
+    for (const iso of ["2021-03-02T14:00:00Z", "2021-03-10T00:00:00Z", "2021-03-15T23:00:00Z"]) assert.deepEqual(events(iso), whole, iso);
+    for (const build of [v1521, v1530, "15685441"]) assert.deepEqual(events("2021-03-10T00:00:00Z", build), [], build);
+  });
+  // A host today: the season's replay has it with the same length, wherever it is.
+  withEvents({ mode: "auto", seasonStarts: { 15: "2027-01-01" } }, () => {
+    const [{ activeSince, activeUntil }] = events("2027-04-08T00:00:00Z");
+    assert.deepEqual([activeSince, activeUntil], ["2027-04-01T14:00:00.000Z", "2027-04-15T00:00:00.000Z"]);
+  });
+  // An admin's start keeps an end as far off.
+  const schedule = shiftedDatedSchedule(datedEvent("zeroPoint1550"), { startAt: "2027-01-02T14:00:00.000Z" });
+  assert.deepEqual(schedule, [{ step: "destabilizing", startAt: "2027-01-02T14:00:00.000Z", endAt: "2027-01-16T00:00:00.000Z" }]);
+  withEvents({ ...season, datedFlags: { zeroPoint1550: { mode: "custom", schedule } } }, () =>
+    assert.deepEqual(events("2027-01-05T00:00:00Z"), [{ eventType: "DZP", activeSince: schedule[0].startAt, activeUntil: schedule[0].endAt }]));
+  withEvents({ ...season, datedFlags: { zeroPoint1550: { mode: "off" } } }, () => assert.deepEqual(events("2021-03-10T00:00:00Z"), []));
+});
 
 test("Heavy Metal, Classic Loot and Bodyguard are on one after the other, each with its tile", () => {
   const modes = { heavyMetal: ["heavyMetalSoloSeason15", "2021-03-03T15:00:00Z"], classicLoot: ["classicLootSolo", "2021-03-09T15:00:00Z"], bodyguard: ["bodyguardDuos", "2021-03-13T15:00:00Z"] };
