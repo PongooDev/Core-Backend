@@ -68,7 +68,7 @@ test("the rows those events need, on 16.10 alone", () => withEvents(season, () =
   assert.equal(both.get("Default.Lager.Event.Tandem.WickedDuck.Enabled:0"), 1);
   assert.ok(both.get("Loot_AthenaFloorLoot_09:Weight") > 0);
   assert.deepEqual(["Loot_ForagedItem_HopDrops_01", "Loot_ForagedItem_HopDrops_02", "Loot_GatheredItem_ShieldHops_01"].map((row) => both.get(`${row}:Weight`)), [0, 1, 1]);
-  assert.deepEqual([7, 8, 9].map((circle) => both.get(`Default.SafeZone.ForceDistanceMin:${circle}`)), [0, 7500, 7500]);
+  assert.deepEqual([7, 8, 9].map((circle) => both.get(`Default.SafeZone.ForceDistanceMin:${circle}`)), [0, 5625, 10000]);
   assert.ok(!rows("2021-03-31T12:00:00Z").has("Loot_AthenaFloorLoot_09:Weight"));
   assert.deepEqual([...rows("2021-04-20T12:00:00Z").keys()], ["WorldList.AthenaConsumables.02:Weight", "WorldList.AthenaConsumables.02:Count", "WorldList.AthenaConsumables.04:Weight", "WorldList.AthenaConsumables.04:Count"]);
   assert.equal(rows("2021-04-03T20:00:00Z", v1600).size, 0);

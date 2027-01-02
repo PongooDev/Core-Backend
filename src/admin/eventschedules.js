@@ -796,7 +796,7 @@ export const eventCards = [
   // 16.20's hotfix (events/update1620.js).
   { id: "weaponHotfix1620", kind: "dated", dated: "weaponHotfix1620", seasons: [16], name: "The weapon changes of 15 April (Battle Royale)", builds: "16.20", ranges: [[15987165, 15987165]],
     key: "hotfix", startLabel: "The changes start",
-    about: "Epic's hotfix two days after Update v16.20: more damage and a higher fire rate for the Primal Pistol, faster SMGs, steadier Makeshift Rifles and Revolvers, bows with 2.5x headshots and faster arrows, a faster Recycler, twice the crafting parts on the floor, and Primal and classic weapons as common as Makeshift ones. 🟡 How much steadier and faster, and the weapons' shares, are Core's. A game server takes it when it starts.",
+    about: "Epic's hotfix two days after Update v16.20: more damage and a higher fire rate for the Primal Pistol, faster SMGs, steadier Makeshift Rifles and Revolvers, bows with 2.5x headshots and faster arrows, a faster Recycler, twice the crafting parts on the floor, and Primal and classic weapons as common as Makeshift ones. The amounts are those of 16.30's own files; 🟡 only the Revolvers' shares are Core's. A game server takes it when it starts.",
     flags: ["WeaponHotfix20210415"] },
   // 16.30's hotfixes (events/update1630.js).
   { id: "mayHotfix1630", kind: "dated", dated: "mayHotfix1630", seasons: [16], name: "The loot changes of 3 May (Battle Royale)", builds: "16.30", ranges: [[16163563, 16163563]],
@@ -818,7 +818,7 @@ export const eventCards = [
     flags: ["SpringBreakout2021"] },
   { id: "movingCircles1610", kind: "dated", dated: "movingCircles1610", seasons: [16], name: "Moving storm circles (Battle Royale)", builds: "16.10 – 16.20", ranges: [[15913292, 15987165]],
     key: "week", endOfKey: true, startLabel: "The circles start to move", endLabel: "The circles stop moving",
-    about: "The last two storm circles move away from the one before, for a week from 30 March 2021, in non-competitive modes. 🟡 How far they move is Core's, from 5.0's data. A game server takes it when it starts.",
+    about: "The last two storm circles move away from the one before, for a week from 30 March 2021, in non-competitive modes. 🟡 How far they move is from 16.30's data, which has them again; whether that week had the same isn't known. A game server takes it when it starts.",
     flags: ["MovingStormCircles2021"] },
   { id: "fortified1610", kind: "dated", dated: "fortified1610", seasons: [16], name: "The fortified towns (Battle Royale)", builds: "16.10 – 16.30", ranges: [[15913292, 16163563]],
     key: "misty", startLabel: "Misty Meadows is fortified",

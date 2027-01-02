@@ -82,8 +82,15 @@ test("the hotfix of 15 April 2021 is on from that day, and with the events off",
   const after = rows("2021-04-15T20:00:00Z");
   assert.deepEqual(["UC", "R", "VR", "SR"].map((rarity) => after.get(`Pistol_Bone_Athena_${rarity}_Ore_T03:DmgPB`)), [36, 38, 40, 42]);
   assert.deepEqual([after.get("Pistol_Bone_Athena_R_Ore_T03:FiringRate"), after.get("SMG_Scrap_Athena_C_Ore_T03:FiringRate"), after.get("Bow_Shock_Athena_SR_Ore_T03:DamageZone_Critical")], [1.5, 10, 2.5]);
-  assert.deepEqual([after.get("WorldList.AthenaConsumables.02:Count"), after.get("WorldList.AthenaConsumables.04:Count")], [4, 4]);
-  assert.equal(after.get("Default.Bow.ArrowSpeed.Generic:0.2"), 7200);
+  // 16.30's paks have these (CL-16163563): the parts doubled by weight, a faster full draw, the loot's Submachine Gun under Pistol_Light_PDW, less spread a shot.
+  assert.deepEqual(["02:Weight", "04:Weight", "02:Count"].map((key) => after.get(`WorldList.AthenaConsumables.${key}`)), [0.22, 0.42, undefined]);
+  assert.deepEqual(["0.6", "0.8", "1"].map((draw) => after.get(`Default.Bow.ArrowSpeed.Generic:${draw}`)), [undefined, 35000, 70000]);
+  assert.deepEqual(["FiringRate", "ReloadTime", "HeatX1"].map((column) => after.get(`Pistol_Light_PDW_Athena_R_Ore_T03:${column}`)), [11, 2.1, 2.625]);
+  assert.ok(![...after.keys()].some((key) => key.startsWith("Pistol_AutoHeavyPDW")));
+  assert.deepEqual(["Assault_Scrap_Auto_Athena_C_Ore_T03:HeatX1", "Pistol_Scrap_Athena_UC_Ore_T03:HeatY1", "SMG_Scrap_Athena_R_Ore_T03:CoolY3"].map((key) => after.get(key)), [2.565, 11.475, 3.84]);
+  assert.deepEqual([after.get("SMG_Bone_Athena_SR_Ore_T03:DmgLong"), after.get("Default.Junkgun.Projectile.MaxSpeed:0")], [9.9, 4500]);
+  const sent = withEvents(season, () => update1620Rows(v1620, at("2021-04-15T20:00:00Z"))).map(({ table, row, column }) => `${table}:${row}:${column}`);
+  assert.equal(new Set(sent).size, sent.length, "no value twice");
   assert.equal(rows("2021-05-20T12:00:00Z").size, after.size);
   assert.equal(rows("2021-04-20T12:00:00Z", v1610).size, 0);
   assert.equal(rows("2021-04-14T12:00:00Z", v1620, { ...season, mode: "off" }).size, after.size);

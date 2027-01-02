@@ -18,11 +18,11 @@ import { activeEventFlags, currentEventsConfig, seasonalEventsOn } from "./event
 // - Sweaty Sands, Misty Meadows and Retail Row fortified: Apollo_POI_Foundations' BP_CalendarDynamicPOISelect actors (FTF01 Misty Meadows, FTF02 Sweaty Sands,
 //   FTF03 Retail Row).
 // Crafting (the notes, 30 March on, no event): Animal Bones and Mechanical Parts "as added floor loot", and costs by the Makeshift weapon's rarity: 2 from Common to
-// Uncommon, 4 to Rare, 6 to Epic (MobileSyrup of that day). The paks still have weight 0 and 4 throughout.
-// 16.20 (CL-15987165, 13 April 2021) has the same events, and the crafting costs and unfinished egg rows of 16.10's files. Its Spire quests go on: QuestBundle_S16_Tower_01
+// Uncommon, 4 to Rare, 6 to Epic (MobileSyrup of that day; 16.20's and 16.30's own files). 16.10's paks still have weight 0 and 4 throughout.
+// 16.20 (CL-15987165, 13 April 2021) has the same events and the unfinished egg rows of 16.10's files. Its Spire quests go on: QuestBundle_S16_Tower_01
 // opens on day 28 and runs to the duel with Jonesy The First (quests 11 to 16); Tower_02's, "Unlocks 4/28/2021" (42), is the next update's.
 // 16.30 (CL-16163563, 27 April 2021) has Tower_02's: what Tarana, Lara Croft, Raven, Cluck and Cobb know of Raz, then Glyph Master Raz himself and the Spire Artifact (quests 17 and 19
-// to 21). Nothing comes after it. Its crafting costs are 4 throughout as well. Its storm has the moving last circles in its own files (Default.SafeZone.ForceDistanceMin and
+// to 21). Nothing comes after it. Its crafting costs are 2, 4 and 6 in its files. Its storm has the moving last circles in its own files (Default.SafeZone.ForceDistanceMin and
 // _Max: 5625 for 8, 10000 for 9), and Spring Breakout is over, so neither event is for it.
 export const update1610Build = 15913292;
 const update1620Build = 15987165;
@@ -78,9 +78,10 @@ const eggLauncherWeights1620 = eggLauncherWeights.map(([table, row, value]) => [
 const bouncyEggWeights = [[lootTiers, "Loot_ForagedItem_HopDrops_01", 0], [lootTiers, "Loot_ForagedItem_HopDrops_02", 1], [lootTiers, "Loot_GatheredItem_ShieldHops_01", 1]];
 const lagerData = "/Lager/DataTables/LagerGameData.LagerGameData";
 // Default.SafeZone.ForceDistanceMin and _Max, by the circle's number, are 0 throughout: each circle lies inside the last. Of Default.SafeZone.Count's ten the
-// last two are 8 and 9. 🟡 7,500 and 9,500 are 5.0's own for its last circles. The curves are linear between their keys, so 7 is pinned to 0 first.
+// last two are 8 and 9. 16.30's paks move the same two: 5,625 for 8 and 10,000 for 9, the same in both rows. 🟡 That the week of 16.10 had these is Core's guess (16.20's paks are at 0
+// again). The curves are linear between their keys, so 7 is pinned to 0 first.
 const gameData = "/Game/Athena/Balance/DataTables/AthenaGameData.AthenaGameData";
-const circleRows = [["Min", 7500], ["Max", 9500]].flatMap(([end, distance]) => [[7, 0], [8, distance], [9, distance]]
+const circleRows = ["Min", "Max"].flatMap((end) => [[7, 0], [8, 5625], [9, 10000]]
   .map(([circle, value]) => ({ table: gameData, row: `Default.SafeZone.ForceDistance${end}`, column: String(circle), value })));
 
 // The paks of 16.10 have both rows at weight 0 and count 5; 16.20's have what Epic's hotfix had set by then, as they have the crafting costs below (2, 4 and 6).
