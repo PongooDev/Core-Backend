@@ -26,8 +26,9 @@ import { log } from "../../log.js";
 export const islandLinkType = "Creative:Island";
 export const linksNamespace = "fn";
 // The hub's featured island spaces: CP_Island_GroupMaster's (10.40 CL-9380822, 11.00 CL-9603448) FortVolumeActor17-22,
-// whose UFortLevelSaveComponent::LinkCodeNumberToAutoLoad is 0-5 (7.01's hub had four). A build with fewer leaves the
-// later codes unread.
+// whose UFortLevelSaveComponent::LinkCodeNumberToAutoLoad is 0-5 (7.01's hub had four, 16.20's
+// CP_Island_GroupMaster_V2 has four). A build with fewer leaves the later codes unread; with fewer codes than spaces the
+// other rifts stay shut (PongooDev/CoreV2#1255).
 export const maxFeatured = 6;
 export const maxTitle = 40;
 export const maxTagline = 150;

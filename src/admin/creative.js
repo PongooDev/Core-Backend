@@ -20,7 +20,7 @@ import { createAdminGate } from "./local.js";
 // The admin panel's Creative tab and the Players tab's Creative section (PongooDev/CoreV2#488), Core's own:
 // - Creative tab: the published islands (each a links service link, services/links/islands.js), their titles, on/off and
 //   unpublishing, a player's island published by the admin, and the hub's featured islands (the hotfix's CuratedLinkCodes,
-//   at most four, which servers started afterwards load into the featured rifts), and the week's suggested islands (the
+//   at most maxFeatured, which servers started afterwards load into the featured rifts), and the week's suggested islands (the
 //   island code screen's first entry, and the featured rifts' islands while the admin has set none) with their schedule.
 // - A player's islands: each CreativePlot of their creative profile with its save on the DSS (services/dss/dss.js), its
 //   in-game backup (the island menu's Backup Island, the checkpoint) and the admin's backups, which are copies of the save
