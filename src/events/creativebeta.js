@@ -29,13 +29,28 @@ const permissionRows = {
   ...Object.fromEntries(["ShoppingCartSpawner", "GolfCartSpawner", "QuadSpawner", "BiplaneSpawner", "HoverboardSpawner", "CannonSpawner", "BallerSpawner",
     "MechSpawner", "Minigame_Spawner", "Player_Start_Plate_VR_T01", "PlayerCheckpoint"].map((name) => [`tid_floor_${name}`.toLowerCase(), [[`Trap:TID_Floor_${name}`, ["Deprecated"]]]]))
 };
+// 16.30 (CL-16163563): the rows are the playsets' own, everyone has the Save Point, and the Mannequin and its store are hidden again. Its file's lines.
+const playsetBuild = 16163563;
+const partners = ["DeviceLlamatron", ...early, "Partner"];
+const mannequinRows = (suffix) => [...["Knob_Device_Common_CustomizationSlot", "Device_Mannequin_DevInteractType_UserOption", "Device_Mannequin_TimeApplied_UserOption"].map((option) => `PlaylistUserOption:${option}`),
+  ...["EquipPlayerwhenReceivingFrom", "RemoveAnyCustomizationWhenReceivingFrom", "RemoveCustomizationWhenReceivingFrom"].map((message) => `GameplayMessageComponent:Creative_Device_Mannequin${suffix}_C_${message}`)]
+  .map((id) => [id, ["Developer"]]);
+const playsetPermissionRows = {
+  pid_cp_devices_tvscreen: [["Playset:PID_CP_Devices_TVScreen", partners], ["CreativeDeviceProp:BP_Creative_TV_Stream_C", partners]],
+  pid_cp_devices_mannequin: [["Playset:PID_CP_Devices_Mannequin", ["Developer", "DeviceMannequin"]], ["CreativeDeviceProp:Creative_Device_Mannequin_C", partners], ...mannequinRows("")],
+  pid_cp_devices_mannequinstore: [["Playset:PID_CP_Devices_MannequinStore", ["Developer", "Partner", "DeviceMannequinStore"]], ["CreativeDeviceProp:Creative_Device_Mannequin_Store_C", partners], ...mannequinRows("_Store")],
+  pid_device_boat_spawner: [["Playset:PID_Device_Boat_Spawner", ["Developer"]]],
+  pid_cp_relevancy_test: [["Playset:PID_CP_Relevancy_TEST", ["Developer"]]],
+  ...Object.fromEntries(Object.entries(permissionRows).filter(([name]) => name.startsWith("tid_floor_")))
+};
+const permissionsOn = (build) => (build >= playsetBuild ? playsetPermissionRows : build >= permissionBuild ? permissionRows : {});
 const permissionLine = ([id, permissions]) => `-CreativeBetaPermissions=(PrimaryAssetId="${id}",PermissionTagContainer=(${permissions.map((name) => `"${name}"`).join(",")}))`;
 
 // 14.30 (CL-14456520): the menu drops the items tagged Athena.Creative.MM unless bIsMatchmakingEnabledForPlayers holds and the account
 // has the permission below (16.10 0x4AD2FB4; not in 14.20), which the client reads from the creative profile's stat "permissions",
 // a list of names (0x11B776C).
 const portalBuild = 14456520;
-const portal = "cp_playsetgrenade_instance_devices_matchmakingportal";
+const portalOn = (build) => (build >= playsetBuild ? "pid_cp_devices_matchmakingportal" : "cp_playsetgrenade_instance_devices_matchmakingportal");
 const portalPermission = "fortnite:creative:MatchmakingEnabled";
 
 const taggedOn = (build) => (build >= tagBuild && build < permissionBuild ? Object.keys(taggedItems).filter((name) => build >= taggedItems[name]) : []);
@@ -43,7 +58,7 @@ const taggedOn = (build) => (build >= tagBuild && build < permissionBuild ? Obje
 // The lower-case names of the items a build's menu hides this way.
 export function betaItems(changelist) {
   const build = Number(changelist);
-  return new Set([...(build >= portalBuild ? [portal] : []), ...taggedOn(build), ...(build >= permissionBuild ? Object.keys(permissionRows) : [])]);
+  return new Set([...(build >= portalBuild ? [portalOn(build)] : []), ...taggedOn(build), ...Object.keys(permissionsOn(build))]);
 }
 
 // asked: whether an item, by its lower-case name, is to be shown. The lines for DefaultRuntimeOptions.ini.
@@ -51,8 +66,8 @@ export function betaRuntimeOptions(changelist, asked) {
   const build = Number(changelist);
   return [
     ...(taggedOn(build).some(asked) ? [tagLine] : []),
-    ...(build >= permissionBuild ? Object.keys(permissionRows).filter(asked).flatMap((name) => permissionRows[name].map(permissionLine)) : []),
-    ...(build >= portalBuild && asked(portal) ? ["bIsMatchmakingEnabledForPlayers=true"] : [])];
+    ...new Set(Object.entries(permissionsOn(build)).filter(([name]) => asked(name)).flatMap(([, rows]) => rows.map(permissionLine))),
+    ...(build >= portalBuild && asked(portalOn(build)) ? ["bIsMatchmakingEnabledForPlayers=true"] : [])];
 }
 
 // The items the tag's line would show though nobody asked for them.
@@ -64,6 +79,7 @@ export function betaRowsOff(changelist, asked) {
 // The portal's permission, given while it is asked for and taken back afterwards. tracker: the creative profile's.
 export function settlePortalPermission(tracker, changelist, asked) {
   if (!(Number(changelist) >= portalBuild)) return;
+  const portal = portalOn(Number(changelist));
   const stat = tracker.profile.stats.attributes.permissions;
   const held = Array.isArray(stat) ? stat : [];
   if (held.includes(portalPermission) === asked(portal)) return;

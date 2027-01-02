@@ -1252,7 +1252,11 @@ export const season1620EventItems = [...season1610EventItems,
   s13Item("Hero:hid_ninja_027_bunnyninja_sr_t01", 2800, "2021-04-18T00:00:00.000Z", null, 15987165),
   s13Item("Schematic:sid_launcher_grenade_easter_sr_ore_t01", 1680, "2021-04-18T00:00:00.000Z", null, 15987165),
   s13Item("Hero:hid_commando_028_bunnybrawler_sr_t01", 2800, "2021-04-25T00:00:00.000Z", null, 15987165)];
-const season16List = () => (Number(currentBuild()) >= 15987165 ? season1620EventItems : Number(currentBuild()) >= 15913292 ? season1610EventItems : season16EventItems);
+// 16.30's (CL-16163563), by the report of 27 April 2021, 8 PM ET: the Powder Keg from May 1, Buccaneer Ramirez from May 8. 🟡 1,680 and 2,800 Gold, as the season's others.
+export const season1630EventItems = [...season1620EventItems,
+  s13Item("Schematic:sid_sniper_flintlock_bow_sr_ore_t01", 1680, "2021-05-02T00:00:00.000Z", null, 16163563),
+  s13Item("Hero:hid_commando_040_pirate_br_sr_t01", 2800, "2021-05-09T00:00:00.000Z", null, 16163563)];
+const season16List = () => (Number(currentBuild()) >= 16163563 ? season1630EventItems : Number(currentBuild()) >= 15987165 ? season1620EventItems : Number(currentBuild()) >= 15913292 ? season1610EventItems : season16EventItems);
 const season16Items = (now) => datedItems(season16List(), 16, now, releasedOn(currentBuild()) ?? 0);
 export const season16StoreEnd = "2021-06-08T00:00:00.000Z";
 const season16Now = () => storeEventNow() === season16Store;

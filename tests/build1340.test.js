@@ -36,7 +36,7 @@ test("13.40 has 13.30's playlists and Tank Battle's Squads, and Arsenal in the S
 });
 
 // A mode of 13.40's own that only a host turns on: off without a switch and with Original dates on, listed and sized by its asset with it.
-const hostMode = (id, playlistName, playlistId, maxTeamCount, maxTeamSize, lastBuild = 15987165) => {
+const hostMode = (id, playlistName, playlistId, maxTeamCount, maxTeamSize, lastBuild = 16163563) => {
   const ltm = ltms.find((entry) => entry.id === id);
   assert.deepEqual([ltm?.playlistName, ltm?.playlistId, ltm?.builds], [playlistName, playlistId, [14113327, lastBuild]], id);
   const on = { matchmakingModes: { [id]: true } };
@@ -61,7 +61,7 @@ test("Tank Battle, Rags to Riches and Fishing Frenzy are 13.40's and 14.00's, fo
   for (const mode of [["tankBattleSeason13Solo", "Playlist_Tank_Solo", 1014, 100, 1], ["tankBattleSeason13Duos", "Playlist_Tank_Duos", 1015, 100, 2],
     ["tankBattleSeason13Squads", "Playlist_Tank_Squads", 1016, 100, 4], ["fishingFrenzySolo", "Playlist_Polaris_Solo", 10229, 40, 1],
     ["ragsToRichesSolo", "Playlist_Titanium_Solo", 890, 100, 1], ["ragsToRichesDuos", "Playlist_Titanium_Duos", 891, 100, 2],
-    ["ragsToRichesSquads", "Playlist_Titanium_Squads", 892, 100, 4]]) hostMode(...mode, /^rags/.test(mode[0]) ? 15913292 : 15987165);
+    ["ragsToRichesSquads", "Playlist_Titanium_Squads", 892, 100, 4]]) hostMode(...mode, /^rags/.test(mode[0]) ? 15913292 : 16163563);
   assert.match(epicPlaylistImageOf("Playlist_Tank_Solo", v1340), /TankBattle/);
 });
 

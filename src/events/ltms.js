@@ -958,6 +958,9 @@ const build1610 = 15913292;
 // 16.20 (CL-15987165, Update v16.20, 13 April 2021): Team Up! Aloy & Lara, Comeback, Arsenal and eight Creative LTMs are in; Bodyguard, The Floor Is Lava, Shockwave,
 // Heavy Metal and Rags to Riches are out of the paks. Epic's playlists of these days name no other limited-time mode.
 const build1620 = 15987165;
+// 16.30 (CL-16163563, Update v16.30, 27 April 2021): The Floor Restores and four Creative LTMs are new; Bodyguard, The Floor Is Lava, Shockwave, Mando's Bounty, Fog of War, One Shot and Ground
+// Game are back. Team Up!'s playlist is left without its name.
+const build1630 = 16163563;
 const beskarUmbrella = "AthenaGlider:umbrella_vendetta";
 // Epic's news of 21 October 2020: from then until 3 November. 🟡 The hours are Core's.
 const midasRevengeWindow = [{ builds: [build1440, build1440], start: "2020-10-21T14:00:00Z", end: "2020-11-04" }];
@@ -1062,7 +1065,9 @@ const season15Window = [{ builds: [build1500, build1550], start: "2020-12-02", e
 // Team Up! Aloy & Lara: planned for 16 to 18 April 2021, 9 AM ET (Epic's news of 14 April), but Epic put it off on the day (Fortnite Status, "the week of April
 // 19"). 🟡 One source has the days it ran (EssentiallySports, 22 April 2021): Friday 23 April, 9 AM ET, to Sunday the 25th, 9 AM ET.
 const teamUpWindow = [{ builds: [build1620, build1620], start: Date.parse("2021-04-23T13:00:00Z"), end: Date.parse("2021-04-25T13:00:00Z") }];
-const season16Window = [{ builds: [build1600, build1620], start: "2021-03-16", end: "2021-06-08" }];
+// The Floor Restores, "this weekend" from 30 April 2021 (the press of 27 April, quoting Epic). 🟡 The hour and the end, Monday 3 May, are Core's, as Team Up!'s 9 AM ET.
+const floorRestoresWindow = [{ builds: [build1630, build1630], start: Date.parse("2021-04-30T13:00:00Z"), end: Date.parse("2021-05-03T13:00:00Z") }];
+const season16Window = [{ builds: [build1600, build1630], start: "2021-03-16", end: "2021-06-08" }];
 // 🟡 Until Operation: Payload's 29 April 2020 (Epic's post, Update v12.50): no source recorded the rotation's days in between.
 const operations1240Window = [{ builds: [build1240, build1241], start: "2020-04-15", end: "2020-04-29" }];
 // Operation: Payload from Update v12.50's 29 April 2020 (its patch notes). 🟡 Its last day isn't recorded: on 12.50 to the season's
@@ -1192,7 +1197,7 @@ export const creativeIslandLtms1510 = [["Gold", "Gold Mansion"], ["Shopper", "Sh
   ["Steam", "Steamboat"], ["Crystal", "Midnight City"], ["Midas", "Midas' Museum"]
 ].map(([map, name]) => [`LTM_Spy_${map}`, `creativeSpyWithin${map}`, `The Spy Within: ${name} (Creative)`, 10, 10, 4,
   "Agents complete objectives and vote out the Spies among them; the Spies stop them unseen."])
-  .map(creativeIslandLtmOn(build1510First, 15, "15.10")).map((ltm) => ({ ...ltm, builds: [build1510First, build1620], seasons: [15, 16], playlistTag: "Athena.Playlist.HiddenRole" }));
+  .map(creativeIslandLtmOn(build1510First, 15, "15.10")).map((ltm) => ({ ...ltm, builds: [build1510First, build1630], seasons: [15, 16], playlistTag: "Athena.Playlist.HiddenRole" }));
 // 15.20's fourteen (their assets' UIDisplayName and sizes), each needing a host's island too. Its fifteenth new asset, Playlist_Creative_LTM_Squad_Battle_16_A, is a
 // soccer tournament's.
 export const creativeIslandLtms1520 = [["1V1BF", "BHE 1v1 Build Fights", 10, 4, 4, "Build fights against others in a closed arena."],
@@ -1210,7 +1215,7 @@ export const creativeIslandLtms1520 = [["1V1BF", "BHE 1v1 Build Fights", 10, 4, 
   ["ZodiacGG", "Zodiac Library: Gun Game", 16, 4, 4, "A new weapon with each elimination."],
   ["ZoneWarsP", "Zone Wars: Purgatory", 16, 4, 4, "An end-game storm in Purgatory."]
 ].map(([suffix, name, ...rest]) => [`LTM_${suffix}`, `creativeLtm${suffix}`, `${name} (Creative)`, ...rest])
-  .map(creativeIslandLtmOn(build1520, 15, "15.20")).map((ltm) => ({ ...ltm, builds: [build1520, build1620], seasons: [15, 16] }));
+  .map(creativeIslandLtmOn(build1520, 15, "15.20")).map((ltm) => ({ ...ltm, builds: [build1520, build1630], seasons: [15, 16] }));
 // 15.50's twelve (their assets' UIDisplayName and sizes), each needing a host's island too.
 export const creativeIslandLtms1550 = [["200LevelRun", "200 Level Default Deathrun", 16, 16, 4, "Two hundred easy levels, alone or with friends."],
   ["BIOSZWTrio", "BIOS Zone Wars Trio 1.0", 16, 15, 15, "Zone Wars in trios with the latest arena weapons."],
@@ -1225,13 +1230,13 @@ export const creativeIslandLtms1550 = [["200LevelRun", "200 Level Default Deathr
   ["Tycoon", "Millionaire Tycoon", 16, 4, 4, "Build a tycoon, hire workers and rob the others."],
   ["WallWars", "Wall Wars", 4, 4, 4, "Gather behind the walls, then Zone Wars of four teams."]
 ].map(([suffix, name, ...rest]) => [`LTM_${suffix}`, `creativeLtm${suffix}`, `${name} (Creative)`, ...rest])
-  .map(creativeIslandLtmOn(build1550, 15, "15.50")).map((ltm) => ({ ...ltm, builds: [build1550, build1620], seasons: [15, 16] }));
+  .map(creativeIslandLtmOn(build1550, 15, "15.50")).map((ltm) => ({ ...ltm, builds: [build1550, build1630], seasons: [15, 16] }));
 // 16.00's three (their assets' UIDisplayName and sizes), each needing a host's island too.
 export const creativeIslandLtms1600 = [["CM", "Mystery at Croft Manor", 1, 4, 4, "Up to four players look for the secrets of Lara Croft's manor."],
   ["GVP", "Green VS Purple GO GOATED", 2, 8, 8, "Two teams of eight, green against purple."],
   ["MIG8v8", "MIG 8v8", 2, 8, 8, "Two teams of eight."]
 ].map(([suffix, name, ...rest]) => [`LTM_${suffix}`, `creativeLtm${suffix}`, `${name} (Creative)`, ...rest])
-  .map(creativeIslandLtmOn(build1600, 16, "16.00")).map((ltm) => ({ ...ltm, builds: [build1600, build1620] }));
+  .map(creativeIslandLtmOn(build1600, 16, "16.00")).map((ltm) => ({ ...ltm, builds: [build1600, build1630] }));
 // 16.10's six, the same way.
 export const creativeIslandLtms1610 = [["AdvancedRVB", "Advanced Red VS Blue", 2, 8, 8, "Red against blue in a fast team deathmatch of eight a side."],
   ["ColorSwitch", "Color Switch", 16, 16, 16, "Stand on the matching tile before the others disappear, faster every phase."],
@@ -1240,7 +1245,7 @@ export const creativeIslandLtms1610 = [["AdvancedRVB", "Advanced Red VS Blue", 2
   ["SurvivalSimDesert", "Survival Simulator (Desert)", 1, 5, 5, "Up to five players find shade, water and food in an open desert."],
   ["ZWPlacement", "Zone Wars With Placement Points", 16, 16, 4, "One life, a point a placement and two an elimination."]
 ].map(([suffix, name, ...rest]) => [`LTM_${suffix}`, `creativeLtm${suffix}`, `${name} (Creative)`, ...rest])
-  .map(creativeIslandLtmOn(build1610, 16, "16.10")).map((ltm) => ({ ...ltm, builds: [build1610, build1620] }));
+  .map(creativeIslandLtmOn(build1610, 16, "16.10")).map((ltm) => ({ ...ltm, builds: [build1610, build1630] }));
 // 16.20's eight, the same way.
 export const creativeIslandLtms1620 = [["LavaCTF", "Lava: Capture the Flag", 2, 8, 8, "Two teams of eight steal each other's flag above the lava."],
   ["LockdownHorde", "Lockdown: Horde Survival", 1, 4, 4, "Up to four players against waves of monsters in a locked research facility."],
@@ -1251,8 +1256,15 @@ export const creativeIslandLtms1620 = [["LavaCTF", "Lava: Capture the Flag", 2, 
   ["RVBXS", "Red VS Blue (XS)", 2, 8, 8, "Red against blue at close quarters in a small arena."],
   ["TheHoleFFA", "The Hole: Free for All", 16, 16, 16, "Everyone for themselves; eliminations unlock new weapons."]
 ].map(([suffix, name, ...rest]) => [`LTM_${suffix}`, `creativeLtm${suffix}`, `${name} (Creative)`, ...rest])
-  .map(creativeIslandLtmOn(build1620, 16, "16.20"));
-export const creativeIslandLtms = [...creativeIslandLtms1040, ...creativeIslandLtms1110, ...creativeIslandLtms1150, ...creativeIslandLtms1510, ...creativeIslandLtms1520, ...creativeIslandLtms1550, ...creativeIslandLtms1600, ...creativeIslandLtms1610, ...creativeIslandLtms1620];
+  .map(creativeIslandLtmOn(build1620, 16, "16.20")).map((ltm) => ({ ...ltm, builds: [build1620, build1630] }));
+// 16.30's four, the same way. Go Crazy Arena's tile is Neymar Jr's.
+export const creativeIslandLtms1630 = [["FreakyFlights", "Freaky Flights: Air Royale", 2, 8, 8, "Two teams of eight fight in planes and on the ground."],
+  ["GoCrazyArena", "Go Crazy Arena", 2, 12, 8, "Two teams of twelve in Neymar Jr's arena."],
+  ["ProFFAArena", "Pro FFA Arena: Fight!", 16, 16, 16, "Everyone for themselves in a small arena."],
+  ["ShadowVsGhost", "Shadow vs Ghost", 2, 16, 16, "Shadow against Ghost, 16 players in two teams."]
+].map(([suffix, name, ...rest]) => [`LTM_${suffix}`, `creativeLtm${suffix}`, `${name} (Creative)`, ...rest])
+  .map(creativeIslandLtmOn(build1630, 16, "16.30"));
+export const creativeIslandLtms = [...creativeIslandLtms1040, ...creativeIslandLtms1110, ...creativeIslandLtms1150, ...creativeIslandLtms1510, ...creativeIslandLtms1520, ...creativeIslandLtms1550, ...creativeIslandLtms1600, ...creativeIslandLtms1610, ...creativeIslandLtms1620, ...creativeIslandLtms1630];
 // A Creative island LTM's codes as the admin set them (settings creativeLtmIslands: {<PlaylistName>: [codes]}), [] for none.
 export const creativeLtmCodes = (playlistName, settingsValue) => {
   const codes = settingsValue?.creativeLtmIslands?.[playlistName];
@@ -2177,7 +2189,8 @@ export const ltms = [
   // 16.00's Zero Crisis Finale (events/zerocrisis.js): the match a player's first launch queues for by itself. introOnly: on by its own setting alone,
   // never a mode of the lobby or of the admin's list.
   { id: "zeroCrisisFinale", name: "Zero Crisis Finale", playlistId: 322, playlistName: "Playlist_Yogurt", playlistTag: "Athena.Playlist.SpecialEvent.Yogurt", eventFlag: null,
-    builds: [build1600, build1620], seasons: [16], introOnly: true, resultsByName: true, noStats: true, playlistTeams: { maxTeamCount: 48, maxTeamSize: 1, maxSquadSize: 1 },
+    builds: [build1600, build1630], seasons: [16], introOnly: true, resultsByName: true, noStats: true, playlistTeams: { maxTeamCount: 48, maxTeamSize: 1, maxSquadSize: 1 },
+    playlistTeamsFrom: { build: build1630, teams: { maxTeamCount: 1, maxTeamSize: 1, maxSquadSize: 1 } },
     teams: "48 players, each alone", description: "Chapter 2 Season 6's opening: help Agent Jones and the Foundation contain the Zero Point (Playlist_Yogurt, 16.00's)." },
   // 10.40's Creative play-only playlists (above, Core-Backend #466), and 11.10's.
   ...creativeIslandLtms,
@@ -2213,7 +2226,7 @@ export const ltms = [
     original: season15Window, playlistTeams: { maxTeamCount: 2, maxTeamSize: 16, maxSquadSize: 4 },
     teams: "2 Teams × 16", description: "Two teams of sixteen, respawning, the first to the eliminations goal wins: 15.00's lobby keeps it beside Solo, Duos and Squads (Playlist_Respawn_24, 11.00's)." },
   // 16.00's paks keep the asset, 2 teams of 16.
-  { id: "teamRumbleSeason16", name: "Team Rumble (Chapter 2 Season 6)", playlistId: 280, playlistName: "Playlist_Respawn_24", playlistTag: "Athena.Playlist.TeamRumble", eventFlag: null, builds: [build1600, build1620], seasons: [16], defaultOn: true,
+  { id: "teamRumbleSeason16", name: "Team Rumble (Chapter 2 Season 6)", playlistId: 280, playlistName: "Playlist_Respawn_24", playlistTag: "Athena.Playlist.TeamRumble", eventFlag: null, builds: [build1600, build1630], seasons: [16], defaultOn: true,
     original: season16Window, playlistTeams: { maxTeamCount: 2, maxTeamSize: 16, maxSquadSize: 4 },
     teams: "2 Teams × 16", description: "Two teams of sixteen, respawning, the first to the eliminations goal wins: 16.00's lobby keeps it beside Solo, Duos and Squads (Playlist_Respawn_24, 11.00's)." },
   // 15.30's Mando's Bounty (the Vendetta plugin's playlists, 48 players): the asset's FirstWinRewards is the Beskar Umbrella.
@@ -2232,11 +2245,11 @@ export const ltms = [
   // 14.20's variants of Team Rumble are back in 15.30's paks, sixteen a team, with two smaller ones of Siphon. 🟡 No day of theirs was found: a host's switch.
   ...[["OneShot", "One Shot", 10040, "Low", "low gravity and little health"], ["SolidGold", "Solid Gold", 10043, "SolidGold", "only Legendary weapons"],
     ["Unvaulted", "Unvaulted", 10046, "Unvaulted", "weapons back from the vault"], ["Siphon", "Siphon", 10049, "Vamp", "health and shield for eliminations"]].map(([id, name, playlistId, asset, what]) => (
-    { id: `teamRumble${id}Season15`, name: `Team Rumble: ${name} (Chapter 2 Seasons 5 and 6)`, playlistId, playlistName: `Playlist_Respawn_24_${asset}`, playlistTag: "Athena.Playlist.TeamRumble", eventFlag: null, builds: [build1530, build1620], seasons: [15, 16],
+    { id: `teamRumble${id}Season15`, name: `Team Rumble: ${name} (Chapter 2 Seasons 5 and 6)`, playlistId, playlistName: `Playlist_Respawn_24_${asset}`, playlistTag: "Athena.Playlist.TeamRumble", eventFlag: null, builds: [build1530, build1630], seasons: [15, 16],
       playlistTeams: { maxTeamCount: 2, maxTeamSize: 16, maxSquadSize: 4 },
       teams: "2 Teams × 16", description: `Team Rumble with ${what} (Playlist_Respawn_24_${asset}, 15.30's).` })),
   ...[["Solo", 10051, 1], ["Duos", 10050, 2]].map(([size, playlistId, players]) => (
-    { id: `siphonRumble${size}`, name: `${size === "Duos" ? "Duo" : size} Rumble: Siphon`, playlistId, playlistName: `Playlist_Respawn_Vamp_${size}`, eventFlag: null, builds: [build1530, build1620], seasons: [15, 16],
+    { id: `siphonRumble${size}`, name: `${size === "Duos" ? "Duo" : size} Rumble: Siphon`, playlistId, playlistName: `Playlist_Respawn_Vamp_${size}`, eventFlag: null, builds: [build1530, build1630], seasons: [15, 16],
       playlistTeams: { maxTeamCount: 48, maxTeamSize: players, maxSquadSize: players },
       teams: `48 players, teams of ${players}`, description: `Eliminations heal, respawning, the first ${players === 1 ? "player" : "duo"} to the eliminations goal wins (Playlist_Respawn_Vamp_${size}, 15.30's).` })),
   // 15.50's Bodyguard. Duos and Trios have one PlaylistId, 1179, so they are told apart by name.
@@ -2251,7 +2264,7 @@ export const ltms = [
       original: rotation1550Window("2021-03-02", "2021-03-07"), playlistTeams: { maxTeamCount: 100, maxTeamSize: players, maxSquadSize: players },
       teams: `100 Teams × ${players}`, description: `Only the heavy weapon variants in the loot (Playlist_Heavy_${size}, 15.50's).` })),
   ...[["Solo", 214, 1], ["Duos", 215, 2], ["Squads", 216, 4]].map(([size, playlistId, players]) => (
-    { id: `classicLoot${size}`, name: `Classic Loot (${size})`, playlistId, playlistName: `Playlist_Classic_${size}`, eventFlag: null, builds: [build1550, build1620], seasons: [15, 16],
+    { id: `classicLoot${size}`, name: `Classic Loot (${size})`, playlistId, playlistName: `Playlist_Classic_${size}`, eventFlag: null, builds: [build1550, build1630], seasons: [15, 16],
       original: rotation1550Window("2021-03-07", "2021-03-12"), playlistTeams: { maxTeamCount: 100, maxTeamSize: players, maxSquadSize: players },
       teams: `100 Teams × ${players}`, description: `Classic Battle Royale loot on the new island (Playlist_Classic_${size}, 15.50's).` })),
   // Finished in 15.50's paks, but no source has them out before Season 6: a host's switch. Comeback's Trios and Squads have one PlaylistId, 10059.
@@ -2287,12 +2300,49 @@ export const ltms = [
     advertise: "New", defaultOn: true, original: teamUpWindow, playlistTeams: { maxTeamCount: 100, maxTeamSize: 2, maxSquadSize: 2 },
     teams: "100 Teams × 2", description: "One of a duo is Aloy with her bow, the other Lara Croft with two pistols, and there are no other guns (Playlist_LeadAlloy_Duos, 16.20's)." },
   ...[["Solo", 10058, 40, 1], ["Duos", 10060, 40, 2], ["Trios", 10059, 39, 3], ["Squads", 10059, 40, 4]].map(([size, playlistId, players, teamSize]) => (
-    { id: `comeback${size}Season16`, name: `Comeback (Chapter 2 Season 6, ${size})`, playlistId, playlistName: `Playlist_Rebirth_${size}`, resultsByName: true, eventFlag: null, builds: [build1620, build1620], seasons: [16],
+    { id: `comeback${size}Season16`, name: `Comeback (Chapter 2 Season 6, ${size})`, playlistId, playlistName: `Playlist_Rebirth_${size}`, resultsByName: true, eventFlag: null, builds: [build1620, build1630], seasons: [16],
       playlistTeams: { maxTeamCount: players, maxTeamSize: teamSize, maxSquadSize: teamSize },
       teams: `${players} players, teams of ${teamSize}`, description: `Five lives, and better loot with each respawn, from Common up (Playlist_Rebirth_${size}, 16.20's).` })),
-  { id: "arsenalSeason16", name: "Arsenal (Chapter 2 Season 6)", playlistId: 999, playlistName: "Playlist_Gungame_Reverse", eventFlag: null, builds: [build1620, build1620], seasons: [16],
+  { id: "arsenalSeason16", name: "Arsenal (Chapter 2 Season 6)", playlistId: 999, playlistName: "Playlist_Gungame_Reverse", eventFlag: null, builds: [build1620, build1630], seasons: [16],
     playlistTeams: { maxTeamCount: 16, maxTeamSize: 1, maxSquadSize: 1 },
     teams: "16 players, each alone", description: "Every elimination gives a lesser weapon; the first through all of them wins (Playlist_Gungame_Reverse, 16.20's)." },
+  // 16.30's (CL-16163563). The Floor Restores on its days; 🟡 no source read has Epic running the others on 16.30, so they are the host's switches. Not listed: its
+  // Creator Showcase (Playlist_Creative_LTM_DAD_1 to _25), empty shells that Epic's own services filled, and Playlist_Phosphorus_*, _Bodyguard_Rumble and _Squads_Respawn, "[PH]" still.
+  ...[["Solo", 56231, 1], ["Duos", 56232, 2], ["Squads", 56234, 4]].map(([size, playlistId, players]) => (
+    { id: `floorRestores${size}`, name: `The Floor Restores (${size})`, playlistId, playlistName: `Playlist_Fluoride_${size}`, eventFlag: null, builds: [build1630, build1630], seasons: [16],
+      advertise: "New", defaultOn: true, original: floorRestoresWindow, playlistTeams: { maxTeamCount: 100, maxTeamSize: players, maxSquadSize: players },
+      teams: `100 Teams × ${players}`, description: `No healing items: standing on the ground heals, so building high doesn't pay (Playlist_Fluoride_${size}, 16.30's).` })),
+  ...[["Solo", 110, 1], ["Duos", 111, 2], ["Trios", 113, 3], ["Squads", 112, 4]].map(([size, playlistId, players]) => (
+    { id: `groundGame${size}Season16`, name: `Ground Game (Chapter 2 Season 6, ${size})`, playlistId, playlistName: `Playlist_Ground_${size}`, eventFlag: null, builds: [build1630, build1630], seasons: [16],
+      playlistTeams: { maxTeamCount: 100, maxTeamSize: players, maxSquadSize: players },
+      teams: `100 Teams × ${players}`, description: `No building: only the island's own cover (Playlist_Ground_${size}, 16.30's).` })),
+  { id: "fogOfWarSquadsSeason16", name: "Fog of War (Chapter 2 Season 6, Squads)", playlistId: 262, playlistName: "Playlist_Sneaky_Squads", eventFlag: null, builds: [build1630, build1630], seasons: [16],
+    playlistTeams: { maxTeamCount: 100, maxTeamSize: 4, maxSquadSize: 4 },
+    teams: "100 Teams × 4", description: "Dense fog and suppressed weapons: hits give back health and mark the target for the team, and crouching is faster (Playlist_Sneaky_Squads, 16.30's)." },
+  { id: "arsenalSquadsSeason16", name: "Arsenal (Chapter 2 Season 6, Squads)", playlistId: 4999, playlistName: "Playlist_Gungame_Reverse_Squads", eventFlag: null, builds: [build1630, build1630], seasons: [16],
+    playlistTeams: { maxTeamCount: 16, maxTeamSize: 4, maxSquadSize: 4 },
+    teams: "16 players, teams of 4", description: "Every elimination gives a lesser weapon; the first through all of them wins (Playlist_Gungame_Reverse_Squads, 16.30's)." },
+  ...[["Solo", 1101, 1], ["Duos", 1102, 2], ["Trios", 1104, 3], ["Squads", 1103, 4]].map(([size, playlistId, players]) => (
+    { id: `mandosBounty${size}Season16`, name: `Mando's Bounty (Chapter 2 Season 6, ${size})`, playlistId, playlistName: `Playlist_Vendetta_${size}`, playlistTag: "Athena.Playlist.Vendetta", eventFlag: null, builds: [build1630, build1630], seasons: [16],
+      playlistTeams: { maxTeamCount: 48, maxTeamSize: players, maxSquadSize: players },
+      teams: `48 players, teams of ${players}`, description: `Collect credits by eliminating your target or anyone else, with three lives; the Mandalorian hunts the leader (Playlist_Vendetta_${size}, 16.30's).` })),
+  // The same modes as 16.10's, off by default as there.
+  ...[["Duos", 1179, 2], ["Trios", 1179, 3], ["Squads", 1177, 4]].map(([size, playlistId, players]) => (
+    { id: `bodyguard${size}1630`, name: `Bodyguard (16.30, ${size})`, playlistId, playlistName: `Playlist_Bodyguard_${size}`, resultsByName: true, eventFlag: null, builds: [build1630, build1630], seasons: [16],
+      playlistTeams: { maxTeamCount: 100, maxTeamSize: players, maxSquadSize: players },
+      teams: `100 players, teams of ${players}`, description: `Each team has a VIP: once theirs is eliminated the whole team is out (Playlist_Bodyguard_${size}, 16.30's).` })),
+  ...[["Solo", 10091, 1], ["Duos", 10191, 2], ["Trios", 10791, 3], ["Squads", 10291, 4]].map(([size, playlistId, players]) => (
+    { id: `floorIsLava${size}1630`, name: `The Floor Is Lava (16.30, ${size})`, playlistId, playlistName: `Playlist_Melt_${size}`, eventFlag: null, builds: [build1630, build1630], seasons: [16],
+      playlistTeams: { maxTeamCount: 100, maxTeamSize: players, maxSquadSize: players },
+      teams: `100 Teams × ${players}`, description: `Lava rises from the lowest parts of the island: loot, gather materials and build up to stay above it (Playlist_Melt_${size}, 16.30's).` })),
+  ...[["Solo", 10092, 1], ["Duos", 10192, 2], ["Trios", 10792, 3], ["Squads", 10292, 4]].map(([size, playlistId, players]) => (
+    { id: `floorIsLavaDisarmed${size}1630`, name: `The Floor Is Lava: Disarmed (16.30, ${size})`, playlistId, playlistName: `Playlist_MeltDisarmed_${size}`, eventFlag: null, builds: [build1630, build1630], seasons: [16],
+      playlistTeams: { maxTeamCount: 100, maxTeamSize: players, maxSquadSize: players },
+      teams: `100 Teams × ${players}`, description: `Rising lava, and no guns in the loot (Playlist_MeltDisarmed_${size}, 16.30's).` })),
+  ...[["Solo", 10026, 1], ["Duos", 10027, 2], ["Trios", 10027, 3], ["Squads", 10028, 4]].map(([size, playlistId, players]) => (
+    { id: `shockwave${size}1630`, name: `Shockwave (16.30, ${size})`, playlistId, playlistName: `Playlist_PhosphorusWipeout_${size}`, resultsByName: true, eventFlag: null, builds: [build1630, build1630], seasons: [16],
+      playlistTeams: { maxTeamCount: 5, maxTeamSize: players, maxSquadSize: players },
+      teams: `5 Teams × ${players}`, description: `Weapons knock back instead of hurting; win three rounds in a small arena (Playlist_PhosphorusWipeout_${size}, 16.30's).` })),
   // Lazar & Fresh's Super Knockback as a mode of the lobby. The cup's own playlists (tournamentSuperKnockback* below) need an event; the paks' _Test copies are the
   // same but for GameType BRLTM instead of BRArena and no bIsTournament. Epic ran the cup alone, and its page has no tile: a host's switch. The assets set
   // bEnforceFullSquadInUI, so a party must be full.
@@ -2486,7 +2536,7 @@ export const ltms = [
   // is back to "Tournament" with ShowdownLoading. Its _Duos (58075) still reads "Arena", as it did on 10.00 to 10.40 without
   // a Duos Arena; 🟡 no source puts Duos in the Arena at Chapter 2's launch (Epic's Season 11 tile set has a Duos tile, from
   // later in the season), so 11.00 serves Solo and Squads. 11.00 serves Season 11's events and Hype (tournaments/arena.js).
-  { id: "arenaSolo", name: "Arena (Solo)", playlistId: 58074, playlistName: "Playlist_ShowdownAlt_Solo", eventFlag: null, builds: [build820, build1620], seasons: [8, 9, 10, 11, 12, 13, 14, 15, 16], arena: true, defaultOn: true,
+  { id: "arenaSolo", name: "Arena (Solo)", playlistId: 58074, playlistName: "Playlist_ShowdownAlt_Solo", eventFlag: null, builds: [build820, build1630], seasons: [8, 9, 10, 11, 12, 13, 14, 15, 16], arena: true, defaultOn: true,
     teams: "100 Teams × 1", description: "Seasons 8, 9, X and Chapter 2 Season 1's Arena: Hype for placements and eliminations, divisions from the Open League to the Champion League (seven, from Season X ten), each season's Hype its own (Playlist_ShowdownAlt_Solo, 8.20's)." },
   { id: "arenaDuos", name: "Arena (Duos)", playlistId: 58075, playlistName: "Playlist_ShowdownAlt_Duos", eventFlag: null, builds: [build820, build941], seasons: [8, 9], arena: true, defaultOn: true,
     teams: "100 Teams × 2", description: "Seasons 8 and 9's Arena in duos, for full duos (Playlist_ShowdownAlt_Duos, 8.20's)." },
@@ -2496,9 +2546,9 @@ export const ltms = [
     teams: "25 Teams × 4", description: "Chapter 2 Season 1's Arena in squads, for full squads (Playlist_ShowdownAlt_Squads, 11.00's)." },
   // Chapter 2 Season 6's Arena (16.00, CL-15685441) is Solo, Duos and Trios by a guide of 5 April 2021 (tournaments/arena.js), without Squads.
   // 16.00's paks still name _Squads "Arena" with DivisionLoading and _Trios "Tournament" with ShowdownLoading, as 15.50's do.
-  { id: "arenaDuosSeason16", name: "Arena (Chapter 2 Season 6, Duos)", playlistId: 58075, playlistName: "Playlist_ShowdownAlt_Duos", eventFlag: null, builds: [build1600, build1620], seasons: [16], arena: true, defaultOn: true,
+  { id: "arenaDuosSeason16", name: "Arena (Chapter 2 Season 6, Duos)", playlistId: 58075, playlistName: "Playlist_ShowdownAlt_Duos", eventFlag: null, builds: [build1600, build1630], seasons: [16], arena: true, defaultOn: true,
     teams: "50 Teams × 2", description: "Chapter 2 Season 6's Arena in duos, for full duos (Playlist_ShowdownAlt_Duos, 16.00's)." },
-  { id: "arenaTriosSeason16", name: "Arena (Chapter 2 Season 6, Trios)", playlistId: 58078, playlistName: "Playlist_ShowdownAlt_Trios", eventFlag: null, builds: [build1600, build1620], seasons: [16], arena: true, defaultOn: true, playlistTeams: { maxTeamCount: 99, maxTeamSize: 3, maxSquadSize: 3 },
+  { id: "arenaTriosSeason16", name: "Arena (Chapter 2 Season 6, Trios)", playlistId: 58078, playlistName: "Playlist_ShowdownAlt_Trios", eventFlag: null, builds: [build1600, build1630], seasons: [16], arena: true, defaultOn: true, playlistTeams: { maxTeamCount: 99, maxTeamSize: 3, maxSquadSize: 3 },
     teams: "33 Teams × 3", description: "Chapter 2 Season 6's Arena in trios, for full trios (Playlist_ShowdownAlt_Trios, 16.00's)." },
   // Season 8's in-game tournaments (Core-Backend #421): 8.20's paks add Athena/Playlists/Showdown/Tournament's
   // Playlist_ShowdownTournament_Solo, _Duos and _Squads (58082 to 58084, "Tournament": bIsTournament, MinPlayers 100,
@@ -2603,13 +2653,13 @@ export const ltms = [
   { id: "tournamentS15Trios", name: "Tournament (Chapter 2 Season 5, Trios)", playlistId: 58085, playlistName: "Playlist_ShowdownTournament_Trios", eventFlag: null, builds: [build1500, build1550], seasons: [15], tournament: true,
     teams: "33 Teams × 3", description: "Chapter 2 Season 5's in-game tournaments' Trios playlist, for full trios (Playlist_ShowdownTournament_Trios, 15.00's)." },
   // Chapter 2 Season 6's: 16.00's paks keep the four.
-  { id: "tournamentS16Solo", name: "Tournament (Chapter 2 Season 6, Solo)", playlistId: 58082, playlistName: "Playlist_ShowdownTournament_Solo", eventFlag: null, builds: [build1600, build1620], seasons: [16], tournament: true,
+  { id: "tournamentS16Solo", name: "Tournament (Chapter 2 Season 6, Solo)", playlistId: 58082, playlistName: "Playlist_ShowdownTournament_Solo", eventFlag: null, builds: [build1600, build1630], seasons: [16], tournament: true,
     teams: "100 Teams × 1", description: "Chapter 2 Season 6's in-game tournaments' Solo playlist (Playlist_ShowdownTournament_Solo, 16.00's)." },
-  { id: "tournamentS16Duos", name: "Tournament (Chapter 2 Season 6, Duos)", playlistId: 58083, playlistName: "Playlist_ShowdownTournament_Duos", eventFlag: null, builds: [build1600, build1620], seasons: [16], tournament: true,
+  { id: "tournamentS16Duos", name: "Tournament (Chapter 2 Season 6, Duos)", playlistId: 58083, playlistName: "Playlist_ShowdownTournament_Duos", eventFlag: null, builds: [build1600, build1630], seasons: [16], tournament: true,
     teams: "100 Teams × 2", description: "Chapter 2 Season 6's in-game tournaments' Duos playlist, for full duos (Playlist_ShowdownTournament_Duos, 16.00's)." },
-  { id: "tournamentS16Squads", name: "Tournament (Chapter 2 Season 6, Squads)", playlistId: 58084, playlistName: "Playlist_ShowdownTournament_Squads", eventFlag: null, builds: [build1600, build1620], seasons: [16], tournament: true,
+  { id: "tournamentS16Squads", name: "Tournament (Chapter 2 Season 6, Squads)", playlistId: 58084, playlistName: "Playlist_ShowdownTournament_Squads", eventFlag: null, builds: [build1600, build1630], seasons: [16], tournament: true,
     teams: "100 Teams × 4", description: "Chapter 2 Season 6's in-game tournaments' Squads playlist, for full squads (Playlist_ShowdownTournament_Squads, 16.00's)." },
-  { id: "tournamentS16Trios", name: "Tournament (Chapter 2 Season 6, Trios)", playlistId: 58085, playlistName: "Playlist_ShowdownTournament_Trios", eventFlag: null, builds: [build1600, build1620], seasons: [16], tournament: true,
+  { id: "tournamentS16Trios", name: "Tournament (Chapter 2 Season 6, Trios)", playlistId: 58085, playlistName: "Playlist_ShowdownTournament_Trios", eventFlag: null, builds: [build1600, build1630], seasons: [16], tournament: true,
     teams: "33 Teams × 3", description: "Chapter 2 Season 6's in-game tournaments' Trios playlist, for full trios (Playlist_ShowdownTournament_Trios, 16.00's)." },
   // Lazar & Fresh's Super Knockback, the cup of 3 March 2021 in Duos; the other sizes are in the paks alone. The _Test copies have the same rules.
   ...[["Duos", 1275, 2], ["Solo", 1277, 1], ["Squads", 1279, 4], ["Trios", 1281, 3]].map(([size, playlistId, players]) => (
@@ -2634,7 +2684,7 @@ export const ltms = [
   // (matchmaking/botmodes.js), and before 13 December 2018 only Battle Pass owners queue it (profiles/creative.js, Update
   // v7.00's early access). 9.00's lobby keeps it (Playlist_PlaygroundV2, 9.00's DefaultGame.ini), and 11.00's (its
   // DefaultGame.ini, bDisplayAsNew).
-  { id: "creative", name: "Creative", playlistId: 35, playlistName: "Playlist_PlaygroundV2", eventFlag: null, builds: [build700, build1620], seasons: [7, 8, 9, 10, 11, 12, 13, 14, 15, 16], defaultOn: true,
+  { id: "creative", name: "Creative", playlistId: 35, playlistName: "Playlist_PlaygroundV2", eventFlag: null, builds: [build700, build1630], seasons: [7, 8, 9, 10, 11, 12, 13, 14, 15, 16], defaultOn: true,
     alwaysOn: true, advertise: "New", limitedTime: false,
     teams: "Party only, up to 16 players", description: "Your own islands to build on with friends: the Creative hub, four islands that save, prefabs, devices and fly mode (Playlist_PlaygroundV2, 7.00's)." },
   // The guided tutorial (PongooDev/CoreV2#912): Athena/Playlists/Tutorial/Playlist_Tutorial_1 (1061), one player, bSkipAircraft,
@@ -2647,7 +2697,7 @@ export const ltms = [
   // it (v10.10's is the contextual tips), and the first-run prompt for it (10.40 on, events/tutorial.js) is off in the exe. Press
   // reports of 31 October 2022, as PC got a tutorial mode, say the mobile versions had had it before. So it is off by default, with
   // no Original dates.
-  { id: "tutorial", name: "Tutorial", playlistId: 1061, playlistName: "Playlist_Tutorial_1", eventFlag: null, builds: [build1020, build1620], seasons: [10, 11, 12, 13, 14, 15, 16],
+  { id: "tutorial", name: "Tutorial", playlistId: 1061, playlistName: "Playlist_Tutorial_1", eventFlag: null, builds: [build1020, build1630], seasons: [10, 11, 12, 13, 14, 15, 16],
     limitedTime: false, partyOnly: true, unrecorded: true, playlistTeams: { maxTeamCount: 1, maxTeamSize: 1, maxSquadSize: 1 },
     teams: "1 player", description: "The game's guided tutorial: looking, moving, harvesting, shooting, healing, building and looting, one lesson after the other, alone on a server (Playlist_Tutorial_1, 10.20's). While it is on, 10.40 and later also ask players with under two matches whether they want to play it. It gives no stats, XP or challenge progress." },
   // Battle Lab (Update v11.31: "Battle Lab is a new mode that provides a Battle Royale sandbox experience", with Playground moved
@@ -2657,7 +2707,7 @@ export const ltms = [
   // a CreativePlot file (UFortMcpProfileCreative::CreateNewBattleLabFile and SetLastUsedBattleLabFile, dedicated server;
   // DefaultEngine.ini's DefaultBattleLabPlot BRIsland_Mega), which Core's backend doesn't make yet. 🟡 Off until switched on: no
   // Core gameserver has run it yet.
-  { id: "battleLab", name: "Battle Lab", playlistId: 6635, playlistName: "Playlist_BattleLab", eventFlag: null, builds: [build1131, build1620], seasons: [11, 12, 13, 14, 15, 16],
+  { id: "battleLab", name: "Battle Lab", playlistId: 6635, playlistName: "Playlist_BattleLab", eventFlag: null, builds: [build1131, build1630], seasons: [11, 12, 13, 14, 15, 16],
     limitedTime: false, partyOnly: true, rewardless: true, playlistTeams: { maxTeamCount: 16, maxTeamSize: 16, maxSquadSize: 4 },
     teams: "Party only, up to 16 players", description: "A Battle Royale sandbox on the Chapter 2 island: you and your friends set the storm, the loot, the vehicles and the respawns, without the bus (Playlist_BattleLab, 11.31's)." },
   ...battleLabFortnitemares,
@@ -2665,7 +2715,7 @@ export const ltms = [
   // mini-games and stage shows; one team of 48 (Playlist_Papaya; _PapayaSmall and _PapayaBig aren't served). It takes no player bots
   // (matchmaking/botmodes.js noBotModes). Not a limited-time mode: 12.50's DefaultGame.ini lists it as a default playlist with no
   // limited-time banner and AdvertiseType None. Epic's Season 12 page gave its tile the text below (services/content/playlistimages.js).
-  { id: "partyRoyale", name: "Party Royale", playlistId: 288, playlistName: "Playlist_Papaya", playlistTag: "Athena.Playlist.Papaya", eventFlag: null, builds: [build1250, build1620], seasons: [12, 13, 14, 15, 16], defaultOn: true,
+  { id: "partyRoyale", name: "Party Royale", playlistId: 288, playlistName: "Playlist_Papaya", playlistTag: "Athena.Playlist.Papaya", eventFlag: null, builds: [build1250, build1630], seasons: [12, 13, 14, 15, 16], defaultOn: true,
     limitedTime: false, rewardless: true, original: partyRoyale1250Window, playlistTeams: { maxTeamCount: 1, maxTeamSize: 48, maxSquadSize: 4 },
     teams: "1 Team × 48", description: "Welcome to the Party! Leave your weapons and mats behind and hang out with friends, play games, perfect your skydive and more (the asset's words): Party Royale's island, no eliminations (Playlist_Papaya, 12.50's)." },
   // 11.31's Winterfest 2019 modes (winterfest1131Day): each playlist is in 11.31's playlist dump with these ids and teams
@@ -2713,6 +2763,11 @@ export const ltms = [
   { id: "oneShotSummerSplashDuos", name: "One Shot (Summer Splash, Duos)", playlistId: 251, playlistName: "Playlist_Low_Duos", eventFlag: null, builds: [build1330, build1340], seasons: [13],
     original: [...summerSplashWave2Window("2020-07-30", "2020-08-01"), ...summerSplash1340Window("2020-08-09", "2020-08-11")], playlistTeams: { maxTeamCount: 100, maxTeamSize: 2, maxSquadSize: 2 },
     teams: "100 Teams × 2", description: "Low gravity, 50 health and sniper rifles only: the Summer Splash's second wave of Update v13.30 (Playlist_Low_Duos, 13.30's). Its days are Core's guess." },
+  // 16.30's, after the earlier ones: a build with no One Shot of its own finds the first by the id and name.
+  ...[["Solo", 250, 1], ["Duos", 251, 2], ["Squads", 252, 4]].map(([size, playlistId, players]) => (
+    { id: `oneShot${size}Season16`, name: `One Shot (Chapter 2 Season 6, ${size})`, playlistId, playlistName: `Playlist_Low_${size}`, eventFlag: null, builds: [build1630, build1630], seasons: [16],
+      playlistTeams: { maxTeamCount: 100, maxTeamSize: players, maxSquadSize: players },
+      teams: `100 Teams × ${players}`, description: `Low gravity, low health and sniper rifles only (Playlist_Low_${size}, 16.30's).` })),
   { id: "catchSummerSplashDuos", name: "Catch! (Summer Splash, Duos)", playlistId: 341, playlistName: "Playlist_Toss_Duos", eventFlag: null, builds: [build1330, build1340], seasons: [13],
     original: summerSplashWave2Window("2020-08-01", "2020-08-03"), playlistTeams: { maxTeamCount: 100, maxTeamSize: 2, maxSquadSize: 2 },
     teams: "100 Teams × 2", description: "No guns, only grenades and other thrown items: the Summer Splash's second wave of Update v13.30 (Playlist_Toss_Duos, 13.30's). Its days are Core's guess." },
@@ -2723,13 +2778,13 @@ export const ltms = [
   { id: "arsenalSummerSplash", name: "Arsenal (Summer Splash)", playlistId: 999, playlistName: "Playlist_Gungame_Reverse", eventFlag: null, builds: [build1340, build1340], seasons: [13],
     original: summerSplash1340Window("2020-08-05", "2020-08-07"), playlistTeams: { maxTeamCount: 16, maxTeamSize: 1, maxSquadSize: 1 },
     teams: "16 Teams × 1", description: "Each elimination swaps your weapon for the next, weaker one; the first through every weapon wins: the Summer Splash of Update v13.40 (Playlist_Gungame_Reverse, 13.40's, 16 players). Its days are Core's guess." },
-  { id: "knockoutShuffleSquads", name: "Knockout: Shuffle (Squads)", playlistId: 24532, playlistName: "Playlist_Mira_Squads", eventFlag: null, builds: [build1340, build1620], seasons: [13, 14, 15, 16],
+  { id: "knockoutShuffleSquads", name: "Knockout: Shuffle (Squads)", playlistId: 24532, playlistName: "Playlist_Mira_Squads", eventFlag: null, builds: [build1340, build1630], seasons: [13, 14, 15, 16],
     playlistTeams: { maxTeamCount: 16, maxTeamSize: 4, maxSquadSize: 4 },
     teams: "16 Teams × 4", description: "Four rounds against another team, the most eliminations moving on, respawning; both teams get the same random loadout each round, looting off (Playlist_Mira, 13.40's)." },
-  { id: "knockoutShuffleDuos", name: "Knockout: Shuffle (Duos)", playlistId: 24533, playlistName: "Playlist_Mira_Duos", eventFlag: null, builds: [build1340, build1620], seasons: [13, 14, 15, 16],
+  { id: "knockoutShuffleDuos", name: "Knockout: Shuffle (Duos)", playlistId: 24533, playlistName: "Playlist_Mira_Duos", eventFlag: null, builds: [build1340, build1630], seasons: [13, 14, 15, 16],
     playlistTeams: { maxTeamCount: 16, maxTeamSize: 2, maxSquadSize: 2 },
     teams: "16 Teams × 2", description: "Four rounds against another team, the most eliminations moving on, respawning; both teams get the same random loadout each round, looting off (Playlist_Mira_Duos, 13.40's)." },
-  { id: "knockoutShuffleTrios", name: "Knockout: Shuffle (Trios)", playlistId: 24542, playlistName: "Playlist_Mira_Trios", eventFlag: null, builds: [build1520, build1620], seasons: [15, 16],
+  { id: "knockoutShuffleTrios", name: "Knockout: Shuffle (Trios)", playlistId: 24542, playlistName: "Playlist_Mira_Trios", eventFlag: null, builds: [build1520, build1630], seasons: [15, 16],
     playlistTeams: { maxTeamCount: 16, maxTeamSize: 3, maxSquadSize: 3 },
     teams: "16 Teams × 3", description: "Four rounds against another team, the most eliminations moving on, respawning; both teams get the same random loadout each round, looting off (Playlist_Mira_Trios, 15.20's)." },
   ...[["Solo", 10091, 1], ["Duos", 10191, 2], ["Squads", 10291, 4]].map(([size, playlistId, players]) => (
@@ -2739,22 +2794,22 @@ export const ltms = [
   { id: "floorIsLavaTriosSeason15", name: "The Floor Is Lava (Chapter 2 Season 5, Trios)", playlistId: 10791, playlistName: "Playlist_Melt_Trios", eventFlag: null, builds: [build1530, build1550], seasons: [15],
     playlistTeams: { maxTeamCount: 100, maxTeamSize: 3, maxSquadSize: 3 },
     teams: "100 Teams × 3", description: "Lava rises from the lowest parts of the island: loot, gather materials and build up to stay above it (Playlist_Melt_Trios, 15.30's, whose texts are finished)." },
-  { id: "knockoutAirRaidSquads", name: "Knockout: Air Raid (Squads)", playlistId: 24537, playlistName: "Playlist_Antares_Squads", eventFlag: null, builds: [build1340, build1620], seasons: [13, 14, 15, 16],
+  { id: "knockoutAirRaidSquads", name: "Knockout: Air Raid (Squads)", playlistId: 24537, playlistName: "Playlist_Antares_Squads", eventFlag: null, builds: [build1340, build1630], seasons: [13, 14, 15, 16],
     playlistTeams: { maxTeamCount: 16, maxTeamSize: 4, maxSquadSize: 4 },
     teams: "16 Teams × 4", description: "Four rounds against another team, the most eliminations moving on, respawning, with a jetpack in low gravity; looting on (Playlist_Antares, 13.40's)." },
-  { id: "knockoutAirRaidDuos", name: "Knockout: Air Raid (Duos)", playlistId: 24538, playlistName: "Playlist_Antares_Duos", eventFlag: null, builds: [build1340, build1620], seasons: [13, 14, 15, 16],
+  { id: "knockoutAirRaidDuos", name: "Knockout: Air Raid (Duos)", playlistId: 24538, playlistName: "Playlist_Antares_Duos", eventFlag: null, builds: [build1340, build1630], seasons: [13, 14, 15, 16],
     playlistTeams: { maxTeamCount: 16, maxTeamSize: 2, maxSquadSize: 2 },
     teams: "16 Teams × 2", description: "Four rounds against another team, the most eliminations moving on, respawning, with a jetpack in low gravity; looting on (Playlist_Antares_Duos, 13.40's)." },
-  { id: "tankBattleSeason13Solo", name: "Tank Battle (Seasons 13 to 16, Solo)", playlistId: 1014, playlistName: "Playlist_Tank_Solo", eventFlag: null, builds: [build1340, build1620], seasons: [13, 14, 15, 16],
+  { id: "tankBattleSeason13Solo", name: "Tank Battle (Seasons 13 to 16, Solo)", playlistId: 1014, playlistName: "Playlist_Tank_Solo", eventFlag: null, builds: [build1340, build1630], seasons: [13, 14, 15, 16],
     playlistTeams: { maxTeamCount: 100, maxTeamSize: 1, maxSquadSize: 1 },
     teams: "100 Teams × 1", description: "Less damage taken, shields stolen by damaging others, health from eliminations in place of healing items (Playlist_Tank_Solo, 13.40's)." },
-  { id: "tankBattleSeason13Duos", name: "Tank Battle (Seasons 13 to 16, Duos)", playlistId: 1015, playlistName: "Playlist_Tank_Duos", eventFlag: null, builds: [build1340, build1620], seasons: [13, 14, 15, 16],
+  { id: "tankBattleSeason13Duos", name: "Tank Battle (Seasons 13 to 16, Duos)", playlistId: 1015, playlistName: "Playlist_Tank_Duos", eventFlag: null, builds: [build1340, build1630], seasons: [13, 14, 15, 16],
     playlistTeams: { maxTeamCount: 100, maxTeamSize: 2, maxSquadSize: 2 },
     teams: "100 Teams × 2", description: "Less damage taken, shields stolen by damaging others, health from eliminations in place of healing items (Playlist_Tank_Duos, 13.40's)." },
-  { id: "tankBattleSeason13Squads", name: "Tank Battle (Seasons 13 to 16, Squads)", playlistId: 1016, playlistName: "Playlist_Tank_Squads", eventFlag: null, builds: [build1340, build1620], seasons: [13, 14, 15, 16],
+  { id: "tankBattleSeason13Squads", name: "Tank Battle (Seasons 13 to 16, Squads)", playlistId: 1016, playlistName: "Playlist_Tank_Squads", eventFlag: null, builds: [build1340, build1630], seasons: [13, 14, 15, 16],
     playlistTeams: { maxTeamCount: 100, maxTeamSize: 4, maxSquadSize: 4 },
     teams: "100 Teams × 4", description: "Less damage taken, shields stolen by damaging others, health from eliminations in place of healing items (Playlist_Tank_Squads, 13.40's)." },
-  { id: "fishingFrenzySolo", name: "Fishing Frenzy (Solo)", playlistId: 10229, playlistName: "Playlist_Polaris_Solo", eventFlag: null, builds: [build1340, build1620], seasons: [13, 14, 15, 16],
+  { id: "fishingFrenzySolo", name: "Fishing Frenzy (Solo)", playlistId: 10229, playlistName: "Playlist_Polaris_Solo", eventFlag: null, builds: [build1340, build1630], seasons: [13, 14, 15, 16],
     playlistTeams: { maxTeamCount: 40, maxTeamSize: 1, maxSquadSize: 1 },
     teams: "40 Teams × 1", description: "All loot must be fished, the best of it from fishing spots (Playlist_Polaris_Solo, 13.40's, 40 players)." },
   { id: "ragsToRichesSolo", name: "Rags to Riches (Solo)", playlistId: 890, playlistName: "Playlist_Titanium_Solo", eventFlag: null, builds: [build1340, build1610], seasons: [13, 14, 15, 16],

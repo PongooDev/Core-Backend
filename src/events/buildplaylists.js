@@ -432,3 +432,12 @@ buildPlaylists[15987165] = { ...Object.fromEntries(Object.entries(buildPlaylists
   Playlist_50v50_ValetOff: [8850, 2, 50, 4], Playlist_LeadAlloy_Duos: [34, 100, 2, 2], Playlist_Rebirth_Solo: [10058, 40, 1, 1],
   Playlist_Rebirth_Duos: [10060, 40, 2, 2], Playlist_Rebirth_Trios: [10059, 39, 3, 3], Playlist_Rebirth_Squads: [10059, 40, 4, 4],
   Playlist_Gungame_Reverse: [999, 16, 1, 1] };
+// 16.30 (CL-16163563): 16.20's with the same ids and sizes (both builds' assets compared), and these. Without Team Up! Aloy & Lara: its playlist has lost its name, and the
+// loot tables its weapons.
+buildPlaylists[16163563] = { ...Object.fromEntries(Object.entries(buildPlaylists[15987165]).filter(([name]) => name !== "Playlist_LeadAlloy_Duos")),
+  ...Object.fromEntries(Object.entries(buildPlaylists[15913292]).filter(([name]) => /^Playlist_(Bodyguard|Melt|MeltDisarmed|PhosphorusWipeout)_/.test(name))),
+  Playlist_Fluoride_Solo: [56231, 100, 1, 1], Playlist_Fluoride_Duos: [56232, 100, 2, 2], Playlist_Fluoride_Squads: [56234, 100, 4, 4],
+  Playlist_Ground_Solo: [110, 100, 1, 1], Playlist_Ground_Duos: [111, 100, 2, 2], Playlist_Ground_Trios: [113, 100, 3, 3], Playlist_Ground_Squads: [112, 100, 4, 4],
+  Playlist_Low_Solo: [250, 100, 1, 1], Playlist_Low_Duos: [251, 100, 2, 2], Playlist_Low_Squads: [252, 100, 4, 4],
+  Playlist_Sneaky_Squads: [262, 100, 4, 4], Playlist_Gungame_Reverse_Squads: [4999, 16, 4, 4],
+  Playlist_Vendetta_Solo: [1101, 48, 1, 1], Playlist_Vendetta_Duos: [1102, 48, 2, 2], Playlist_Vendetta_Trios: [1104, 48, 3, 3], Playlist_Vendetta_Squads: [1103, 48, 4, 4] };

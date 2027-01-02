@@ -10,7 +10,7 @@ const firstBuild = 13649278;
 // 15.21 (CL-15083856) alone ships it at 1; 15.30 (CL-15341163) is back at 0, as 15.20 (the same curves: Phoebe.Enable, HidingProp, Sentry,
 // FactionTreasure).
 const onByItself = 15083856;
-const lastBuild = 15987165; // 16.00 to 16.20 ship it at 0 too, the only row its wildlife, Guardians and characters lack (their own rows, Default.Lager.Event.*, and Default.Crafting.Enabled are at 1)
+const lastBuild = 16163563; // 16.00 to 16.30 ship it at 0 too, the only row its wildlife, Guardians and characters lack (their own rows, Default.Lager.Event.*, and Default.Crafting.Enabled are at 1)
 // Update v14.60: two Quinjet Patrol Sites a match in place of four. Its files still have 14.50's 4, so 🟡 that was Epic's hotfix.
 const quinjetsBuild = 14786821;
 const gameData = "/Game/Athena/Balance/DataTables/AthenaGameData.AthenaGameData";

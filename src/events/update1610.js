@@ -21,31 +21,36 @@ import { activeEventFlags, currentEventsConfig, seasonalEventsOn } from "./event
 // Uncommon, 4 to Rare, 6 to Epic (MobileSyrup of that day). The paks still have weight 0 and 4 throughout.
 // 16.20 (CL-15987165, 13 April 2021) has the same events, and the crafting costs and unfinished egg rows of 16.10's files. Its Spire quests go on: QuestBundle_S16_Tower_01
 // opens on day 28 and runs to the duel with Jonesy The First (quests 11 to 16); Tower_02's, "Unlocks 4/28/2021" (42), is the next update's.
+// 16.30 (CL-16163563, 27 April 2021) has Tower_02's: what Tarana, Lara Croft, Raven, Cluck and Cobb know of Raz, then Glyph Master Raz himself and the Spire Artifact (quests 17 and 19
+// to 21). Nothing comes after it. Its crafting costs are 4 throughout as well. Its storm has the moving last circles in its own files (Default.SafeZone.ForceDistanceMin and
+// _Max: 5625 for 8, 10000 for 9), and Spring Breakout is over, so neither event is for it.
 export const update1610Build = 15913292;
 const update1620Build = 15987165;
+const update1630Build = 16163563;
 const builds = [update1610Build, update1620Build];
+const spireBuilds = [...builds, update1630Build];
 const spireEvent = datedEvent("spireQuests1610");
 const springEvent = datedEvent("springBreakout1610");
 const circlesEvent = datedEvent("movingCircles1610");
 const dayMs = 24 * 60 * 60 * 1000;
 
-const statesOf = (event) => (now = new Date(), changelist = currentBuild(), config = currentEventsConfig()) => {
-  if (!builds.includes(Number(changelist)) || !seasonalEventsOn() || (config?.mode ?? "auto") !== "auto") return [];
+const statesOf = (event, of = builds) => (now = new Date(), changelist = currentBuild(), config = currentEventsConfig()) => {
+  if (!of.includes(Number(changelist)) || !seasonalEventsOn() || (config?.mode ?? "auto") !== "auto") return [];
   const nowMs = now.getTime();
   const windows = datedWindows(event, datedSettings(config)[event.id], nowMs, seasonMoment(now, null, event.season, changelist).getTime());
   return datedParts(windows, nowMs, event.parts);
 };
-export const spireQuestStates = statesOf(spireEvent);
+export const spireQuestStates = statesOf(spireEvent, spireBuilds);
 export const springBreakoutStates = statesOf(springEvent);
 export const movingCirclesStates = statesOf(circlesEvent);
-export const fortifiedStates = statesOf(datedEvent("fortified1610"));
+export const fortifiedStates = statesOf(datedEvent("fortified1610"), spireBuilds);
 
 const flagsOf = (states) => (states[0]?.events ?? []).map(({ eventType }) => eventType);
 // The flags on now, for the athena profile's event schedules.
 export const spireQuestFlagsNow = (now = new Date(), changelist = currentBuild(), config = currentEventsConfig()) => flagsOf(spireQuestStates(now, changelist, config));
 
-// "Unlocks 3/30", and the last day before "Unlocks 4/14"; on 16.20 that day, and the last before "Unlocks 4/28/2021".
-const spireDays = { [update1610Build]: { first: 14, last: 27 }, [update1620Build]: { first: 28, last: 41 } };
+// "Unlocks 3/30", and the last day before "Unlocks 4/14"; on 16.20 that day, and the last before "Unlocks 4/28/2021"; on 16.30 that day, and the season's last.
+const spireDays = { [update1610Build]: { first: 14, last: 27 }, [update1620Build]: { first: 28, last: 41 }, [update1630Build]: { first: 42, last: 83 } };
 // How many whole days the Spire quests' event has run, at least to the build's own day, as the weeks (profiles/challenges.js weekClock): null while it is off.
 export function spireQuestDay(now = new Date(), changelist = currentBuild(), config = currentEventsConfig()) {
   if (!spireQuestFlagsNow(now, changelist, config).includes(spireQuestsFlag)) return null;
@@ -90,7 +95,7 @@ const craftingFormulas = perBuild((read) => read("craftingformulas", {}));
 const craftingCosts = { UC: 2, R: 4, VR: 6 };
 const craftingParts = ["Item.Ingredient.AnimalBones", "Item.Ingredient.MechanicalParts"];
 export function update1610Tables(changelist = currentBuild()) {
-  if (!builds.includes(Number(changelist))) return [];
+  if (!spireBuilds.includes(Number(changelist))) return [];
   const rows = Object.entries(inBuild(String(changelist), craftingFormulas)).map(([Name, formula]) => {
     const cost = craftingCosts[/^(UC|VR|R)(?:Bone|Legacy)/.exec(Name)?.[1]];
     const RequiredIngredients = formula.RequiredIngredients.map((ingredient) => (cost && ingredient.IngredientTags.GameplayTags.some(({ TagName }) => craftingParts.includes(TagName))

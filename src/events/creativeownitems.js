@@ -17,6 +17,7 @@ import { ammoRow, isCarried, pluginItems } from "./creativeweapons.js";
 // the Consumable ones and Unknown (no file list of theirs was read), and theirs are typed as 15.21's to 16.00's assets are, as every row of the thirty tables is.
 // Creative's own game feature plugins (CRD_, CRG_, CRP_: single devices, galleries and prefabs, 15.10 on) have their playsets in
 // Playsets too: each plugin's GameFeatureData scans their items' folder (🟡 up to 15.50 by 16.00's pairs, whose files those builds have).
+// 16.30 (CL-16163563) has no such items left: its rows name the playsets themselves (Playset:PID_), PlaysetItems here.
 // The other game feature plugins' own are creativeweapons.js pluginItems. Single props (PPID_, FortPlaysetPropItemDefinition) are left out:
 // they are no FortWorldItemDefinition, and the gameserver's ServerGiveCreativeItem gives nothing else.
 const itemKinds = ["Weapon", "Trap", "Ammo", "WorldItem"];
@@ -32,6 +33,7 @@ const assets = perBuild((read) => {
     scanned: new Map(itemKinds.flatMap((type) => (data[type] ?? []).map((name) => [name.toLowerCase(), { type, name }]))),
     placed: new Map(Object.entries(data.Playsets ?? {}).map(([playset, name]) => [name.toLowerCase(), playset])),
     playsets: new Map(Object.entries(data.Playsets ?? {}).map(([playset, name]) => [playset.toLowerCase(), name])),
+    playsetItems: named(data.PlaysetItems),
     unknown: new Set(data.Unknown ?? [])
   };
 });
@@ -60,6 +62,7 @@ export function ownItem(text, rows) {
   const known = assets();
   const id = text.toLowerCase();
   if (!known || known.unknown.has(id)) return undefined;
+  if (known.playsetItems.has(id)) return { type: "Playset", category: placedCategory(id), name: known.playsetItems.get(id), count: 1 };
   const placed = known.playsets.get(id) ?? known.Consumable.get(id);
   // GrenadeDevice_Inst_DamageVolume and 16.00's PGID_ items have no PlaysetGrenade in their names, but a playset.
   const playset = known.placed.get(placed?.toLowerCase());
@@ -110,7 +113,7 @@ async function readVersions() {
       if (itemKinds.includes(kind) && !known.unknown.has(name.toLowerCase())) add(byName, name, at);
     }
     for (const id of known.unknown) add(unscanned, id, at);
-    for (const names of [known.AthenaGadget, known.Consumable, known.playsets, known.plugins, known.scanned]) for (const id of names.keys()) add(byName, id, at);
+    for (const names of [known.AthenaGadget, known.Consumable, known.playsets, known.playsetItems, known.plugins, known.scanned]) for (const id of names.keys()) add(byName, id, at);
     const shown = new Set(Object.values(rows).filter(({ bIncluded }) => bIncluded).map(({ ItemPrimaryAssetId }) => ItemPrimaryAssetId.PrimaryAssetName.toLowerCase()));
     // An included row the menu hides all the same is the host's to add (creativebeta.js).
     for (const id of betaItems(build)) if (shown.delete(id)) add(byName, id, at);

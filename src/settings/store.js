@@ -196,6 +196,16 @@ const playlistAssetLtms = ["fiftyFiftyV2", "highExplosivesSolo", "highExplosives
   "teamUpAloyLara", "comebackSoloSeason16", "comebackDuosSeason16", "comebackTriosSeason16", "comebackSquadsSeason16", "arsenalSeason16",
   "creativeLtmLavaCTF", "creativeLtmLockdownHorde", "creativeLtmNE30ZW", "creativeLtmOVB100GG", "creativeLtmPropHuntInfinite", "creativeLtmRVBRumble",
   "creativeLtmRVBXS", "creativeLtmTheHoleFFA",
+  // 16.30's (CL-16163563): The Floor Restores, its other modes and its Creative LTMs.
+  "floorRestoresSolo", "floorRestoresDuos", "floorRestoresSquads",
+  "groundGameSoloSeason16", "groundGameDuosSeason16", "groundGameTriosSeason16", "groundGameSquadsSeason16",
+  "oneShotSoloSeason16", "oneShotDuosSeason16", "oneShotSquadsSeason16", "fogOfWarSquadsSeason16", "arsenalSquadsSeason16",
+  "mandosBountySoloSeason16", "mandosBountyDuosSeason16", "mandosBountyTriosSeason16", "mandosBountySquadsSeason16",
+  "bodyguardDuos1630", "bodyguardTrios1630", "bodyguardSquads1630",
+  "floorIsLavaSolo1630", "floorIsLavaDuos1630", "floorIsLavaTrios1630", "floorIsLavaSquads1630",
+  "floorIsLavaDisarmedSolo1630", "floorIsLavaDisarmedDuos1630", "floorIsLavaDisarmedTrios1630", "floorIsLavaDisarmedSquads1630",
+  "shockwaveSolo1630", "shockwaveDuos1630", "shockwaveTrios1630", "shockwaveSquads1630",
+  "creativeLtmFreakyFlights", "creativeLtmGoCrazyArena", "creativeLtmProFFAArena", "creativeLtmShadowVsGhost",
   // 14.20's variants of Team Rumble.
   "teamRumbleOneShotSeason14", "teamRumbleSolidGoldSeason14", "teamRumbleUnvaultedSeason14", "teamRumbleSiphonSeason14",
   // 11.10's (CL-9901083) Storm King and Halloween Combine.
@@ -269,8 +279,8 @@ const defaultOnPlaylistLtms = ["fiftyFiftySeason5", "playgroundV2", "getaway", "
   "mandosBountySolo", "mandosBountyDuos", "mandosBountyTrios", "mandosBountySquads", "nflRumble2021",
   // 15.50's Bodyguard, the update's mode.
   "bodyguardDuos", "bodyguardTrios", "bodyguardSquads",
-  // 16.20's Team Up! Aloy & Lara, the update's mode.
-  "teamUpAloyLara",
+  // 16.20's Team Up! Aloy & Lara and 16.30's The Floor Restores, each update's mode.
+  "teamUpAloyLara", "floorRestoresSolo", "floorRestoresDuos", "floorRestoresSquads",
   // 11.10's Fortnitemares modes.
   "stormKing", "theCombineHalloween",
   // 12.21's Spy Games Operations, the update's event playlists.

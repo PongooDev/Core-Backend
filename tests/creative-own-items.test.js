@@ -100,7 +100,7 @@ test("beside More Weapons in Creative an item is listed once", () => {
 
 test("an item of a class items.json leaves out is added, and one outside the scanned folders is not", async () => {
   const names = ["athena_spikearena_grenade", "WID_Harvest_Pickaxe_AgentAce1H", "AGID_Disguise_Donut"];
-  for (const build of ["13649278", "15083856", "15526472", "15685441", "15913292", "15987165"]) {
+  for (const build of ["13649278", "15083856", "15526472", "15685441", "15913292", "15987165", "16163563"]) {
     assert.deepEqual(added(build, names).map(shape), [
       ["Weapon", "Athena_SpikeArena_Grenade", "Consumables", 1, true],
       ["Weapon", "WID_Harvest_Pickaxe_AgentAce1H", "Weapons", 1, true]], build);
@@ -108,15 +108,15 @@ test("an item of a class items.json leaves out is added, and one outside the sca
   // 12.61's files weren't read.
   assert.deepEqual(added("13498980", names), []);
   assert.deepEqual(await ownItemVersions([names[0], names[2]]), [
-    { name: names[0], versions: "13.00 – 16.20", listed: "" },
+    { name: names[0], versions: "13.00 – 16.30", listed: "" },
     { name: names[2], versions: "", listed: "", reason: "unscanned" }]);
 });
 
 test("the panel is told the versions of each name", async () => {
   assert.deepEqual(await ownItemVersions(["WID_Athena_Galileo_Lobster_Limo", "AGID_SpookyMist", "AGID_Sword", "WID_Boss_Midass", "PPID_Prop_Fence"]), [
     { name: "WID_Athena_Galileo_Lobster_Limo", versions: "12.50", listed: "" },
-    { name: "AGID_SpookyMist", versions: "13.00 – 16.20", listed: "" },
-    { name: "AGID_Sword", versions: "", listed: "11.11, 11.40 – 16.20" },
+    { name: "AGID_SpookyMist", versions: "13.00 – 16.30", listed: "" },
+    { name: "AGID_Sword", versions: "", listed: "11.11, 11.40 – 16.30" },
     { name: "WID_Boss_Midass", versions: "", listed: "", reason: "unknown" },
     { name: "PPID_Prop_Fence", versions: "", listed: "", reason: "prop" }]);
   assert.deepEqual(await ownItemVersions(["WID_HighTower_Vertigo_Punch_CoreBR", "wid_hightower_wasabi_claws_corebr", "AGID_HighTower_Tapas_SkyStrike", "WID_UncleBrolly", "CID_028_Athena_Commando_F"]), [
@@ -162,7 +162,7 @@ const shownRows = (build, name) => (creativeInventoryTables(build)[0]?.rows ?? [
 test("a device the game hides is shown by the host's list, once, and nothing is by default", () => {
   for (const build of dataBuilds) assert.deepEqual(hiddenCreativeOptions(build), [], build);
   for (const name of [llamaTron, "pid_cp_devices_tvscreen"]) withItems([name], () => {
-    for (const build of dataBuilds.filter((id) => Number(id) >= 13649278 && shippedRows(id))) assert.equal(shownRows(build, llamaTron), 1, build);
+    for (const build of dataBuilds.filter((id) => Number(id) >= 13649278 && Number(id) < 16163563 && shippedRows(id))) assert.equal(shownRows(build, llamaTron), 1, build);
     assert.deepEqual(hiddenCreativeOptions("15341163"), []);
     for (const build of ["15526472", "15685441", "15913292"]) assert.deepEqual(hiddenCreativeOptions(build), [tagLine], build);
     assert.deepEqual(hiddenCreativeOptions("15987165"), [
@@ -172,6 +172,9 @@ test("a device the game hides is shown by the host's list, once, and nothing is 
     assert.equal(shownRows("15913292", "PGID_CP_Device_SavePoint"), 0);
   });
   withItems(["PGID_CP_Device_SavePoint"], () => assert.deepEqual([shownRows("15913292", llamaTron), shownRows("15913292", "PGID_CP_Device_SavePoint")], [0, 1]));
+  // 16.30's rows name the playset itself, so the item that placed it is no name there.
+  withItems(["pid_cp_devices_tvscreen"], () => assert.deepEqual([shownRows("16163563", "PID_CP_Devices_TVScreen"), hiddenCreativeOptions("16163563").length], [1, 2]));
+  withItems([llamaTron], () => assert.deepEqual(hiddenCreativeOptions("16163563"), []));
   withItems([portal], () => {
     assert.deepEqual(["14354056", "14456520", "15987165"].map(hiddenCreativeOptions), [[], ["bIsMatchmakingEnabledForPlayers=true"], ["bIsMatchmakingEnabledForPlayers=true"]]);
   });
@@ -192,19 +195,20 @@ test("the panel says Creative has an item only where its menu shows it", async (
     { name: llamaTron, versions: "13.00 – 16.20", listed: "" },
     { name: portal, versions: "13.00 – 16.20", listed: "11.40 – 12.00" },
     { name: "PGID_CP_Device_SavePoint", versions: "16.10 – 16.20", listed: "" },
-    { name: "TID_Floor_QuadSpawner", versions: "16.20", listed: "11.11, 11.40 – 16.10" }]);
+    { name: "TID_Floor_QuadSpawner", versions: "16.20 – 16.30", listed: "11.11, 11.40 – 16.10" }]);
 });
 
 test("the devices, galleries and prefabs of Creative's own plugins are added by the item's name and the playset's", async () => {
   for (const name of ["GrenadeDevice_Inst_DamageVolume", "PID_Device_DamageVolume"]) {
     for (const build of ["15685441", "15913292", "15987165"]) assert.deepEqual(added(build, [name]).map(shape), [["Consumable", "GrenadeDevice_Inst_DamageVolume", "Devices", 1, true]], build);
-    assert.deepEqual(await ownItemVersions([name]), [{ name, versions: "16.00 – 16.20", listed: "" }]);
+    assert.deepEqual(await ownItemVersions([name]), [{ name, versions: name.startsWith("PID_") ? "16.00 – 16.30" : "16.00 – 16.20", listed: "" }]);
   }
+  assert.deepEqual(added("16163563", ["PID_Device_DamageVolume"]).map(shape), [["Playset", "PID_Device_DamageVolume", "Devices", 1, true]]);
   assert.deepEqual(added("15987165", ["PID_Device_RaceManager", "PGID_CP_Devices_Mannequin"]).map(nameOf), ["PGID_Device_RaceManager", "PGID_CP_Devices_Mannequin"]);
   assert.equal(shownRows("15341163", "CP_PlaysetGrenade_Instance_TRV_XL_Castle_a"), 0);
   withItems(["PID_CP_TRV_XL_Castle_a"], () => assert.equal(shownRows("15341163", "CP_PlaysetGrenade_Instance_TRV_XL_Castle_a"), 1));
   assert.deepEqual(await ownItemVersions(["PID_CP_Device_Barrier", "PID_CP_Devices_SavePoint"]), [
-    { name: "PID_CP_Device_Barrier", versions: "", listed: "16.00 – 16.20" }, { name: "PID_CP_Devices_SavePoint", versions: "16.10 – 16.20", listed: "" }]);
+    { name: "PID_CP_Device_Barrier", versions: "", listed: "16.00 – 16.30" }, { name: "PID_CP_Devices_SavePoint", versions: "16.10 – 16.20", listed: "16.30" }]);
   withItems(["PID_CP_Devices_Mannequin"], () => {
     const lines = hiddenCreativeOptions("15987165");
     const ini = '-CreativeBetaPermissions=(PrimaryAssetId="PlaylistUserOption:Device_Mannequin_ShowStore_UserOption",PermissionTagContainer=("Developer"))';
@@ -214,8 +218,8 @@ test("the devices, galleries and prefabs of Creative's own plugins are added by 
 
 test("the Zero Crisis Finale's portal device is for the host's list, not for More Weapons in Creative", async () => {
   const name = "WID_Yogurt_PortalDevice";
-  for (const build of ["15685441", "15913292", "15987165"]) assert.deepEqual(added(build, [name]).map(shape), [["Weapon", name, "Weapons", 1, true]], build);
-  assert.deepEqual(await ownItemVersions([name]), [{ name, versions: "16.00 – 16.20", listed: "" }]);
+  for (const build of ["15685441", "15913292", "15987165", "16163563"]) assert.deepEqual(added(build, [name]).map(shape), [["Weapon", name, "Weapons", 1, true]], build);
+  assert.deepEqual(await ownItemVersions([name]), [{ name, versions: "16.00 – 16.30", listed: "" }]);
   configureCreativeWeapons(true);
   try {
     assert.equal(shownRows("15913292", name), 0);

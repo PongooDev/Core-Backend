@@ -294,7 +294,8 @@ const eventBuilds = [
   { version: "15.50", cl: 15526472, event: "Chapter 2 Season 5 (the Mandalorian, bars and bounties), Bodyguard, Heavy Metal and Classic Loot, the Jungle Hunter quests, the Legendary Quests, Save the World's Mild Meadows Venture, Holly Jolly Ransom, Frostnite, Yarrr's Return, the Dungeons, Party Royale, Chapter 2 Season 1 lobby, saved locker loadouts, the Chapter 2 intro (Settings), Team Rumble" },
   { version: "16.00", cl: 15685441, event: "Chapter 2 Season 6 (crafting, the wildlife and the Spire), the Zero Crisis Finale, Save the World's Mild Meadows Venture, the Cram Session, Yarrr's Return, the Dungeons, Party Royale" },
   { version: "16.10", cl: 15913292, event: "Chapter 2 Season 6 (the raptors, the Spire quests), Spring Breakout, the Zero Crisis Finale, Save the World's Scurvy Shoals Venture, Yarrr!, Blockbuster, the Dungeons, Party Royale" },
-  { version: "16.20", cl: 15987165, event: "Chapter 2 Season 6 (the off-road tires, the Spire quests), Team Up! Aloy & Lara, the Zero Crisis Finale, Save the World's Scurvy Shoals Venture, Robo-Ray, Yarrr!, Blockbuster, the Dungeons, Party Royale" }
+  { version: "16.20", cl: 15987165, event: "Chapter 2 Season 6 (the off-road tires, the Spire quests), Team Up! Aloy & Lara, the Zero Crisis Finale, Save the World's Scurvy Shoals Venture, Robo-Ray, Yarrr!, Blockbuster, the Dungeons, Party Royale" },
+  { version: "16.30", cl: 16163563, event: "Chapter 2 Season 6 (Neymar Jr's quests, the Spire quests' finale), The Floor Restores, Wild Week 1, the Zero Crisis Finale, Save the World's Scurvy Shoals Venture, Robo-Ray, Yarrr!, Blockbuster, the Dungeons, Party Royale" }
 ];
 
 // Season 5's dated event-flag events (events/datedflags.js, Core-Backend #311) and Season 6's floating island as the admin
