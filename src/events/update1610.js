@@ -27,8 +27,10 @@ import { activeEventFlags, currentEventsConfig, seasonalEventsOn } from "./event
 export const update1610Build = 15913292;
 const update1620Build = 15987165;
 const update1630Build = 16163563;
+// 16.40 (CL-16218553, 11 May 2021) has the same quests, assets, costs and storm.
+const update1640Build = 16218553;
 const builds = [update1610Build, update1620Build];
-const spireBuilds = [...builds, update1630Build];
+const spireBuilds = [...builds, update1630Build, update1640Build];
 const spireEvent = datedEvent("spireQuests1610");
 const springEvent = datedEvent("springBreakout1610");
 const circlesEvent = datedEvent("movingCircles1610");
@@ -49,8 +51,10 @@ const flagsOf = (states) => (states[0]?.events ?? []).map(({ eventType }) => eve
 // The flags on now, for the athena profile's event schedules.
 export const spireQuestFlagsNow = (now = new Date(), changelist = currentBuild(), config = currentEventsConfig()) => flagsOf(spireQuestStates(now, changelist, config));
 
-// "Unlocks 3/30", and the last day before "Unlocks 4/14"; on 16.20 that day, and the last before "Unlocks 4/28/2021"; on 16.30 that day, and the season's last.
-const spireDays = { [update1610Build]: { first: 14, last: 27 }, [update1620Build]: { first: 28, last: 41 }, [update1630Build]: { first: 42, last: 83 } };
+// "Unlocks 3/30", and the last day before "Unlocks 4/14"; on 16.20 that day, and the last before "Unlocks 4/28/2021"; on 16.30 that day, and the season's last;
+// on 16.40 its first day, and the same last.
+const spireDays = { [update1610Build]: { first: 14, last: 27 }, [update1620Build]: { first: 28, last: 41 }, [update1630Build]: { first: 42, last: 83 },
+  [update1640Build]: { first: 56, last: 83 } };
 // How many whole days the Spire quests' event has run, at least to the build's own day, as the weeks (profiles/challenges.js weekClock): null while it is off.
 export function spireQuestDay(now = new Date(), changelist = currentBuild(), config = currentEventsConfig()) {
   if (!spireQuestFlagsNow(now, changelist, config).includes(spireQuestsFlag)) return null;

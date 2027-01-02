@@ -43,7 +43,15 @@ const playsetPermissionRows = {
   pid_cp_relevancy_test: [["Playset:PID_CP_Relevancy_TEST", ["Developer"]]],
   ...Object.fromEntries(Object.entries(permissionRows).filter(([name]) => name.startsWith("tid_floor_")))
 };
-const permissionsOn = (build) => (build >= playsetBuild ? playsetPermissionRows : build >= permissionBuild ? permissionRows : {});
+// 16.40 (CL-16218553) hides the Mannequin's device from partners too, adds the Clapboard, and gives everyone the Boat Spawner. Its file's lines.
+const clapboardBuild = 16218553;
+const clapboardPermissionRows = { ...Object.fromEntries(Object.entries(playsetPermissionRows).filter(([name]) => name !== "pid_device_boat_spawner")),
+  pid_cp_devices_mannequin: [["Playset:PID_CP_Devices_Mannequin", ["Developer", "DeviceMannequin"]], ["CreativeDeviceProp:Creative_Device_Mannequin", ["Developer", "DeviceMannequin"]], ...mannequinRows("")],
+  pid_cp_devices_mannequinstore: [["Playset:PID_CP_Devices_MannequinStore", ["Developer", "Partner", "DeviceMannequinStore"]],
+    ["CreativeDeviceProp:Creative_Device_Mannequin_Store_C", ["DeviceMannequinStore", ...early, "Partner"]], ...mannequinRows("_Store")],
+  pid_cp_devices_clapboard: [["Playset:PID_CP_Devices_Clapboard", ["Developer", "DeviceClapboard"]], ["CreativeDeviceProp:Creative_Device_StreamClapboard_C", ["Developer", "DeviceClapboard"]]]
+};
+const permissionsOn = (build) => (build >= clapboardBuild ? clapboardPermissionRows : build >= playsetBuild ? playsetPermissionRows : build >= permissionBuild ? permissionRows : {});
 const permissionLine = ([id, permissions]) => `-CreativeBetaPermissions=(PrimaryAssetId="${id}",PermissionTagContainer=(${permissions.map((name) => `"${name}"`).join(",")}))`;
 
 // 14.30 (CL-14456520): the menu drops the items tagged Athena.Creative.MM unless bIsMatchmakingEnabledForPlayers holds and the account

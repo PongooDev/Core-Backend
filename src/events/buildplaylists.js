@@ -441,3 +441,12 @@ buildPlaylists[16163563] = { ...Object.fromEntries(Object.entries(buildPlaylists
   Playlist_Low_Solo: [250, 100, 1, 1], Playlist_Low_Duos: [251, 100, 2, 2], Playlist_Low_Squads: [252, 100, 4, 4],
   Playlist_Sneaky_Squads: [262, 100, 4, 4], Playlist_Gungame_Reverse_Squads: [4999, 16, 4, 4],
   Playlist_Vendetta_Solo: [1101, 48, 1, 1], Playlist_Vendetta_Duos: [1102, 48, 2, 2], Playlist_Vendetta_Trios: [1104, 48, 3, 3], Playlist_Vendetta_Squads: [1103, 48, 4, 4] };
+// 16.40 (CL-16218553): 16.30's with the same ids and sizes (both builds' assets compared), without Bodyguard, Shockwave and Mando's Bounty, and these. Throwdown's Trios is 341 too.
+// Midas' Revenge's assets say 103 teams, the AI's among them: the players' here, as 14.40's.
+buildPlaylists[16218553] = { ...Object.fromEntries(Object.entries(buildPlaylists[16163563]).filter(([name]) => !/^Playlist_(Bodyguard|PhosphorusWipeout|Vendetta)_/.test(name))),
+  Playlist_Daybreak_PE_Squads: [1110, 28, 16, 16], Playlist_Daybreak_PP_Squads: [1110, 28, 16, 16],
+  Playlist_Heavy_Solo: [370, 100, 1, 1], Playlist_Heavy_Duos: [371, 100, 2, 2], Playlist_Heavy_Squads: [372, 100, 4, 4],
+  Playlist_Titanium_Solo: [890, 100, 1, 1], Playlist_Titanium_Duos: [891, 100, 2, 2], Playlist_Titanium_Squads: [892, 100, 4, 4],
+  Playlist_Toss_Solo: [340, 100, 1, 1], Playlist_Toss_Duos: [341, 100, 2, 2], Playlist_Toss_Trios: [341, 99, 3, 3], Playlist_Toss_Squads: [342, 100, 4, 4],
+  Playlist_Nickel_Evergreen_Solo: [1088, 99, 1, 1], Playlist_Nickel_Evergreen_Duos: [1089, 99, 2, 2], Playlist_Nickel_Evergreen_Trios: [1087, 99, 3, 3], Playlist_Nickel_Evergreen_Squads: [1090, 99, 4, 4],
+  Playlist_ArsenicCore_Solo: [1065, 100, 1, 1], Playlist_ArsenicCore_Duos: [1066, 50, 2, 2], Playlist_ArsenicCore_Squads: [1067, 25, 4, 4] };

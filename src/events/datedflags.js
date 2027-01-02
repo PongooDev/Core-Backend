@@ -218,6 +218,10 @@ export const weaponHotfixFlag = "WeaponHotfix20210415";
 // 16.30's hotfixes of 3 and 6 May 2021 (events/update1630.js), Core's own names.
 export const mayHotfixFlag = "LootHotfix20210503";
 export const wildWeek1Flag = "WildWeek20210506";
+// 16.40's of 13 May (events/update1640.js), Core's own name too, and its schedule's own (Schedule_LTM_Daybreak's CalendarEventTag and CalendarEventName).
+export const wildWeek2Flag = "WildWeek20210513";
+export const impossibleEscapeFlag = "EventFlag.LTM_Daybreak";
+export const impossibleEscapeCalendarEvent = "CalendarEvent_Season16_Daybreak";
 const season16LegendaryQuestsAt = Date.parse("2021-03-18T00:00:00.000Z");
 // Season 15's portals to the hunters' worlds (events/hunterportals.js): each one's two calendar names, its place, and the day it was first seen, by the
 // Fortnite Wiki's map log of the season. 🟡 The hours are Core's, and so is that a portal takes a day to open; the log has them all closed with the season.
@@ -1373,6 +1377,10 @@ export const datedEvents = [
   { id: "legendaryQuests1630", name: "the Legendary Quests (16.30)", season: 16, flag: season16LegendaryFlag(1), anchor: "week1", parts: 3,
     steps: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((week) => step(`week${week}`, `Week ${week}'s Legendary Quests`, [season16LegendaryFlag(week), `CalendarEvent_Season16_Legendary_Week_${String(week).padStart(2, "0")}`],
       season16LegendaryQuestsAt + (week - 1) * legendaryWeekMs, season16LegendaryQuestsAt + week * legendaryWeekMs)) },
+  // 16.40's (CL-16218553): the season's twelve.
+  { id: "legendaryQuests1640", name: "the Legendary Quests (16.40)", season: 16, flag: season16LegendaryFlag(1), anchor: "week1", parts: 3,
+    steps: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((week) => step(`week${week}`, `Week ${week}'s Legendary Quests`, [season16LegendaryFlag(week), `CalendarEvent_Season16_Legendary_Week_${String(week).padStart(2, "0")}`],
+      season16LegendaryQuestsAt + (week - 1) * legendaryWeekMs, season16LegendaryQuestsAt + week * legendaryWeekMs)) },
   // 🟡 The hour is Core's, 10 AM ET.
   { id: "weaponHotfix1620", name: "the weapon changes of 15 April 2021 (16.20)", season: 16, flag: weaponHotfixFlag, anchor: "hotfix", parts: 2,
     steps: [step("hotfix", "Stronger Primal Pistols, faster SMGs, better bows and more crafting parts", [weaponHotfixFlag], Date.parse("2021-04-15T14:00:00.000Z"), season16EndDay)] },
@@ -1380,10 +1388,16 @@ export const datedEvents = [
   { id: "mayHotfix1630", name: "the loot changes of 3 May 2021 (16.30)", season: 16, flag: mayHotfixFlag, anchor: "hotfix", parts: 2,
     steps: [step("hotfix", "The Tactical Shotgun and the Infantry Rifle, more crafting parts and better loot", [mayHotfixFlag], Date.parse("2021-05-03T14:00:00.000Z"), season16EndDay)] },
   // 6 May 10 AM ET to 13 May 10 AM ET (Epic's post of 6 May 2021, fortnite.com).
-  { id: "wildWeek1_1630", name: "Wild Week 1: Fighting Fire with Fire (16.30)", season: 16, flag: wildWeek1Flag, anchor: "week", parts: 2,
+  { id: "wildWeek1_1630", name: "Wild Week 1: Fighting Fire with Fire (16.30, 16.40)", season: 16, flag: wildWeek1Flag, anchor: "week", parts: 2,
     steps: [step("week", "Flare Guns, more Firefly Jars and Primal Flame Bows, and a fiercer fire", [wildWeek1Flag], Date.parse("2021-05-06T14:00:00.000Z"), Date.parse("2021-05-13T14:00:00.000Z"))] },
+  // 13 May 10 AM ET to 20 May 10 AM ET (Epic's post of 13 May 2021).
+  { id: "wildWeek2_1640", name: "Wild Week 2: Fish Fiesta (16.40)", season: 16, flag: wildWeek2Flag, anchor: "week", parts: 2,
+    steps: [step("week", "More fishing spots and better catches", [wildWeek2Flag], Date.parse("2021-05-13T14:00:00.000Z"), Date.parse("2021-05-20T14:00:00.000Z"))] },
+  // 18 May 10 AM ET to 25 May 9 AM ET, the mode's days.
+  { id: "impossibleEscape1640", name: "Impossible Escape (16.40)", season: 16, flag: impossibleEscapeFlag, anchor: "mode", parts: 2,
+    steps: [step("mode", "Impossible Escape and its loading screen", [impossibleEscapeFlag, impossibleEscapeCalendarEvent], Date.parse("2021-05-18T14:00:00.000Z"), Date.parse("2021-05-25T13:00:00.000Z"))] },
   // From the season's first day, as its quests' days say; the first opens on 30 March.
-  { id: "spireQuests1610", name: "the Spire quests (16.10 to 16.30)", season: 16, flag: spireQuestsFlag, anchor: "quests", parts: 2,
+  { id: "spireQuests1610", name: "the Spire quests (16.10 to 16.40)", season: 16, flag: spireQuestsFlag, anchor: "quests", parts: 2,
     steps: [step("quests", "The Spire quests", [spireQuestsFlag, "CalendarEvent_Season16_Spire_Challenge"], season16FirstDay, season16EndDay)] },
   // With Week 3's Legendary Quests, which ask for Bouncy Eggs: 1 April, the notes' day, to the 8th.
   { id: "springBreakout1610", name: "Spring Breakout (16.10, 16.20)", season: 16, flag: springBreakoutFlag, anchor: "eggs", parts: 2,
@@ -1391,7 +1405,7 @@ export const datedEvents = [
   { id: "movingCircles1610", name: "Moving storm circles (16.10, 16.20)", season: 16, flag: movingCirclesFlag, anchor: "week", parts: 2,
     steps: [step("week", "The last two storm circles move", [movingCirclesFlag], Date.parse("2021-03-30T00:00:00.000Z"), Date.parse("2021-04-06T00:00:00.000Z"))] },
   // 🟡 In the order the press has (Sportskeeda, April 2021: Misty Meadows, Sweaty Sands, Retail Row, all before the next update, 13 April); the days are Core's.
-  { id: "fortified1610", name: "the fortified towns (16.10 to 16.30)", season: 16, flag: "FTF01", anchor: "misty", parts: 3,
+  { id: "fortified1610", name: "the fortified towns (16.10 to 16.40)", season: 16, flag: "FTF01", anchor: "misty", parts: 3,
     steps: [["misty", "Misty Meadows", 1, 3], ["sweaty", "Sweaty Sands", 2, 6], ["retail", "Retail Row", 3, 9]].map(([id, town, number, day]) =>
       step(id, `${town} is fortified`, [`FTF0${number}`], Date.parse(`2021-04-0${day}T14:00:00.000Z`), season16EndDay)) },
   // The hunters' portals (events/hunterportals.js), those each build's island has.

@@ -295,7 +295,8 @@ const eventBuilds = [
   { version: "16.00", cl: 15685441, event: "Chapter 2 Season 6 (crafting, the wildlife and the Spire), the Zero Crisis Finale, Save the World's Mild Meadows Venture, the Cram Session, Yarrr's Return, the Dungeons, Party Royale" },
   { version: "16.10", cl: 15913292, event: "Chapter 2 Season 6 (the raptors, the Spire quests), Spring Breakout, the Zero Crisis Finale, Save the World's Scurvy Shoals Venture, Yarrr!, Blockbuster, the Dungeons, Party Royale" },
   { version: "16.20", cl: 15987165, event: "Chapter 2 Season 6 (the off-road tires, the Spire quests), Team Up! Aloy & Lara, the Zero Crisis Finale, Save the World's Scurvy Shoals Venture, Robo-Ray, Yarrr!, Blockbuster, the Dungeons, Party Royale" },
-  { version: "16.30", cl: 16163563, event: "Chapter 2 Season 6 (Neymar Jr's quests, the Spire quests' finale), The Floor Restores, Wild Week 1, the Zero Crisis Finale, Save the World's Scurvy Shoals Venture, Robo-Ray, Yarrr!, Blockbuster, the Dungeons, Party Royale" }
+  { version: "16.30", cl: 16163563, event: "Chapter 2 Season 6 (Neymar Jr's quests, the Spire quests' finale), The Floor Restores, Wild Week 1, the Zero Crisis Finale, Save the World's Scurvy Shoals Venture, Robo-Ray, Yarrr!, Blockbuster, the Dungeons, Party Royale" },
+  { version: "16.40", cl: 16218553, event: "Chapter 2 Season 6 (Orelia and the tribute to Lara Croft), Wild Weeks 1 and 2, Impossible Escape, the Zero Crisis Finale, Save the World's Scurvy Shoals Venture, Robo-Ray, Yarrr!, Blockbuster, the Dungeons, Party Royale" }
 ];
 
 // Season 5's dated event-flag events (events/datedflags.js, Core-Backend #311) and Season 6's floating island as the admin

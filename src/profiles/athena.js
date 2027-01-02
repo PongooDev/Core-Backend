@@ -37,6 +37,7 @@ import { blackMonday1031FlagsNow, mystery1030FlagsNow, mysterySchedule, overtime
 import { birthdayChallengeFlagsNow } from "../events/birthday2018.js";
 import { athenaEventQuestsOf } from "../events/fiftyfifty.js";
 import { grantMakeGoodCosmetics } from "../events/makegood2018.js";
+import { impossibleEscapeFlagsNow } from "../events/update1640.js";
 import { allPlaylistFirstWinRewards, eventTagOfPlaylist, ltmPlaylistTag, playlistFirstWinRewards } from "../events/ltms.js";
 import { currentBuild } from "../builds/context.js";
 import { athenaBattlePassDailyIds, athenaChallengeBundles, athenaChallengeSchedules, athenaCosmetics, athenaCreativePlaytimeIds, athenaDailyIds, athenaObjectiveStat, athenaSeason, athenaVariantTokens, dailyWeight,
@@ -907,7 +908,7 @@ export function removeFullLocker(session) {
 // win in its season gives, those the player lacks. From 5.21 they also come in a GB_VictoryRoyale box (profiles/giftboxes.js,
 // Core-Backend #373), the lobby's "You earned a Victory Royale!" screen the player sees on coming back from the match.
 // A mode with FirstWinRewards of its own (events/ltms.js playlistFirstWinRewards: Mando's Bounty's Beskar Umbrella) gives those; mainMode: whether the win
-// counts for the season's.
+// counts for the season's. playlistId: the mode's PlaylistId, or its name where two modes share one.
 export function awardVictory(session, playlistId = undefined, mainMode = true) {
   const granted = [...(mainMode ? victoryUmbrellasOf(session.accountId, session.settings, seasonNumber()) : []), ...playlistFirstWinRewards(playlistId)]
     .map((templateId) => grantCosmetic(session, templateId)).filter(Boolean);
@@ -2611,7 +2612,7 @@ const discoverableQuests = ["athenaquest_cb_wood_1", "athenaquest_cb_stone_1", "
 // 14.50 (CL-14643651) has taken all of them away and has one new: Grave mistake (AthenaQuestActor_DF_DbGF_Statue, on Apollo_Terrain_Sub_C6), as has 14.60 (CL-14786821). 15.00 (CL-14835335) has none.
 const discoverableQuestsOn = { 14312695: ["athenaquest_df_bb2"], 14456520: ["athenaquest_df_gl1"],
   14550713: ["athenaquest_df_gl1", "athenaquest_df_gl2", "athenaquest_df_gl3"], 14643651: ["athenaquest_df_gbgf1"], 14786821: ["athenaquest_df_gbgf1"] };
-const downfallGoneBuilds = new Set([14456520, 14550713, 14643651, 14786821, 14835335, 14937640, 15014719, 15070882, 15083856, 15341163, 15526472, 15685441, 15913292, 15987165, 16163563]);
+const downfallGoneBuilds = new Set([14456520, 14550713, 14643651, 14786821, 14835335, 14937640, 15014719, 15070882, 15083856, 15341163, 15526472, 15685441, 15913292, 15987165, 16163563, 16218553]);
 const discoverableQuestsOf = (build) => (downfallGoneBuilds.has(build) ? discoverableQuests.filter((id) => !id.startsWith("athenaquest_df_")) : discoverableQuests);
 function settleDiscoverableQuests(session) {
   const tracker = session.profile("athena");
@@ -2665,7 +2666,8 @@ function settleSeasonGrants(session) {
 // for the players who began the season before it. 15.20's (CL-15070882): with the Battle Pass the Predator's nine schedules
 // (Season15_Nightmare_Schedule_01 to _09, tier 2's rewards from this build on) come in place of the nine mystery ones, and everyone gets the XP
 // coins' (Season15_Schedule_Event_CoinCollect), which nothing else gives. The mystery ones come back on an earlier build of the season
-// (profile.coreMidSeasonRemoved): there they are still the pass's.
+// (profile.coreMidSeasonRemoved): there they are still the pass's. 16.40's (CL-16218553) is a hidden quest for the Battle Pass's owners, Lara Croft's gold style for the
+// tribute (quest_s16_tribute_q01), which level 1's paid rewards give whoever buys the pass from then on. A quest is given once, as settleSeasonGrants's.
 function settleMidSeasonUpdates(session) {
   const season = athenaSeason();
   const tracker = session.profile("athena");
@@ -2682,6 +2684,10 @@ function settleMidSeasonUpdates(session) {
     }
     for (const { templateId } of grants) {
       if (typeOf(templateId) === "challengebundleschedule" && !scheduleCleanedUp(profile, templateId.split(":")[1])) grantSchedule(session, templateId, seasonFunctions);
+      if (typeOf(templateId) !== "quest") continue;
+      const questId = templateId.split(":")[1].toLowerCase();
+      if (Object.values(profile.items).some((item) => questIdOf(item) === questId)) continue;
+      if (grantAthenaQuest(tracker, questId)) log("Battle Royale", `${session.accountId} got the update's quest ${questId}`);
     }
   }
   const back = (profile.coreMidSeasonRemoved ?? []).filter((templateId) => !removedHere.has(templateId.toLowerCase()) && athenaChallengeSchedules()?.[templateId.split(":")[1].toLowerCase()]);
@@ -2734,7 +2740,7 @@ function settleEventSchedules(session) {
   const fromBattlePass = battlePassSchedules();
   const event = Object.keys(schedules).filter((id) => schedules[id].eventName && !fromBattlePass.has(id.toLowerCase()) && !ownedStyleSchedule(id));
   if (!event.length) return;
-  const flags = [...activeEventFlags(), ...highStakesFlagsNow(), ...birthdayChallengeFlagsNow(), ...fourteenDaysFlagsNow(), ...iceStormFlagsNow(), ...showtimeFlagsNow(), ...overtimeFlagsNow(), ...highStakes2019FlagsNow(), ...buccaneersBountyFlagsNow(), ...airRoyaleFlagsNow(), ...endgameFlagsNow(), ...extraCreditFlagsNow(), ...wicksBountyFlagsNow(), ...downtownDropFlagsNow(), ...hordeRushFlagsNow(), ...fourteenDaysSummerFlagsNow(), ...overtime941FlagsNow(), ...birthday941FlagsNow(), ...urgentMissionsFlagsNow(), ...pandora1020FlagsNow(), ...mystery1030FlagsNow(), ...blackMonday1031FlagsNow(), ...overtime1040FlagsNow(), ...zoneWars1040FlagsNow(), ...fortnitemares2019FlagsNow(), ...galileoChallengesFlagsNow(), ...Object.keys(winterfestFlagsNow()), ...loveAndWarFlagsNow(), ...spyGamesFlagsNow(), ...oroFlagsNow(), ...astronomicalChallengesFlagsNow(), ...stormTheAgencyFlagsNow(), ...birthday1420FlagsNow(), ...midasRevengeFlagsNow(), ...legendaryQuestFlagsNow(), ...events1510FlagsNow(), ...spireQuestFlagsNow()].map((flag) => flag.toLowerCase());
+  const flags = [...activeEventFlags(), ...highStakesFlagsNow(), ...birthdayChallengeFlagsNow(), ...fourteenDaysFlagsNow(), ...iceStormFlagsNow(), ...showtimeFlagsNow(), ...overtimeFlagsNow(), ...highStakes2019FlagsNow(), ...buccaneersBountyFlagsNow(), ...airRoyaleFlagsNow(), ...endgameFlagsNow(), ...extraCreditFlagsNow(), ...wicksBountyFlagsNow(), ...downtownDropFlagsNow(), ...hordeRushFlagsNow(), ...fourteenDaysSummerFlagsNow(), ...overtime941FlagsNow(), ...birthday941FlagsNow(), ...urgentMissionsFlagsNow(), ...pandora1020FlagsNow(), ...mystery1030FlagsNow(), ...blackMonday1031FlagsNow(), ...overtime1040FlagsNow(), ...zoneWars1040FlagsNow(), ...fortnitemares2019FlagsNow(), ...galileoChallengesFlagsNow(), ...Object.keys(winterfestFlagsNow()), ...loveAndWarFlagsNow(), ...spyGamesFlagsNow(), ...oroFlagsNow(), ...astronomicalChallengesFlagsNow(), ...stormTheAgencyFlagsNow(), ...birthday1420FlagsNow(), ...midasRevengeFlagsNow(), ...legendaryQuestFlagsNow(), ...events1510FlagsNow(), ...spireQuestFlagsNow(), ...impossibleEscapeFlagsNow()].map((flag) => flag.toLowerCase());
   const { profile } = session.profile("athena");
   for (const id of event) {
     // One completed and cleaned up (profiles/challenges.js settleCompletedSchedules) doesn't start over while its event runs.

@@ -206,6 +206,12 @@ const playlistAssetLtms = ["fiftyFiftyV2", "highExplosivesSolo", "highExplosives
   "floorIsLavaDisarmedSolo1630", "floorIsLavaDisarmedDuos1630", "floorIsLavaDisarmedTrios1630", "floorIsLavaDisarmedSquads1630",
   "shockwaveSolo1630", "shockwaveDuos1630", "shockwaveTrios1630", "shockwaveSquads1630",
   "creativeLtmFreakyFlights", "creativeLtmGoCrazyArena", "creativeLtmProFFAArena", "creativeLtmShadowVsGhost",
+  // 16.40's (CL-16218553): Impossible Escape, the modes that are back and its Creative LTMs.
+  "impossibleEscapePvE", "impossibleEscapePvP", "floorRestoresSolo1640", "floorRestoresDuos1640", "floorRestoresSquads1640",
+  "heavyMetalSolo1640", "heavyMetalDuos1640", "heavyMetalSquads1640", "ragsToRichesSolo1640", "ragsToRichesDuos1640", "ragsToRichesSquads1640",
+  "throwdownSolo1640", "throwdownDuos1640", "throwdownTrios1640", "throwdownSquads1640", "pickaxeFrenzySolo1640", "pickaxeFrenzyDuos1640", "pickaxeFrenzyTrios1640", "pickaxeFrenzySquads1640",
+  "midasRevengeSolo1640", "midasRevengeDuos1640", "midasRevengeSquads1640",
+  "creativeLtm222DeathRun", "creativeLtmNewRVB2", "creativeLtmOutbreak", "creativeLtmPrimalRumble", "creativeLtmProRVB", "creativeLtmSpyTycoon", "creativeLtmSurviveTheCity",
   // 14.20's variants of Team Rumble.
   "teamRumbleOneShotSeason14", "teamRumbleSolidGoldSeason14", "teamRumbleUnvaultedSeason14", "teamRumbleSiphonSeason14",
   // 11.10's (CL-9901083) Storm King and Halloween Combine.

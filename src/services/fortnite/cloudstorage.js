@@ -18,6 +18,7 @@ import { snowdownLootRows } from "../../events/snowdown.js";
 import { update1610Rows, update1610Tables } from "../../events/update1610.js";
 import { update1620Rows } from "../../events/update1620.js";
 import { update1630Rows } from "../../events/update1630.js";
+import { update1640Rows } from "../../events/update1640.js";
 import { budRows } from "../../events/bud.js";
 import { defaultReplacements, lastSelectedPlaylistOf, ltmEventLock, ltmForcedQueues, ltmFrontEndPlaylists, ltmNewMode, ltmPlaylistOverrides, modesArranged } from "../../events/ltms.js";
 import { arrangedDefaults, playlistRowsBuild } from "../../events/playlistorder.js";
@@ -433,7 +434,7 @@ function systemFiles(req, network = defaultNetwork, settings = null, vivox = nul
     + (vivox?.gameSection?.(req, build) ?? "")
     + lootHotfixSection(new Date(), null, [...shootingTestHotfixTables(build), ...creativeInventoryTables(build), ...update1610Tables(build)], [...meteorStrikeRows(build), ...finalFightRows(build), ...siphonRows(build), ...unvaultingRows(unvaulting, build),
       ...fortnitemares2019Rows(build), ...update1120Rows(build), ...galileoLootRows(build), ...theDeviceRows(build),
-      ...livingWorldRows(build), ...budRows(build), ...birthday1420LootRows(build), ...snowdownLootRows(build), ...legendaryQuestLootRows(build), ...update1610Rows(build), ...update1620Rows(build), ...update1630Rows(build), ...arena1521Rows(build), ...rapidFireSmgRows(build), ...venturesLookRows(build)], build)
+      ...livingWorldRows(build), ...budRows(build), ...birthday1420LootRows(build), ...snowdownLootRows(build), ...legendaryQuestLootRows(build), ...update1610Rows(build), ...update1620Rows(build), ...update1630Rows(build), ...update1640Rows(build), ...arena1521Rows(build), ...rapidFireSmgRows(build), ...venturesLookRows(build)], build)
     + hotfixedLootWeightsSection(gameserver ? [...blackMondayLootWeights(build), ...starWarsDayLootWeights(build)] : [])
     + hotfixedKeysSection(build, gameserver);
   // 5.40's and 5.41's Storm Destruction switch, Athena.bMegaStormEnabled (events/stormdestruction.js, PongooDev/CoreV2#395).

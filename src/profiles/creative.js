@@ -227,7 +227,7 @@ export const playerPlotTypes = [
   // Hill Hub {islandIndex}", PID_Playset_60x60_Composed_Hub, 65 x 65) and FlatGrass_LargeV2 ("Shoreline Island
   // {islandIndex}", PID_Playset_105x105_Composed_FlatGrassV2, 105 x 105), both bIsAvailableToUsers. Lagoon_Large, S11_Hub_01
   // and Loki_Large_02-04 are in the paks but not in its list.
-  { templateId: "CreativePlot:thehub_01", count: 0, firstBuild: 9562734, name: "Grassy Hill Hub" },
+  { templateId: "CreativePlot:thehub_01", count: 0, firstBuild: 9562734, lastBuild: 16163563, name: "Grassy Hill Hub" },
   { templateId: "CreativePlot:flatgrass_largev2", count: 0, firstBuild: 9562734, name: "Shoreline Island" },
   // 12.00's Island Select (Creative_CreateIsland_UI's IslandTemplateDefinitions, CL-11556442's paks) adds five, all
   // bIsAvailableToUsers: SandBar_LargeV2 ("Archipelago Island {islandIndex}", PID_Playset_105x105_Composed_SandBarV2),
@@ -238,8 +238,8 @@ export const playerPlotTypes = [
   { templateId: "CreativePlot:sandbar_largev2", count: 0, firstBuild: 11556442, name: "Archipelago Island" },
   { templateId: "CreativePlot:escape_large", count: 0, firstBuild: 11556442, name: "Horseshoe Island" },
   { templateId: "CreativePlot:shark_large", count: 0, firstBuild: 11556442, name: "The Shark" },
-  { templateId: "CreativePlot:thehub_flatgrid", count: 0, firstBuild: 11556442, name: "Flat Grid Hub" },
-  { templateId: "CreativePlot:thehub_floatingisland", count: 0, firstBuild: 11556442, name: "Floating Island Hub" },
+  { templateId: "CreativePlot:thehub_flatgrid", count: 0, firstBuild: 11556442, lastBuild: 16163563, name: "Flat Grid Hub" },
+  { templateId: "CreativePlot:thehub_floatingisland", count: 0, firstBuild: 11556442, lastBuild: 16163563, name: "Floating Island Hub" },
   // 13.30's Island Select (the same list, CL-13884634's paks) has one more, Arena_Large_01, "Arena Island {islandIndex}" there and "Fortilla
   // Island {islandIndex}" from 13.40 (CL-14113327), which adds Arena_Large_02 beside it ("Debris Island {islandIndex}"). The client shows its own
   // build's names and pictures. Their playset is PID_Playset_105x105_Arena_01_Island (_02_), whose level is in each build's paks: 13.30's
@@ -257,6 +257,8 @@ export const playerPlotTypes = [
   // 151 x 151) in place of the XL one, whose item definition is gone from its paks (lastBuild, above); its other 30 are 15.50's.
   // 16.10's (CL-15913292) list is a table, DT_IslandTemplateDefinitions: the other 30, without the Thermometer 2.0 island, whose item its paks keep. Its
   // rows FlatGrid_XL, Mountain_XL and Mountain_XL_02 name items its paks don't have.
+  // 16.40's (CL-16218553) table is without the three older hubs (TheHub_01, _FlatGrid and _FloatingIsland; lastBuild, above), as Update v16.40 says; their items are
+  // still in its paks, so an island made of one stays.
   { templateId: "CreativePlot:flatgrid_giant_betathermometerv2", count: 0, firstBuild: 15685441, lastBuild: 15685441, name: "BETA - Thermometer 2.0 - Large Grid Island" }
 ];
 // The island type of a plot template id (any case), or null.

@@ -86,7 +86,7 @@ export function settleMapDiscovery(session, grantQuest, questOf = getAthenaQuest
 // update only names items that differ, so a login without a quest change left the first match of a session without grey
 // and with "???" on the places it visited (#599). An itemAttrChanged always names its item (0x14156D0).
 // 🟡 What Epic's login changed isn't known: this is a best guess. 13.00 to 14.60, the builds whose handler was compared, and 🟡 15.00 to 16.00.
-const waitsForQuestChange = (changelist) => Number(changelist) >= 13649278 && Number(changelist) <= 16163563;
+const waitsForQuestChange = (changelist) => Number(changelist) >= 13649278 && Number(changelist) <= 16218553;
 
 export function sendMapDiscoveryQuest(session, changelist) {
   if (!waitsForQuestChange(changelist)) return;

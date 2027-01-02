@@ -40,7 +40,7 @@ test("an outfit's built-in emotes are its definition's", () => {
 // #624: none a build's data marks as never kept in a locker is left out, but the halves of the synced emotes, the characters' copies
 // and two unfinished ones, which nothing brings.
 test("every build's built-in emotes come with a cosmetic that build has", () => {
-  const noOwner = /_(sync|syncowned|npc)(_|$)|^athenadance:eid_(holidaycracker_owned|clapandwave|talkinggesture)$/;
+  const noOwner = /_(sync|syncowned|npc|follower)(_|$)|^athenadance:eid_(holidaycracker_owned|clapandwave|talkinggesture)$/;
   const counts = {};
   for (const build of dataBuilds.filter((id) => Number(id) >= 10082788)) {
     const cosmetics = inBuild(build, athenaCosmetics);
@@ -54,6 +54,7 @@ test("every build's built-in emotes come with a cosmetic that build has", () => 
   assert.deepEqual(builtInEmotesOf("AthenaCharacter:cid_a_041_athena_commando_m_cubeninja"), ["athenadance:eid_cloudfloat"]);
   assert.deepEqual(builtInEmotesOf("AthenaPickaxe:pickaxe_id_508_historianmale_6bqsw"), ["athenadance:eid_historian_2tef8"]);
   assert.deepEqual(builtInEmotesOf("AthenaBackpack:petcarrier_015_cosmos"), ["athenadance:eid_cosmospet"]);
+  assert.deepEqual(builtInEmotesOf("AthenaCharacter:cid_a_092_athena_commando_m_broccoli_pr297"), ["athenadance:eid_broccoli_pziiw"]);
 });
 
 test("the switch puts an owned outfit's emote in the locker, and takes back only what it gave", async () => {

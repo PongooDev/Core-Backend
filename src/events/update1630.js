@@ -7,16 +7,18 @@ import { currentEventsConfig, seasonalEventsOn } from "./events.js";
 // 16.20's (events/update1620.js). With the seasonal events off the first stays in, as Epic left it, and the Wild Week, an event, doesn't run.
 // Epic gave next to no numbers: what is Core's own is marked 🟡.
 export const update1630Build = 16163563;
+// 16.40 (CL-16218553, 11 May 2021) came out in the Wild Week, with the Flare Gun's rows still at 0; the changes of 3 May are in its files.
+const wildWeekBuilds = [update1630Build, 16218553];
 const mayEvent = datedEvent("mayHotfix1630");
 const wildEvent = datedEvent("wildWeek1_1630");
 
-const statesOf = (event) => (now = new Date(), changelist = currentBuild(), config = currentEventsConfig()) => {
-  if (Number(changelist) !== update1630Build || !seasonalEventsOn() || (config?.mode ?? "auto") !== "auto") return [];
+const statesOf = (event, of = [update1630Build]) => (now = new Date(), changelist = currentBuild(), config = currentEventsConfig()) => {
+  if (!of.includes(Number(changelist)) || !seasonalEventsOn() || (config?.mode ?? "auto") !== "auto") return [];
   const nowMs = now.getTime();
   return datedParts(datedWindows(event, datedSettings(config)[event.id], nowMs, seasonMoment(now, null, event.season, changelist).getTime()), nowMs, event.parts);
 };
 export const mayHotfixStates = statesOf(mayEvent);
-export const wildWeek1States = statesOf(wildEvent);
+export const wildWeek1States = statesOf(wildEvent, wildWeekBuilds);
 const isOn = (states, flag) => (states[0]?.events ?? []).some(({ eventType }) => eventType === flag);
 
 const primalPackages = "/PrimalGameplay/DataTables/AthenaLootPackages_Client.AthenaLootPackages_Client";
@@ -66,8 +68,8 @@ const wildRows = [
 
 // A game server takes them when it starts.
 export function update1630Rows(changelist = currentBuild(), now = new Date(), config = currentEventsConfig()) {
-  if (Number(changelist) !== update1630Build) return [];
+  if (!wildWeekBuilds.includes(Number(changelist))) return [];
   const staysIn = !seasonalEventsOn() || (config?.mode ?? "auto") !== "auto";
-  return [...(staysIn || isOn(mayHotfixStates(now, changelist, config), mayHotfixFlag) ? mayRows : []),
+  return [...(Number(changelist) === update1630Build && (staysIn || isOn(mayHotfixStates(now, changelist, config), mayHotfixFlag)) ? mayRows : []),
     ...(isOn(wildWeek1States(now, changelist, config), wildWeek1Flag) ? wildRows : [])];
 }

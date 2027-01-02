@@ -14,14 +14,14 @@ import { checkMusicFile, isMusicFileName, partyRoyaleLoop, partyRoyaleVideoValue
 const partyRoyaleStation = "DGeVaWdcXtfpbAaP";
 const partyRoyaleStage = "fTpbbVJbTHfGrFnH";
 // seconds: the programme's length, the sum of its audio playlist's EXTINF, which its blurl doesn't say.
-const programmes = [{ station: partyRoyaleStation, programme: partyRoyaleStage, seconds: 3281.565344, builds: ["14113327", "14211474", "14312695", "14354056", "14456520", "14550713", "14643651", "14786821", "14835335", "14937640", "15014719", "15070882", "15083856", "15341163", "15526472", "15685441", "15913292", "15987165", "16163563"] }];
+const programmes = [{ station: partyRoyaleStation, programme: partyRoyaleStage, seconds: 3281.565344, builds: ["14113327", "14211474", "14312695", "14354056", "14456520", "14550713", "14643651", "14786821", "14835335", "14937640", "15014719", "15070882", "15083856", "15341163", "15526472", "15685441", "15913292", "15987165", "16163563", "16218553"] }];
 
 // Radio Yonder (StationID_001) and Power Play (StationID_003_Wave): the same fault, but the CDN still has the HLS playlists of
 // their first encoding (December 2020, not encrypted) in the stations' own folders, though their blurls no longer name
 // them. A setting (radioOlderStreams, on) has the station's blurl name them again. Beat Box (BXrDueZkosvNvxtx) has none left.
 const olderStreams = [
-  { station: "GEviYjIhzVVzJufW", master: "master_en_US.m3u8", builds: ["14113327", "14211474", "14312695", "14354056", "14456520", "14550713", "14643651", "14786821", "14835335", "14937640", "15014719", "15070882", "15083856", "15341163", "15526472", "15685441", "15913292", "15987165", "16163563"] },
-  { station: "PcQCHxHkBsmjSneR", master: "master_en_US.m3u8", builds: ["14113327", "14211474", "14312695", "14354056", "14456520", "14550713", "14643651", "14786821", "14835335", "14937640", "15014719", "15070882", "15083856", "15341163", "15526472", "15685441", "15913292", "15987165", "16163563"] }
+  { station: "GEviYjIhzVVzJufW", master: "master_en_US.m3u8", builds: ["14113327", "14211474", "14312695", "14354056", "14456520", "14550713", "14643651", "14786821", "14835335", "14937640", "15014719", "15070882", "15083856", "15341163", "15526472", "15685441", "15913292", "15987165", "16163563", "16218553"] },
+  { station: "PcQCHxHkBsmjSneR", master: "master_en_US.m3u8", builds: ["14113327", "14211474", "14312695", "14354056", "14456520", "14550713", "14643651", "14786821", "14835335", "14937640", "15014719", "15070882", "15083856", "15341163", "15526472", "15685441", "15913292", "15987165", "16163563", "16218553"] }
 ];
 
 // 15.10 (CL-14937640, CL-15014719) no longer takes its stations from the build: UStreamingRadioPlayerComponent fills RadioStationList from the
