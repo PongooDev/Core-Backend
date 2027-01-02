@@ -711,6 +711,19 @@ test("Operation: Knockout's Duos have its Squads' tile, and One Shot's Duos and 
   }
 });
 
+test("Operation: Knockout's test and tournament copies have its tile from 12.21 on, not Marvel Knockout's (#627)", () => {
+  const copies = ["Cobalt_Squads_P_Respawn_2", "Cobalt_Squads_P_Respawn_4", "Cobalt_Squads_P_Respawn_8", "Cobalt_Squads_P_Respawn_Playtest", "Showdown_Cobalt_Squads_P_Respawn"];
+  const pageOf = (build) => playlistInformationFor(build).playlist_info.playlists;
+  for (const build of ["12353830", "14835335", "16163563"]) {
+    const entries = pageOf(build);
+    assert.equal(new Set(entries.map((entry) => entry.playlist_name)).size, entries.length, build);
+    const imageOf = (name) => entries.find((entry) => entry.playlist_name === `Playlist_${name}`).image;
+    for (const name of ["Cobalt_Squads_P_Respawn", ...copies]) assert.match(imageOf(name), /\/12BR_Knockout_PlaylistTile-/, `${name} on ${build}`);
+    assert.match(imageOf("Cobalt_HT_Squads"), /\/14BR_MarvelKnockout_/, build);
+  }
+  assert.equal(pageOf("11883027").some((entry) => entry.playlist_name === `Playlist_${copies[0]}`), false);
+});
+
 test("12.21's Spy Games Operations have the Season 12 page's tiles, files whose SHA-1 is the hash in their names (Core-Backend #518)", () => {
   const byName = new Map(playlistInformationFor("12353830").playlist_info.playlists.map((entry) => [entry.playlist_name, entry.image]));
   for (const [name, file] of [["Playlist_Rumble_Op", "DropZone-1024x512-22ae7474a6c8bdf181e6cee1c546b341b4438fd9.jpg"],

@@ -491,6 +491,11 @@ const playlistImages1100Build = 9562734;
 // names that 12.00 has but Core doesn't serve (Bounty, Blue/Purple/Full Auto, Creative play-only, ...) aren't on Core's page.
 // The page's Season 12 LTMs and events (Papaya, Infiltration, Uranium, Cobalt, Music_*, Fritter, NowPlaying, rumble_op) are
 // later 12.x builds' and aren't in 12.00's paks; the Operations' two (12.21) end the table.
+// Operation: Knockout's test and tournament copies (#627), which no LTM of events/ltms.js serves: with the Squads' tile a host who runs
+// one by name doesn't get the art of 14.10's Marvel Knockout. 12.21 is the first build with a Knockout.
+const knockoutBuild = 12353830;
+const knockoutCopies = ["Cobalt_Squads_P_Respawn_2", "Cobalt_Squads_P_Respawn_4", "Cobalt_Squads_P_Respawn_8", "Cobalt_Squads_P_Respawn_Playtest",
+  "Showdown_Cobalt_Squads_P_Respawn"];
 const sameTile = (tile, ...names) => Object.fromEntries(names.map((name) => [`Playlist_${name}`, tile]));
 const zoneWarsTile = (colour) => `${tiles}/10BR_ZoneWars_In-Game_ModeTile${colour}`;
 const blitzSeason11Tile = `${tiles}/11BR_In-Game_LTM_Blitz_Masked_ModeTile-1024x512-ca1788d0b956e789da358481747272e1bb64c710.jpg`;
@@ -537,7 +542,8 @@ const epicPlaylistImagesFrom1200 = {
   // (fetched 2026-12-10: 200, image/jpeg, 134,735 and 51,249 bytes, each hash in its name the file's SHA-1). Only 12.21 serves them.
   Playlist_Rumble_Op: `${tiles}/DropZone-1024x512-22ae7474a6c8bdf181e6cee1c546b341b4438fd9.jpg`,
   // 12.40's Knockout Duos (#591): the page names the Squads alone, so the Duos have their tile.
-  ...sameTile(`${tiles}/12BR_Knockout_PlaylistTile-1024x512-455f3aa88d1c74b606b17f84852a4c1bbd82eedb.jpg`, "Cobalt_Squads_P_Respawn", "Cobalt_Duos_P_Respawn")
+  ...sameTile(`${tiles}/12BR_Knockout_PlaylistTile-1024x512-455f3aa88d1c74b606b17f84852a4c1bbd82eedb.jpg`, "Cobalt_Squads_P_Respawn", "Cobalt_Duos_P_Respawn",
+    ...knockoutCopies)
 };
 // Modes of 10.00 to 11.50 with no tile on Epic's pages of their own days (#591) have the one 12.00's page gives the same playlist: One
 // Shot's Duos (11.31's Winterfest) and 10.40's featured Creative islands. An island's playlists of another size, which no page names, have its tile.
@@ -1057,7 +1063,8 @@ export function playlistImagesFor(changelist, custom = {}, origin = undefined) {
 // display_name and description where its page gave them).
 export function playlistInformationFor(changelist, custom = {}, origin = undefined) {
   if (!readsPlaylistInformation(changelist)) return undefined;
-  const playlists = playlistImageModes(changelist)
+  const playlists = [...playlistImageModes(changelist),
+    ...(changelistOf(changelist) >= knockoutBuild ? knockoutCopies.map((name) => ({ playlistName: `Playlist_${name}` })) : [])]
     .map(({ playlistName }) => ({ image: playlistImageOf(playlistName, custom, origin, changelist), playlist_name: playlistName,
       ...playlistTextsOf(playlistName, changelist),
       ...(violatorOf(playlistName, changelist) ? { violator: violatorOf(playlistName, changelist) } : {}),
