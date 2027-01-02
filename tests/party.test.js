@@ -732,6 +732,17 @@ test("CoreV2 #1247: a party update's log line has field names, states, playlists
   assert.equal(describeUpdate({ what: "Member", leader: false, members: 2, revision: 1, updated: {}, deleted: [] }), null);
 });
 
+test("a member's readiness is logged from 16.20's own fields and from 16.30's LobbyState alike", () => {
+  const line = (updated) => describeUpdate({ what: "Member", leader: true, members: 2, revision: 1, sentRevision: 1, updated, deleted: [] });
+  const json = (name, value) => ({ [`Default:${name}_j`]: JSON.stringify({ [name]: value }) });
+  const told = "; gamereadiness Ready, haspreloadedathena true";
+  assert.ok(line({ "Default:GameReadiness_s": "Ready", "Default:HasPreloadedAthena_b": "true", "Default:MatchmakingLevel_U": "5" }).endsWith(told));
+  // FFortPartyMemberRepData of 16.30 (CL-16163563, its mappings) has LobbyState, CampaignInfo and PlatformData round the same fields.
+  const grouped = line({ ...json("LobbyState", { inGameReadyCheckStatus: "None", gameReadiness: "Ready", hiddenMatchmakingDelayMax: 0, hasPreloadedAthena: true }),
+    ...json("CampaignInfo", { matchmakingLevel: 5, zoneInstanceId: "secret-zone" }), ...json("PlatformData", { uniqueId: "secret-id", sessionId: "secret-session" }) });
+  assert.ok(grouped.endsWith(told) && !grouped.includes("secret"), grouped);
+});
+
 test("CoreV2 #1247: one log line per party or member update, none for an empty one", async () => {
   const backend = await startBackend();
   try {

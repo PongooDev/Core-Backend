@@ -141,7 +141,8 @@ function applyMeta(meta, { update, delete: removed }) {
 
 // The log line of a party or member update (CoreV2 #1247: a member stayed behind when the captain's client never sent the
 // update its matchmaking starts on, and the log didn't say what an update held). Field names, and values only of the
-// fields below (14.60's FFortPartyRepData, FFortPartyMatchmakingInfo and FFortPartyMemberRepData), and only a state, a playlist or
+// fields below (14.60's FFortPartyRepData, FFortPartyMatchmakingInfo and FFortPartyMemberRepData; 16.30's has the member's in LobbyState,
+// CampaignInfo and PlatformData, found by name at any depth), and only a state, a playlist or
 // a number: never an id, a name, a key or an address. The session's id is only "set" or "empty".
 const loggedValues = new Set(["partystate", "matchmakingstate", "matchmakingresult", "playlistname", "playlistrevision", "buildid",
   "hotfixversion", "partyisjoinedinprogress", "allowjoininprogress", "athenasquadfill", "lobbyconnectionstarted",
