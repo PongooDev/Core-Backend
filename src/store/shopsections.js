@@ -64,7 +64,7 @@ function sectionOf(storefront, offer) {
 // named after. The tile of an offer without one shows the item itself; a bundle without its own (Master Chief's, #604) has its outfit's.
 const newDisplayAssets = JSON.parse(readFileSync(new URL("./newdisplayassets.json", import.meta.url), "utf8"));
 const outfitOf = (offer) => (offer.itemGrants ?? offer.bundleItems).map((item) => item.templateId ?? item.item?.templateId ?? item).find((id) => /^AthenaCharacter:/i.test(id));
-// "from": the pictures a later build added (15.20's 56, 15.30's 72, 15.50's 78, 16.00's 33, 16.10's 73, 16.20's 72, 16.30's 60), which an earlier one doesn't have.
+// "from": the pictures a later build added (15.20's 56, 15.30's 72, 15.50's 78, 16.00's 33, 16.10's 73, 16.20's 72, 16.30's 60, 16.40's 71), which an earlier one doesn't have.
 const picturesFrom = new Map(Object.entries(newDisplayAssets.from ?? {}).flatMap(([build, names]) => names.map((name) => [name, Number(build)])));
 function newDisplayAssetOf(offer) {
   const old = (offer.displayAssetPath ?? "").split(".").pop().toLowerCase();

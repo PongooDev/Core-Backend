@@ -65,6 +65,7 @@ export const seasons = {
     gearOf: {
       "AthenaDance:eid_buffcatcomic_ev4hk": ["AthenaCharacter:cid_a_072_athena_commando_m_buffcatcomic_xg5xc"],
       "AthenaPickaxe:pickaxe_id_591_dinocollectorfemale1h": ["AthenaCharacter:cid_a_076_athena_commando_f_dinocollector"],
+      "AthenaDance:eid_broccoli_pziiw": ["AthenaCharacter:cid_a_092_athena_commando_m_broccoli_pr297"],
       "AthenaDance:emoji_s14_elastic_disguise": ["AthenaCharacter:cid_864_athena_commando_f_elastic_e"],
       "AthenaDance:emoji_s14_elastic_fly": ["AthenaCharacter:cid_860_athena_commando_f_elastic"],
       "AthenaDance:emoji_s14_elastic_flask": ["AthenaCharacter:cid_862_athena_commando_f_elastic_c"],
@@ -175,7 +176,12 @@ export const prices = {
   // 16.30's Toon Meowscles, Gia and Batman Zero's axe (their wiki pages).
   "AthenaCharacter:cid_a_072_athena_commando_m_buffcatcomic_xg5xc": 1400,
   "AthenaCharacter:cid_a_076_athena_commando_f_dinocollector": 1600,
-  "AthenaPickaxe:pickaxe_id_589_cavernmale_9u0a8": 800
+  "AthenaPickaxe:pickaxe_id_589_cavernmale_9u0a8": 800,
+  // 16.40's Beast Boy, Catwoman Zero and Orelia (progameguides.com and the news of the day).
+  "AthenaCharacter:cid_a_092_athena_commando_m_broccoli_pr297": 1800,
+  "AthenaPickaxe:pickaxe_id_597_broccolimale_gmz6w": 800,
+  "AthenaPickaxe:pickaxe_id_599_cavernfemale": 800,
+  "AthenaCharacter:cid_a_057_athena_commando_f_thegoldenskeleton": 1500
 };
 // Items the pages list beside the outfit they came with, not sold on their own: Captain America's shield, his pickaxe too.
 export const comesWith = {
