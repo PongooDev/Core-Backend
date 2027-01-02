@@ -161,6 +161,10 @@ import { populatePrerolledOffers } from "../../../store/preroll.js";
 //   DeleteCosmeticLoadout's leaveNullSlot and SetCosmeticLockerSlot's optLockerUseCountOverride, all answered (CosmeticLocker.js,
 //   profiles/cosmeticlocker.js). AddToCollection gains underlyingType and seenState there and still has no sender (only
 //   0x...7CC51F00 and 0x...7CC51F20 reference the two FNames).
+//   16.30 (CL-16163563) renames UFortMcpProfileAthena's ExchangeBattleStarsForBattlePassOffer, ExchangeGameCurrencyForBattlePassOffer there, and its offers take a
+//   currency of their own (FAthenaBattlePassOfferPriceRow). Neither build sends it: Season 16's pass has levels, and no season data or price table of 16.30's has an offer.
+//   CompletePlayerSurvey as in 12.10: 16.30's survey questions are SingleChoice, MultipleChoice and Rating (before: MultipleChoice, MultipleSelection, FreeFormText), which
+//   matters once Core's content has one.
 // Each is told "Unknown command" (errors.com.epicgames.fortnite.operation_not_found, HTTP 400) and logged with the
 // build's unknown requests, as before.
 export const clientCommands = {

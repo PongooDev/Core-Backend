@@ -121,6 +121,8 @@ test("a 16.30 client logs in on a fresh backend, and the Spire quests go on to R
     const { request, mcp } = clientOf(login.token);
     for (const path of [`/fortnite/api/v2/versioncheck/Windows?version=${encodeURIComponent(`++Fortnite+Release-16.30-CL-${v1630}-Windows`)}`, "/fortnite/api/calendar/v1/timeline",
       "/fortnite/api/storefront/v2/catalog", "/content/api/pages/fortnite-game", "/fortnite/api/game/v2/world/info"]) assert.equal((await request("GET", path)).status, 200, path);
+    // Its player surveys have other question types than 16.20's: Core's pages and the profile that keeps the answers hold none.
+    for (const text of [JSON.stringify((await request("GET", "/content/api/pages/fortnite-game")).body), JSON.stringify((await mcp("QueryProfile", "common_core")).body)]) assert.ok(text.length > 1000 && !/survey/i.test(text));
     for (const profile of ["common_core", "creative", "theater0"]) assert.equal((await mcp("QueryProfile", profile)).status, 200, profile);
     const itemsOf = async (profile) => Object.values((await mcp("ClientQuestLogin", profile)).body.profileChanges[0].profile.items);
     await itemsOf("athena");
