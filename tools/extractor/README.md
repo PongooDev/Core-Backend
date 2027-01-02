@@ -67,7 +67,10 @@ Item template ids are resolved with the build's own asset manager rules (`Primar
 - `creativeassets.json`: what a host's own item in Creative (src/events/creativeownitems.js) is looked up in beside `items.json`, by
   the asset registry's primary asset types and DefaultGame.ini's scanned folders: the AthenaGadgets, the Consumables, the item that
   places each playset, the ammunition, traps, weapons and world items of a class `items.json` leaves out, and as Unknown
-  `items.json`'s items of another or no type and the items outside the scanned folders; {} on a build without CreativeItemDefList. The files of 11.11 to
+  `items.json`'s items of another or no type and the items outside the scanned folders, a plugin's too (a folder scanned for another
+  type doesn't count: Bodyguard's two pistols); LeftOut: the vehicles and the items of the plugins that are left out; {} on a build
+  without CreativeItemDefList. A file with LeftOut has every name of the build's asset registry a player can carry or place, to
+  add or to refuse; only 16.00 on have it, the others may miss names. The files of 11.11 to
   16.00 were made beside the extractor: 15.21's, 15.50's and 16.00's asset registries, and for 13.00 on each build's file list (13.40 and
   14.10 to 14.30 from the builds around them; 11.11 to 12.61 have only the Consumables of `items.json`).
 - `xprates.json`: what a match's score is worth in Commander XP, DefaultGameData's ScoreToXPLinearRate and LinearEnd

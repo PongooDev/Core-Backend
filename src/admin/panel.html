@@ -13540,8 +13540,8 @@ Each starts active; quests the account already has are left as they are.`, {
               prop: "A single prop can't go in this menu. Add its gallery instead (PID_...).",
               cosmetic: "This is a cosmetic. Only items a player carries or places can go in this menu.",
               leftOut: "Core leaves this one out: it is vaulted, or not something a player carries.",
-              unscanned: "The game's files have it, but the game can't find it by name, so it would show as nothing."
-            }[item.reason] ?? "No version from 11.11 on has an item with this name. Check the spelling." }));
+              unscanned: `The files of ${item.files} have it, but the game itself can't find it by its name there, so nothing would show in Creative.`
+            }[item.reason] ?? `Core doesn't know an item with this name. Check the spelling. Its lists are complete for ${item.whole}, but may miss some items of other versions.` }));
           }
           return el("div", { style: "display:flex; flex-wrap:wrap; gap:6px 12px; align-items:center; padding:8px 0; border-top:1px solid var(--line);" },
             el("span", { class: "mono", style: "flex:1 1 240px; overflow-wrap:anywhere;", text: name }),

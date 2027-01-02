@@ -20,7 +20,14 @@ import { ammoRow, isCarried, pluginItems } from "./creativeweapons.js";
 // 16.30 (CL-16163563) has no such items left: its rows name the playsets themselves (Playset:PID_), PlaysetItems here.
 // The other game feature plugins' own are creativeweapons.js pluginItems. Single props (PPID_, FortPlaysetPropItemDefinition) are left out:
 // they are no FortWorldItemDefinition, and the gameserver's ServerGiveCreativeItem gives nothing else.
-const itemKinds = ["Weapon", "Trap", "Ammo", "WorldItem"];
+// Every FortWorldItemDefinition's type a player can carry, so that a name of the files is taken or its refusal explained (#621; Save the
+// World's hero gadgets, what a gadget places, keycards, crafting materials). Of 16.00 to 16.30 (with LeftOut) the whole cooked asset registry was read;
+// earlier builds' lists may miss a name. MultiItem is 16.30's Unstable Bow. 🟡 No Gadget, Deco or Ingredient was tried in a game.
+// The asset manager takes only assets of the scanned type itself (UAssetManager::ScanPathsForPrimaryAssets, 🟡 by the engine's source), so the plugin Bodyguard's
+// two pistols are in Unknown: its GameFeatureData names their folder for WeaponRanged, and they are of the type Weapon (🟡 15.50's by
+// the reporter's files and 16.10's GameFeatureData). LeftOut: vehicles, and the items of the plugins the extractor leaves out.
+const itemKinds = ["Weapon", "Trap", "Ammo", "WorldItem", "Deco", "Gadget", "Ingredient"];
+const pluginKinds = [...itemKinds, "MultiItem"];
 const assets = perBuild((read) => {
   const data = read("creativeassets", {});
   const named = (names = []) => new Map(names.map((name) => [name.toLowerCase(), name]));
@@ -29,12 +36,13 @@ const assets = perBuild((read) => {
   return data.Consumable && {
     AthenaGadget: named([...(data.AthenaGadget ?? []), ...ofPlugins("AthenaGadget")]),
     Consumable: named([...data.Consumable, ...ofPlugins("Consumable"), ...Object.values(data.Playsets ?? {})]),
-    plugins: new Map(plugins.filter(({ type }) => itemKinds.includes(type)).map((item) => [item.name.toLowerCase(), item])),
+    plugins: new Map(plugins.filter(({ type }) => pluginKinds.includes(type)).map((item) => [item.name.toLowerCase(), item])),
     scanned: new Map(itemKinds.flatMap((type) => (data[type] ?? []).map((name) => [name.toLowerCase(), { type, name }]))),
     placed: new Map(Object.entries(data.Playsets ?? {}).map(([playset, name]) => [name.toLowerCase(), playset])),
     playsets: new Map(Object.entries(data.Playsets ?? {}).map(([playset, name]) => [playset.toLowerCase(), name])),
     playsetItems: named(data.PlaysetItems),
-    unknown: new Set(data.Unknown ?? [])
+    unknown: new Set(data.Unknown ?? []),
+    leftOut: data.LeftOut && new Set(data.LeftOut)
   };
 });
 
@@ -80,9 +88,10 @@ export function ownItem(text, rows) {
   const item = getItem(`${type}:${id}`);
   if (type === "Weapon") return { type, category: isCarried(id, item) ? "Consumables" : "Weapons", name: id, count: 1 };
   if (type === "Trap") return { type, category: "Devices", name: id, count: 5 };
+  if (type === "Deco" || type === "Gadget") return { type, category: "Consumables", name: id, count: 1 };
   // As many as the build's rows of ammunition and of materials give, and no more than a stack.
   const alike = Object.values(rows).find(({ ItemPrimaryAssetId: { PrimaryAssetType, PrimaryAssetName } }) => (type === "Ammo"
-    ? PrimaryAssetName.toLowerCase() === ammoRow(id) : item.class === "FortResourceItemDefinition" && PrimaryAssetType.Name === "WorldItem"));
+    ? PrimaryAssetName.toLowerCase() === ammoRow(id) : ["FortResourceItemDefinition", "FortIngredientItemDefinition"].includes(item.class) && PrimaryAssetType.Name === "WorldItem"));
   return { type, category: "Consumables", name: id, count: Math.max(1, Math.min(alike?.Count ?? 1, item.maxStackSize ?? 1)) };
 }
 
@@ -93,6 +102,8 @@ async function readVersions() {
   const byName = new Map();
   const listed = new Map();
   const unscanned = new Map();
+  const leftOut = new Set();
+  const whole = new Set();
   const builds = [];
   const add = (to, name, at) => {
     const id = name.toLowerCase();
@@ -113,6 +124,8 @@ async function readVersions() {
       if (itemKinds.includes(kind) && !known.unknown.has(name.toLowerCase())) add(byName, name, at);
     }
     for (const id of known.unknown) add(unscanned, id, at);
+    if (known.leftOut) whole.add(at);
+    for (const id of known.leftOut ?? []) leftOut.add(id);
     for (const names of [known.AthenaGadget, known.Consumable, known.playsets, known.playsetItems, known.plugins, known.scanned]) for (const id of names.keys()) add(byName, id, at);
     const shown = new Set(Object.values(rows).filter(({ bIncluded }) => bIncluded).map(({ ItemPrimaryAssetId }) => ItemPrimaryAssetId.PrimaryAssetName.toLowerCase()));
     // An included row the menu hides all the same is the host's to add (creativebeta.js).
@@ -120,7 +133,7 @@ async function readVersions() {
     for (const id of shown) add(listed, id, at);
     for (const [playset, name] of known.playsets) if (shown.has(name.toLowerCase())) add(listed, playset, at);
   }
-  return { byName, listed, unscanned, builds };
+  return { byName, listed, unscanned, leftOut, whole, builds };
 }
 
 // "11.11, 13.00 – 16.00": neighbours in the list of supported versions as one range.
@@ -133,27 +146,30 @@ function ranges(at, builds) {
   return groups.map((group) => (group.length === 1 ? builds[group[0]] : `${builds[group[0]]} – ${builds[group.at(-1)]}`)).join(", ");
 }
 
-// Why no version can add a name: a single prop, something of the locker, a plugin's item pluginItems leaves out, an item the files
-// have but the game can't find by its id, or a name no version has.
-function reasonOf(id, unscanned) {
+// Why no version can add a name: a single prop, something of the locker, a vehicle or an item of a plugin that is left out, an item the
+// files have but the game can't find by its id, or a name in none of the lists.
+function reasonOf(id, unscanned, leftOut) {
   if (id.startsWith("ppid_")) return "prop";
   if (/^(cid|bid|eid|lsid|glider|pickaxe|trails|musicpack|spid|wrap)_/.test(id)) return "cosmetic";
-  if (/^wid_(unclebrolly|eventmode)/.test(id)) return "leftOut";
+  if (leftOut.has(id)) return "leftOut";
   return unscanned.has(id) ? "unscanned" : "unknown";
 }
 
-// [{ name, versions, listed, reason }]: the versions it is added on, and those whose Creative lists it anyway, "" for none; reason only
-// for a name that has neither.
+// [{ name, versions, listed, reason, files, whole }]: the versions it is added on, and those whose Creative lists it anyway, "" for none;
+// reason only for a name that has neither, with the versions whose files have it (unscanned) or whose lists are whole (unknown).
 export async function ownItemVersions(names) {
   versions ??= readVersions().catch((error) => {
     versions = null;
     throw error;
   });
-  const { byName, listed, unscanned, builds } = await versions;
+  const { byName, listed, unscanned, leftOut, whole, builds } = await versions;
   return names.map((name) => {
     const id = name.toLowerCase();
     const already = listed.get(id) ?? new Set();
     const added = [...(byName.get(id) ?? [])].filter((at) => !already.has(at));
-    return { name, versions: ranges(added, builds), listed: ranges(already, builds), ...(added.length || already.size ? {} : { reason: reasonOf(id, unscanned) }) };
+    const where = { name, versions: ranges(added, builds), listed: ranges(already, builds) };
+    if (added.length || already.size) return where;
+    const reason = reasonOf(id, unscanned, leftOut);
+    return { ...where, reason, ...(reason === "unscanned" ? { files: ranges(unscanned.get(id), builds) } : reason === "unknown" ? { whole: ranges(whole, builds) } : {}) };
   });
 }

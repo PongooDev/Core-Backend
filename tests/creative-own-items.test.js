@@ -109,7 +109,7 @@ test("an item of a class items.json leaves out is added, and one outside the sca
   assert.deepEqual(added("13498980", names), []);
   assert.deepEqual(await ownItemVersions([names[0], names[2]]), [
     { name: names[0], versions: "13.00 – 16.30", listed: "" },
-    { name: names[2], versions: "", listed: "", reason: "unscanned" }]);
+    { name: names[2], versions: "", listed: "", reason: "unscanned", files: "13.00 – 16.30" }]);
 });
 
 test("the panel is told the versions of each name", async () => {
@@ -117,7 +117,7 @@ test("the panel is told the versions of each name", async () => {
     { name: "WID_Athena_Galileo_Lobster_Limo", versions: "12.50", listed: "" },
     { name: "AGID_SpookyMist", versions: "13.00 – 16.30", listed: "" },
     { name: "AGID_Sword", versions: "", listed: "11.11, 11.40 – 16.30" },
-    { name: "WID_Boss_Midass", versions: "", listed: "", reason: "unknown" },
+    { name: "WID_Boss_Midass", versions: "", listed: "", reason: "unknown", whole: "16.00 – 16.30" },
     { name: "PPID_Prop_Fence", versions: "", listed: "", reason: "prop" }]);
   assert.deepEqual(await ownItemVersions(["WID_HighTower_Vertigo_Punch_CoreBR", "wid_hightower_wasabi_claws_corebr", "AGID_HighTower_Tapas_SkyStrike", "WID_UncleBrolly", "CID_028_Athena_Commando_F"]), [
     { name: "WID_HighTower_Vertigo_Punch_CoreBR", versions: "14.60", listed: "" },
@@ -246,5 +246,43 @@ test("the Matchmaking Portal's permission is in the creative profile while it is
     assert.deepEqual(await permissions("15.10-CL-15014719"), []);
   } finally {
     await backend.close();
+  }
+});
+
+// #621: names of the files the box called unknown.
+test("an item the files have and the game can't find is refused with the versions that have it", async () => {
+  const pistols = ["Bodyguard_WID_Pistol_SixShooter", "Bodyguard_WID_Pistol_HandCannon_Athena_SR_Ore_T03"];
+  for (const build of ["15526472", "15913292", "16163563"]) assert.deepEqual(added(build, pistols), [], build);
+  assert.deepEqual(await ownItemVersions([...pistols, "AGID_LeadAlloy_SkinSwap1", "Ingredient_RepairParts1"]), [
+    ...pistols.map((name) => ({ name, versions: "", listed: "", reason: "unscanned", files: "15.50, 16.10, 16.30" })),
+    { name: "AGID_LeadAlloy_SkinSwap1", versions: "", listed: "", reason: "unscanned", files: "16.30" },
+    { name: "Ingredient_RepairParts1", versions: "", listed: "", reason: "unscanned", files: "16.00 – 16.30" }]);
+  assert.deepEqual((await ownItemVersions(["VID_Valet_BasicCar_Vehicle", "WID_EventMode_Activator", "WID_UncleBrolly_VR"])).map(({ reason }) => reason), ["leftOut", "leftOut", "leftOut"]);
+});
+
+test("keycards, gadgets, crafting materials and the Unstable Bow are added", async () => {
+  const names = ["D_Athena_Keycard_Yacht", "G_Commando_WarCry", "Ingredient_Bacon", "AGID_Ghost", "WMID_Athena_UnstableBow"];
+  const always = [["Deco", "d_athena_keycard_yacht", "Consumables", 1, true], ["Gadget", "g_commando_warcry", "Consumables", 1, true], ["Ingredient", "ingredient_bacon", "Consumables", 500, true]];
+  const ghost = ["Gadget", "AGID_Ghost", "Consumables", 1, true];
+  assert.deepEqual(added("15526472", names).map(shape), always);
+  for (const build of ["15685441", "15913292", "15987165"]) assert.deepEqual(added(build, names).map(shape), [...always, ghost], build);
+  assert.deepEqual(added("16163563", names).map(shape), [...always, ghost, ["MultiItem", "WMID_Athena_UnstableBow", "Weapons", 1, true]]);
+  assert.deepEqual(await ownItemVersions(["WMID_Athena_UnstableBow"]), [{ name: "WMID_Athena_UnstableBow", versions: "16.30", listed: "" }]);
+  // The switch keeps its own choice.
+  configureCreativeWeapons(true);
+  try {
+    assert.equal(shownRows("16163563", "WMID_Athena_UnstableBow"), 0);
+  } finally {
+    configureCreativeWeapons(false);
+  }
+});
+
+test("no list holds a name twice, as one to add and one to refuse", () => {
+  for (const build of dataBuilds.filter((id) => overlay(id, "creativeassets")?.LeftOut)) {
+    const { Unknown, LeftOut, Plugins, Playsets, ...kinds } = overlay(build, "creativeassets");
+    const refused = new Set([...Unknown, ...LeftOut]);
+    assert.equal(refused.size, Unknown.length + LeftOut.length, build);
+    const taken = [...Object.values(kinds), ...Object.values(Plugins).flatMap(Object.values), Object.values(Playsets)].flat();
+    assert.deepEqual(taken.filter((name) => refused.has(name.toLowerCase())), [], build);
   }
 });

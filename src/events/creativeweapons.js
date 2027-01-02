@@ -103,7 +103,7 @@ export const unlistedAmmo = () => saveTheWorldAmmo.filter(({ name }) => getItem(
 // Crisis Finale's WID_Yogurt_PortalDevice, which only acts on that event's portals (BP_PortalCloser): for a host's own list, not the switch.
 const arrows = 12; // AthenaAmmoDataArrows' DropCount.
 export const pluginItems = perBuild((read) => Object.entries(read("creativeassets", {}).Plugins ?? {}).flatMap(([plugin, types]) => Object.entries(types)
-  .flatMap(([type, names]) => names.map((name) => ({ plugin, type, category: type === "Weapon" ? "Weapons" : "Consumables", name, count: type === "Ammo" ? arrows : 1 })))));
+  .flatMap(([type, names]) => names.map((name) => ({ plugin, type, category: type === "Weapon" || type === "MultiItem" ? "Weapons" : "Consumables", name, count: type === "Ammo" ? arrows : 1 })))));
 
 // Those a Battle Royale player finds. HighTower's others are Marvel Knockout's copies of the powers, for its own loadouts.
 const found = {
