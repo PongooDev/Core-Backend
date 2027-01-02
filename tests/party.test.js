@@ -157,6 +157,42 @@ test("9.10's pings: a ping reaches the one pinged and the summary, who joins the
   }
 });
 
+test("16.30's Request to Join: the one asked hears of it, a second one renews it, and its time runs out", async () => {
+  const backend = await startBackend();
+  try {
+    const one = await player(backend.port, "IntentLeader");
+    const two = await player(backend.port, "IntentGuest");
+    const ask = (to, from, token, version = "16.30-CL-16163563") => send({ host: "127.0.0.1", port: backend.port, method: "POST", path: `${base}/members/${to}/intentions/${from}`,
+      headers: { "User-Agent": `Fortnite/++Fortnite+Release-${version} Windows/10.0.19041.1.256.64bit`, Authorization: `bearer ${token}`, "Content-Type": "application/json" } }, "{}");
+    assert.equal((await ask(one.accountId, two.accountId, two.token)).status, 404, "no party to ask for");
+    const body = createBody(one.jid, "IntentLeader");
+    body.config = { ...body.config, joinability: "INVITE_ONLY", intention_ttl: 1 };
+    const party = (await post(backend.port, `${base}/parties`, one.token, body)).body;
+    const other = await userLogin(backend.port, "IntentOther");
+    assert.equal((await ask(one.accountId, two.accountId, other.token)).status, 403, "nobody asks for another");
+    const older = await ask(one.accountId, two.accountId, two.token, "16.20-CL-15987165");
+    assert.equal(older.status, 404);
+    assert.equal(older.body.errorCode, (await post(backend.port, `${base}/members/nothing/here`, two.token, {})).body.errorCode, "16.20 has no such route");
+    const asked = await ask(one.accountId, two.accountId, two.token);
+    assert.equal(asked.status, 200);
+    assert.deepEqual([asked.body.requester_id, asked.body.requester_dn, asked.body.requestee_id], [two.accountId, "IntentGuest", one.accountId]);
+    const heard = await notification(one.client, "INITIAL_INTENTION");
+    assert.deepEqual([heard.requester_id, heard.requester_dn, heard.party_id, heard.ns], [two.accountId, "IntentGuest", party.id, "Fortnite"]);
+    const again = await ask(one.accountId, two.accountId, two.token);
+    assert.ok(Date.parse(again.body.expires_at) >= Date.parse(asked.body.expires_at));
+    assert.equal((await notification(one.client, "INTENTION_EXPIRED")).sent_at, again.body.sent_at, "the renewed one's end, once");
+    // Asking lets nobody in by itself: the leader's invite does.
+    const join = () => post(backend.port, `${base}/parties/${party.id}/members/${two.accountId}/join`, two.token, { connection: { id: two.jid, meta: {} }, meta: {} });
+    assert.equal((await join()).status, 403);
+    assert.equal((await post(backend.port, `${base}/parties/${party.id}/invites/${two.accountId}`, one.token, {})).status, 204);
+    assert.equal((await join()).status, 200);
+    one.client.close();
+    two.client.close();
+  } finally {
+    backend.close();
+  }
+});
+
 test("the undelivered count is the user's waiting pings and invites, and drops as they are dismissed", async () => {
   const backend = await startBackend();
   try {

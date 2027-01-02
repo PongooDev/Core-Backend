@@ -35,6 +35,14 @@ import { accountUri, channelUri, describeToken } from "../../vivox/tokens.js";
 // pings sent to a player. The token's account is the pinger when it creates one, and the joiner when it joins from one:
 // either of the URL's two accounts, the other being the one pinged or the pinger.
 //
+// Intentions (16.30, CL-16163563; not in 16.20's exe): Request to Join, a player asking to be let into another's party. SendIntention
+// (PartyIntentions, the strings at 0x7907A10 to 0x7907CF0 of the dump file) is POST .../members/{accountId}/intentions/{fromAccountId}, and
+// FIntentionInfo has requester_id, requester_dn, requester_pl, requester_pl_dn, requestee_id, meta, sent_at and expires_at. The one asked
+// hears INITIAL_INTENTION, and INTENTION_EXPIRED or INTENTION_CANCELLED once it is over (0x7915300); a second one renews the first's time
+// ("already exists. Updating expiry", 0x790F7C0). The answer to one is an ordinary invite, or nothing. It stands for the party config's
+// intention_ttl seconds. 🟡 From the strings alone, by the pings' pattern: the POST, that the token's account is the requester, whichever of the URL's two it is, and
+// that the one asked hears of its end.
+//
 // Voice (9.21, CL-6922310, addresses from the image base; not in 9.20 or 9.10): with [VoiceChatManager]
 // bObtainJoinTokenFromPartyService, the VoiceChatManager's party channel join (0x711F70, beside createJoinToken's
 // 0x7116C0) asks the party system for its Vivox join token instead of the MCP's createJoinToken:
@@ -102,6 +110,9 @@ const maxSentInvites = 200;
 // The first exe read with INVITE_DECLINED and INVITE_CANCELLED: 9.41 (CL-7609292); 8.51's has neither.
 const inviteDeclinedBuild = 7609292;
 const maxSentPings = 200;
+const maxSentIntentions = 50;
+// The first exe with the intentions route (16.20, CL-15987165, has neither it nor its notifications); an older build gets the unknown route.
+const intentionsBuild = 16163563;
 // An invite's life in seconds, a day at most. The builds send none (8.30's request), so it is nearly always the default below.
 const maxInviteTtl = 24 * 3600;
 const defaultConfig = { type: "DEFAULT", joinability: "OPEN", discoverability: "ALL", sub_type: "default", max_size: 16,
@@ -701,6 +712,43 @@ export function partyRoutes({ tokens, accounts, xmpp, vivox, parties = createPar
     if (self === accountId) return { self, other: fromAccountId };
     return null;
   };
+
+  // An intention's other account gets the notice; the requester is the token's account.
+  const intentions = new Map(); // "requestee requester" -> {intention, timer}
+  function endIntention(namespace, key, type) {
+    const held = intentions.get(key);
+    if (!held) return;
+    clearTimeout(held.timer);
+    intentions.delete(key);
+    if (type) xmpp?.notifyRaw?.(held.intention.requestee_id, { type: notificationType(type), sent: now(), ns: namespace, ...held.intention });
+  }
+
+  const intentionsServed = (req, res, next) => (Number(getBuild(req)) >= intentionsBuild ? next() : next("route"));
+  router.post(`${base}/members/:accountId/intentions/:fromAccountId`, intentionsServed, auth, (req, res) => {
+    const { namespace } = req.params;
+    const pair = pingPair(req);
+    const accountId = pair?.other;
+    const fromAccountId = pair?.self;
+    if (!pair || accountId === fromAccountId) return partyError(res, 403, "not_authorized", "This token cannot act for that account");
+    if (!isAccount(accountId)) return noAccount(res, accountId);
+    const party = parties.of(accountId);
+    if (!party) return partyError(res, 404, "user_has_no_party", `${accountId} has no party to join`, [accountId]);
+    const key = `${accountId} ${fromAccountId}`;
+    if (!intentions.has(key) && [...intentions.values()].filter(({ intention }) => intention.requester_id === fromAccountId).length >= maxSentIntentions) return tooMany(res, "requests to join");
+    endIntention(namespace, key);
+    const ttlMs = Math.min(Math.max(Number(party.config.intention_ttl) || defaultConfig.intention_ttl, 1) * 1000, maxTimerMs);
+    const at = new Date();
+    const meta = cleanMeta(req.body?.meta ?? req.body);
+    const own = parties.of(fromAccountId);
+    const platform = own ? memberOf(own, fromAccountId).connections.at(-1)?.meta?.["urn:epic:conn:platform_s"] ?? "" : "";
+    const intention = { requester_id: fromAccountId, requester_dn: displayName(fromAccountId), requester_pl: platform, requester_pl_dn: displayName(fromAccountId),
+      requestee_id: accountId, meta, sent_at: at.toISOString(), expires_at: new Date(at.getTime() + ttlMs).toISOString() };
+    const timer = setTimeout(() => endIntention(namespace, key, "INTENTION_EXPIRED"), ttlMs);
+    timer.unref?.();
+    intentions.set(key, { intention, timer });
+    xmpp?.notifyRaw?.(accountId, { type: notificationType("INITIAL_INTENTION"), sent: intention.sent_at, ns: namespace, party_id: party.id, ...intention });
+    res.json(intention);
+  });
 
   function sendPing(namespace, from, to, body) {
     const at = new Date();
