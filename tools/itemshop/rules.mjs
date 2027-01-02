@@ -63,6 +63,8 @@ export const seasons = {
   16: { start: "2021-03-16", end: "2021-06-07", epicBundles: true, specialOffers: true, pricesLast: true, corrected: ["2021-03-23"],
     // Its pages list what came with another item beside it, as an item of its own: what each came with, by the items' wiki pages.
     gearOf: {
+      "AthenaDance:eid_buffcatcomic_ev4hk": ["AthenaCharacter:cid_a_072_athena_commando_m_buffcatcomic_xg5xc"],
+      "AthenaPickaxe:pickaxe_id_591_dinocollectorfemale1h": ["AthenaCharacter:cid_a_076_athena_commando_f_dinocollector"],
       "AthenaDance:emoji_s14_elastic_disguise": ["AthenaCharacter:cid_864_athena_commando_f_elastic_e"],
       "AthenaDance:emoji_s14_elastic_fly": ["AthenaCharacter:cid_860_athena_commando_f_elastic"],
       "AthenaDance:emoji_s14_elastic_flask": ["AthenaCharacter:cid_862_athena_commando_f_elastic_c"],
@@ -92,6 +94,8 @@ export const seasons = {
 // Cosmetics whose names in the build's data are placeholders (Set_0n_*) or another's, by the asset the item's wiki page
 // names: "<template type>|<name on the page>".
 export const names = {
+  // 16.30's Toon Meowscles music, "Toon-A Tunes" in its data.
+  "AthenaMusicPack|Drop In": "AthenaMusicPack:musicpack_084_buffcatcomic_5jc9y",
   // 10.31's Fortnite X Batman.
   "AthenaCharacter|Catwoman Comic Book Outfit": "AthenaCharacter:cid_530_athena_commando_f_blackmonday_1bv6j",
   "AthenaPickaxe|Cat's Claws": "AthenaPickaxe:pickaxe_id_276_blackmondayfemale1h_1v4he",
@@ -167,7 +171,11 @@ export const prices = {
   // Aloy's (their wiki pages).
   "AthenaPickaxe:pickaxe_id_581_alchemy_hkas0": 800,
   "AthenaDance:eid_alchemy_bzws8": 300,
-  "AthenaItemWrap:wrap_348_alchemy_fya4i": 500
+  "AthenaItemWrap:wrap_348_alchemy_fya4i": 500,
+  // 16.30's Toon Meowscles, Gia and Batman Zero's axe (their wiki pages).
+  "AthenaCharacter:cid_a_072_athena_commando_m_buffcatcomic_xg5xc": 1400,
+  "AthenaCharacter:cid_a_076_athena_commando_f_dinocollector": 1600,
+  "AthenaPickaxe:pickaxe_id_589_cavernmale_9u0a8": 800
 };
 // Items the pages list beside the outfit they came with, not sold on their own: Captain America's shield, his pickaxe too.
 export const comesWith = {
