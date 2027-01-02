@@ -1,8 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
-import { creativeRuntimeOptions, isMnemonic, linkJson, maxFeatured, normalizeMnemonic, publicIslandPath, sanitizeFeatured, sanitizeSchedule,
+import { createIslandLinkStore, creativeRuntimeOptions, isMnemonic, linkJson, maxFeatured, normalizeMnemonic, publicIslandPath, sanitizeFeatured, sanitizeSchedule,
   suggestionPeriodStart, youtubeThumbnailUrl, youtubeVideoIdOf } from "../src/services/links/islands.js";
 import { parseIslandPath, parsePublicIslandPath } from "../src/services/dss/dss.js";
 import { approvedCreatorsPage } from "../src/store/creators.js";
@@ -47,11 +48,11 @@ test("codes, paths and the link's shape", () => {
   assert.equal(normalizeMnemonic(" 1234 5678-9012 "), "1234-5678-9012");
   assert.equal(normalizeMnemonic("1234-5678-901"), null);
   assert.ok(isMnemonic("1234-5678-9012"));
-  // Six featured island spaces from 10.40's hub (LinkCodeNumberToAutoLoad 0-5): a seventh code is dropped.
+  // Four featured rifts: a fifth code is dropped (10.40's hub has two more, which have no console and show a wrong name).
   assert.deepEqual(sanitizeFeatured(["1234-5678-9012", "123456789012", "x", "2222-2222-2222", "3333-3333-3333", "4444-4444-4444", "5555-5555-5555",
     "6666-6666-6666", "7777-7777-7777"]),
-    ["1234-5678-9012", "2222-2222-2222", "3333-3333-3333", "4444-4444-4444", "5555-5555-5555", "6666-6666-6666"]);
-  assert.equal(maxFeatured, 6);
+    ["1234-5678-9012", "2222-2222-2222", "3333-3333-3333", "4444-4444-4444"]);
+  assert.equal(maxFeatured, 4);
   const owner = "0123456789abcdef0123456789abcdef";
   assert.equal(publicIslandPath(owner, "1234-5678-9012", 3), `islands/public/${owner}/1234-5678-9012/3.island`);
   assert.deepEqual(parsePublicIslandPath(`islands/public/${owner}/1234-5678-9012/3.island`), { owner, mnemonic: "1234-5678-9012", version: 3 });
@@ -147,7 +148,7 @@ test("a creator's server publishes their island; its code, its file, its author'
 
     // The featured rifts: the hotfix's CuratedLinkCodes for 7.10, nothing for 7.00.
     assert.equal((await admin(backend, "/creative/featured", { codes: ["9999-9999-9999"] })).status, 400, "not published");
-    assert.equal((await admin(backend, "/creative/featured", { codes: Array.from({ length: 7 }, () => code) })).status, 400, "six featured rifts");
+    assert.equal((await admin(backend, "/creative/featured", { codes: Array.from({ length: 5 }, () => code) })).status, 400, "four featured rifts");
     const featured = await admin(backend, "/creative/featured", { codes: [code] });
     assert.deepEqual(featured.body.featured.map((entry) => entry.mnemonic), [code]);
     const hotfix = await as(backend.port, player.token, "GET", "/fortnite/api/cloudstorage/system/DefaultRuntimeOptions.ini");
@@ -305,6 +306,35 @@ test("the suggested islands' period starts on the schedule's day and hour (UTC)"
   assert.equal(suggestionPeriodStart(new Date("2026-11-14T17:00:00Z"), { weekday: 6, hour: 18 }).toISOString(), "2026-11-07T18:00:00.000Z");
   assert.equal(suggestionPeriodStart(new Date("2026-11-14T18:30:00Z"), { weekday: 6, hour: 18 }).toISOString(), "2026-11-14T18:00:00.000Z");
   assert.deepEqual(sanitizeSchedule({ weekday: 9, hour: -1 }), { weekday: 5, hour: 0 });
+});
+
+test("four featured rifts get a code; what was saved for a fifth and sixth is kept (PongooDev/CoreV2#1255)", () => {
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "core-featured-"));
+  try {
+    const codes = [1, 2, 3, 4, 5, 6].map((digit) => Array(3).fill(String(digit).repeat(4)).join("-"));
+    fs.mkdirSync(path.join(dataDir, "creative"));
+    const file = path.join(dataDir, "creative", "links.json");
+    const links = Object.fromEntries(codes.map((mnemonic) => [mnemonic, { mnemonic, accountId: "0".repeat(32), version: 1, active: true }]));
+    fs.writeFileSync(file, JSON.stringify({ links, featured: codes }));
+    let store = createIslandLinkStore(dataDir);
+    assert.deepEqual(store.activeFeatured(), codes.slice(0, 4));
+    assert.deepEqual(store.featuredUnused(), codes.slice(4));
+    // A save of the four slots keeps them, also over a restart; one picked for a slot is no longer unused.
+    store.setFeatured([codes[0], codes[4]]);
+    store = createIslandLinkStore(dataDir);
+    assert.deepEqual([store.activeFeatured(), store.featuredUnused()], [[codes[0], codes[4]], [codes[5]]]);
+    store.remove(codes[5]);
+    assert.deepEqual(store.featuredUnused(), []);
+
+    // The week's suggestion: four at most, also when six were picked before.
+    const week = suggestionPeriodStart(new Date(), undefined).toISOString();
+    fs.writeFileSync(file, JSON.stringify({ links, featured: [], suggestion: { periodStart: week, picks: codes } }));
+    store = createIslandLinkStore(dataDir);
+    assert.deepEqual(store.activeFeatured(), codes.slice(0, 4));
+    assert.equal(store.repickSuggested().picks.length, 4);
+  } finally {
+    fs.rmSync(dataDir, { recursive: true, force: true });
+  }
 });
 
 test("the week's suggested island leads the island code screen, and the featured rifts load the suggestions while none is set", async () => {

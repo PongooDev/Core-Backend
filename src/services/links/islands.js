@@ -27,9 +27,10 @@ export const islandLinkType = "Creative:Island";
 export const linksNamespace = "fn";
 // The hub's featured island spaces: CP_Island_GroupMaster's (10.40 CL-9380822, 11.00 CL-9603448) FortVolumeActor17-22,
 // whose UFortLevelSaveComponent::LinkCodeNumberToAutoLoad is 0-5 (7.01's hub had four, 16.20's
-// CP_Island_GroupMaster_V2 has four). A build with fewer leaves the later codes unread; with fewer codes than spaces the
-// other rifts stay shut (PongooDev/CoreV2#1255).
-export const maxFeatured = 6;
+// CP_Island_GroupMaster_V2 has four). Only the first four get a code (PongooDev/CoreV2#1255): they have a plot of their
+// own and a console, and stay open without a code. The fifth and sixth (BGA_Featured05 and 06) have neither: they open on
+// a code only, and the game then shows the island's template name ("Island60x60") for its title.
+export const maxFeatured = 4;
 export const maxTitle = 40;
 export const maxTagline = 150;
 export const maxIntroduction = 1024;
@@ -83,7 +84,11 @@ export function createIslandLinkStore(dataDir) {
       state = {};
     }
     if (!state || typeof state !== "object" || !state.links || typeof state.links !== "object") state = { links: {} };
-    state.featured = sanitizeFeatured(state.featured) ?? [];
+    // Codes saved for a fifth and sixth rift (two more slots until 2027-01) are kept, and not sent.
+    const saved = sanitizeFeatured(state.featured, Infinity) ?? [];
+    state.featured = saved.slice(0, maxFeatured);
+    state.featuredUnused = sanitizeFeatured([...saved.slice(maxFeatured), ...(Array.isArray(state.featuredUnused) ? state.featuredUnused : [])], Infinity)
+      .filter((code) => !state.featured.includes(code));
     if (!state.suggestion || typeof state.suggestion !== "object") state.suggestion = {};
     state.suggestion.schedule = sanitizeSchedule(state.suggestion.schedule);
     return state;
@@ -193,7 +198,7 @@ export function createIslandLinkStore(dataDir) {
     const next = new Date(start.getTime() + 7 * 86_400_000);
     const active = list().filter((link) => link.active !== false).map((link) => link.mnemonic);
     const samePeriod = suggestion.periodStart === start.toISOString();
-    let picks = samePeriod && Array.isArray(suggestion.picks) ? suggestion.picks.filter(isActive) : [];
+    let picks = samePeriod && Array.isArray(suggestion.picks) ? suggestion.picks.filter(isActive).slice(0, maxFeatured) : [];
     const wanted = Math.min(maxFeatured, active.length);
     if (picks.length < wanted) {
       // Last week's suggested island leads again only when nothing else is published.
@@ -227,12 +232,14 @@ export function createIslandLinkStore(dataDir) {
   // The hub's featured codes, in rift order, as the admin panel set them; and the ones that are active links now (the
   // week's suggested islands when none of the admin's is).
   const featured = () => [...load().featured];
+  const featuredUnused = () => [...load().featuredUnused];
   function activeFeatured() {
     const chosen = load().featured.filter(isActive);
     return chosen.length ? chosen : suggested().picks;
   }
   function setFeatured(list) {
     load().featured = sanitizeFeatured(list) ?? [];
+    load().featuredUnused = load().featuredUnused.filter((code) => !load().featured.includes(code));
     save();
     log("Creative", `Featured islands: ${load().featured.join(", ") || "none (the build's own)"}`);
     return featured();
@@ -244,13 +251,14 @@ export function createIslandLinkStore(dataDir) {
     if (!link) return false;
     delete load().links[link.mnemonic];
     load().featured = load().featured.filter((code) => code !== link.mnemonic);
+    load().featuredUnused = load().featuredUnused.filter((code) => code !== link.mnemonic);
     save();
     fs.rmSync(path.join(dataDir, "creative", "public", link.accountId, link.mnemonic), { recursive: true, force: true });
     log("Creative", `Island ${link.mnemonic} ("${link.title}") unpublished`);
     return true;
   }
 
-  return { get, list, byAuthor, ofIsland, fileOf, publish, update, remove, publicFile, featured, activeFeatured, setFeatured, suggested,
+  return { get, list, byAuthor, ofIsland, fileOf, publish, update, remove, publicFile, featured, featuredUnused, activeFeatured, setFeatured, suggested,
     setSuggestionSchedule, repickSuggested, versionsOf, servedVersion, setActiveVersion };
 }
 
@@ -336,14 +344,14 @@ export function linkJson(link, version = link.version, imageUrl = (value) => val
   };
 }
 
-// The hub's featured islands: the admin panel's codes, at most maxFeatured (Update v7.01: "Four featured island Rifts";
-// six from 10.40's hub), in rift order (the first is the hotfix's CuratedLinkCodes[0]). A code that isn't an active link is left out of the hotfix.
-export function sanitizeFeatured(list) {
+// The hub's featured islands: the admin panel's codes, at most maxFeatured (Update v7.01: "Four featured island Rifts"),
+// in rift order (the first is the hotfix's CuratedLinkCodes[0]). A code that isn't an active link is left out of the hotfix.
+export function sanitizeFeatured(list, max = maxFeatured) {
   if (!Array.isArray(list)) return undefined;
   const codes = [];
   for (const entry of list) {
     const code = normalizeMnemonic(entry);
-    if (code && !codes.includes(code) && codes.length < maxFeatured) codes.push(code);
+    if (code && !codes.includes(code) && codes.length < max) codes.push(code);
   }
   return codes;
 }

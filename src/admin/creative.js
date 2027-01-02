@@ -65,6 +65,8 @@ export function creativeAdminRoutes(context) {
       const link = islandLinks.get(code);
       return { mnemonic: code, title: link?.title ?? null, active: Boolean(link && link.active !== false) };
     }),
+    // Saved for a fifth or sixth rift, which no longer opens (services/links/islands.js maxFeatured).
+    featuredUnused: islandLinks.featuredUnused().map((code) => ({ mnemonic: code, title: islandLinks.get(code)?.title ?? null })),
     // The hub's featured island (settings creativeFeaturedHub; the 10.40+ hotfix's PlaylistCuratedHub), null for the build's own hub.
     hub: (() => {
       const code = featuredHubCode(settings.get());
