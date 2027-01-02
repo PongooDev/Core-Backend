@@ -1420,8 +1420,11 @@ var ownItems = new SortedDictionary<string, object>(StringComparer.Ordinal);
 if (provider.Files.ContainsKey("FortniteGame/Content/Playgrounds/VendingMachineData/CreativeItemDefList.uasset"))
 {
     var itemList = new JsonObject { ["AssetPathName"] = "/Game/Playgrounds/VendingMachineData/CreativeItemDefList.CreativeItemDefList" };
-    var listedItems = LoadRows(provider, itemList).Select(row => row.Value?["ItemPrimaryAssetId"]?["PrimaryAssetName"]?.ToString() ?? "")
+    var itemRows = LoadRows(provider, itemList).ToList();
+    var listedItems = itemRows.Select(row => row.Value?["ItemPrimaryAssetId"]?["PrimaryAssetName"]?.ToString() ?? "")
         .ToHashSet(StringComparer.OrdinalIgnoreCase);
+    // 16.30 (CL-16163563) on: the rows name the playsets themselves (Playset:PID_), and the items that placed them are gone.
+    var listsPlaysets = itemRows.Any(row => row.Value?["ItemPrimaryAssetId"]?["PrimaryAssetType"]?["Name"]?.ToString() == "Playset");
     // The first export of these types' properties, or null for a package that can't be read.
     JsonNode? Definition(string path, Func<string, bool> type) => provider.TryLoadPackage(path, out var package)
         ? package.GetExports().Where(e => type(e.ExportType)).Select(e => JsonNode.Parse(JsonConvert.SerializeObject(e))!["Properties"]).FirstOrDefault() : null;
@@ -1447,7 +1450,28 @@ if (provider.Files.ContainsKey("FortniteGame/Content/Playgrounds/VendingMachineD
         if (!consumables.TryGetValue(category, out var names)) consumables[category] = names = [];
         names.Add(name);
     }
+    // The playsets the game finds, of Creative's own plugins too (below).
+    var playsetItems = new SortedSet<string>(StringComparer.OrdinalIgnoreCase);
+    var playsetPrefabs = new SortedDictionary<string, List<string>>(StringComparer.Ordinal);
+    foreach (var file in definitions.Where(f => listsPlaysets && f.NameWithoutExtension.StartsWith("PID_", StringComparison.OrdinalIgnoreCase)
+        && f.Path.StartsWith("FortniteGame/Content/Playsets/", StringComparison.OrdinalIgnoreCase)).OrderBy(f => f.Path, StringComparer.Ordinal))
+    {
+        if (Definition(file.Path, type => type == "FortPlaysetItemDefinition") is not { } playset) continue;
+        var name = file.NameWithoutExtension;
+        // The islands' own ground (creative.js) is no item.
+        if (name.StartsWith("PID_Playset_", StringComparison.OrdinalIgnoreCase)) continue;
+        if (assetTypes.Scans("Playset", file.Path)) playsetItems.Add(name);
+        if (playset["ActorClassCount"] is not JsonArray { Count: > 0 } counts) continue;
+        var classes = counts.Select(count => ClassPath(count?["Key"])).OfType<string>().ToList();
+        if (listedItems.Contains(name)) { placedClasses.UnionWith(classes); continue; }
+        if (!classes.All(InPaks) || !assetTypes.Scans("Playset", file.Path)) continue;
+        var category = name.Contains("_Device", StringComparison.OrdinalIgnoreCase) ? "Devices"
+            : new[] { "Gallery", "_Props_", "ShootingTargets" }.Any(part => name.Contains(part, StringComparison.OrdinalIgnoreCase)) || name.EndsWith("_G", StringComparison.OrdinalIgnoreCase) ? "Gallery" : "Prefabs";
+        if (!playsetPrefabs.TryGetValue(category, out var names)) playsetPrefabs[category] = names = [];
+        names.Add(name);
+    }
     if (consumables.Count > 0) creativeItems["Consumable"] = consumables;
+    if (playsetPrefabs.Count > 0) creativeItems["Playset"] = playsetPrefabs;
     var replacedTraps = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "TID_Ceiling_BouncePad_Athena_R_T01", "TID_Creative_PropPossessorConfig", "TID_Floor_Spikes_Athena_R_T03", "TID_Floor_WaypointDot", "TID_Floor_WaypointRing" };
     var traps = definitions.Where(f => f.NameWithoutExtension.StartsWith("TID_", StringComparison.OrdinalIgnoreCase)
             && (f.Path.StartsWith("FortniteGame/Content/Athena/Items/Traps/", StringComparison.OrdinalIgnoreCase) || f.Path.StartsWith("FortniteGame/Content/Creative/Devices/", StringComparison.OrdinalIgnoreCase)))
@@ -1502,10 +1526,11 @@ if (provider.Files.ContainsKey("FortniteGame/Content/Playgrounds/VendingMachineD
         foreach (var asset in plugin)
         {
             var tags = asset.TagsAndValues.ToDictionary(tag => tag.Key.Text, tag => tag.Value);
-            if (!tags.TryGetValue("PrimaryAssetType", out var type) || !tags.TryGetValue("PrimaryAssetName", out var name) || !pluginTypes.Contains(type)
+            if (!tags.TryGetValue("PrimaryAssetType", out var type) || !tags.TryGetValue("PrimaryAssetName", out var name) || !(pluginTypes.Contains(type) || (creativePlugin && listsPlaysets && type == "Playset"))
                 || !scans.Any(scan => scan.Type == type && asset.PackageName.Text.StartsWith(scan.Path, StringComparison.OrdinalIgnoreCase))) continue;
             if (creativePlugin)
             {
+                if (type == "Playset") { playsetItems.Add(name); continue; }
                 var placer = type == "Consumable" && provider.Files.Values.FirstOrDefault(f => f.Path.EndsWith($"/{plugin.Key}/Content/{asset.PackageName.Text[(plugin.Key.Length + 2)..]}.uasset", StringComparison.OrdinalIgnoreCase)) is { } itemFile
                     ? Definition(itemFile.Path, itemType => itemType == "FortPlaysetGrenadeItemDefinition") : null;
                 if (placer is not null && System.Text.RegularExpressions.Regex.Match(placer.ToJsonString(), "\"(/[^\"]*/PID_[^\".]*)") is { Success: true } placedPlayset) playsets[placedPlayset.Groups[1].Value.Split('/').Last()] = name;
@@ -1518,6 +1543,7 @@ if (provider.Files.ContainsKey("FortniteGame/Content/Playgrounds/VendingMachineD
     }
     foreach (var (key, names) in new (string, object)[] { ("AthenaGadget", creativeAssets["AthenaGadget"]), ("Consumable", creativeAssets["Consumable"]), ("Ammo", leftOutItems["Ammo"]), ("Trap", leftOutItems["Trap"]), ("Weapon", leftOutItems["Weapon"]), ("WorldItem", leftOutItems["WorldItem"]), ("Playsets", playsets), ("Unknown", unknown), ("Plugins", pluginAssets) })
         ownItems[key] = names;
+    if (playsetItems.Count > 0) ownItems["PlaysetItems"] = playsetItems;
 }
 
 Directory.CreateDirectory(output);
@@ -3010,10 +3036,11 @@ static class ContentPaths
 
     // The season's plugin, whose quests, bundles, schedules and tokens are the season's own. 15.00's bounties have a plugin
     // of their own (Bounties), with the quests a match gives the hunter, the target and the target's squad.
-    public static bool IsSeasonFeature(string file) => Regex.IsMatch(file, $@"^{Features}BattlepassS\d+/", RegexOptions.IgnoreCase);
+    // 16.30 (CL 16163563): the Feats, their bundle and token moved from BattlepassS16 to BattlePassPermanentQuests.
+    public static bool IsSeasonFeature(string file) => Regex.IsMatch(file, $@"^{Features}(BattlepassS\d+|BattlePassPermanentQuests)/", RegexOptions.IgnoreCase);
     // Whether a plugin's GameFeatureData names the folders of items the backend's data has.
     public static bool HasItems(string file) => IsSeasonFeature(file) || file.StartsWith(SaveTheWorld, StringComparison.OrdinalIgnoreCase);
-    public static bool IsSeasonItem(string file) => Regex.IsMatch(file, $@"^{Features}(BattlepassS\d+/Content/Items|Bounties/Content/HuntingPlayer/Quests/Items)/", RegexOptions.IgnoreCase);
+    public static bool IsSeasonItem(string file) => Regex.IsMatch(file, $@"^{Features}((BattlepassS\d+|BattlePassPermanentQuests)/Content/Items|Bounties/Content/HuntingPlayer/Quests/Items)/", RegexOptions.IgnoreCase);
 }
 
 sealed class AssetTypes
